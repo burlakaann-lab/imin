@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { PersonCard, type CardState } from "@/components/discover/person-card";
 import { PLANS } from "@/config/plans";
 import { rankCandidates } from "@/lib/matching/engine";
+import { getPlan } from "@/lib/plans";
 import { requireOnboarded } from "@/lib/profile/guard";
 import { effectiveStatus, otherParty, toPublicCard } from "@/lib/social/rules";
 import { getSocialStore } from "@/lib/social/store";
@@ -13,7 +14,7 @@ export default async function DiscoverPage() {
   const social = await getSocialStore();
   const [candidates, plan, requests] = await Promise.all([
     social.candidates(user.id),
-    social.planOf(user.id),
+    getPlan(user.id),
     social.requestsOf(user.id),
   ]);
 

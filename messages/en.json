@@ -10,8 +10,9 @@
     "findSomeone": "Find someone for…",
     "eventsToday": "Today’s events nearby",
     "eventsEmpty": "No events nearby yet. Create the first one.",
-    "foundersBanner": "Founding member offer: the first 200 people in Warsaw get Premium free for 3 months.",
-    "upgrade": "Upgrade to Premium"
+    "foundersBanner": "Founding member offer: the first 200 people in Warsaw get Premium free for 3 months. {left} spots left.",
+    "upgrade": "Upgrade to Premium",
+    "premiumActive": "Premium is active"
   },
   "nav": {
     "discover": "Discover",
@@ -86,7 +87,8 @@
     "addPhone": "Add a phone number",
     "addPhoneHint": "A confirmed phone is needed to send requests and join events.",
     "signOut": "Log out",
-    "mockNote": "Dev mode: this account is a local mock."
+    "mockNote": "Dev mode: this account is a local mock.",
+    "plan": "Plan and Premium"
   },
   "onboarding": {
     "strength": "Profile strength {value}%",
@@ -623,6 +625,37 @@
         "notVerified": "Confirm your contact details first.",
         "failed": "Could not create. Try again."
       }
+    }
+  },
+  "premium": {
+    "title": "Imin Premium",
+    "subtitle": "No limits on meeting people.",
+    "perks": {
+      "events": "Unlimited free events every month",
+      "requests": "Up to {count} active requests at once",
+      "matches": "Up to {count} matches a day",
+      "filters": "Advanced filters and priority placement"
+    },
+    "compare": "Free plan: {events} free events a month, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
+    "foundersLeft": "Founding member offer: {left} of {limit} spots left. Complete your profile to get Premium free for 3 months.",
+    "founderBadge": "You’re founding member #{no}. Premium is free for {months} months.",
+    "activeUntil": "Premium is active until {date}",
+    "activeForever": "Premium is active",
+    "subscribe": "Start Premium · {price} zł / month",
+    "cardTitle": "Add a card",
+    "cardHint": "Test mode: enter any 16 digits, for example 4242 4242 4242 4242. Nothing is charged.",
+    "cardSave": "Save card and start Premium · {price} zł / month",
+    "cardInvalid": "Enter 16 digits.",
+    "renews": "Renews on {date}.",
+    "cancel": "Cancel subscription",
+    "cancelledNote": "The subscription is cancelled. Premium stays until the end of the paid period.",
+    "testMode": "Payments run in test mode. No real money is charged.",
+    "verifyCta": "Verify now",
+    "errors": {
+      "cardRequired": "Add a card first.",
+      "cardDeclined": "The card was declined.",
+      "already": "Premium is already active.",
+      "notVerified": "Confirm your contact details first."
     }
   }
 }

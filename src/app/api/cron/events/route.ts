@@ -1,3 +1,5 @@
+import { planDeps } from "@/lib/plans";
+import { renewDue } from "@/lib/plans/service";
 import { runScheduled } from "@/lib/events/service";
 import { getEventsStore } from "@/lib/events/store";
 import { getPayments } from "@/lib/payments/provider";
@@ -12,5 +14,6 @@ export async function GET(request: Request) {
     store: await getEventsStore(),
     payments: await getPayments(),
   });
-  return Response.json(result);
+  const subscriptions = await renewDue(await planDeps());
+  return Response.json({ ...result, subscriptions });
 }

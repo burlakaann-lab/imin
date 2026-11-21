@@ -10,8 +10,9 @@
     "findSomeone": "Znajdź kogoś do…",
     "eventsToday": "Dzisiejsze wydarzenia w pobliżu",
     "eventsEmpty": "Na razie nie ma wydarzeń w pobliżu. Stwórz pierwsze.",
-    "foundersBanner": "Oferta dla założycieli: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące.",
-    "upgrade": "Przejdź na Premium"
+    "foundersBanner": "Oferta dla założycieli: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące. Zostało miejsc: {left}.",
+    "upgrade": "Przejdź na Premium",
+    "premiumActive": "Premium jest aktywne"
   },
   "nav": {
     "discover": "Odkrywaj",
@@ -86,7 +87,8 @@
     "addPhone": "Dodaj numer telefonu",
     "addPhoneHint": "Potwierdzony telefon jest potrzebny, aby wysyłać prośby i dołączać do wydarzeń.",
     "signOut": "Wyloguj się",
-    "mockNote": "Tryb deweloperski: to lokalne konto testowe."
+    "mockNote": "Tryb deweloperski: to lokalne konto testowe.",
+    "plan": "Plan i Premium"
   },
   "onboarding": {
     "strength": "Kompletność profilu {value}%",
@@ -623,6 +625,37 @@
         "notVerified": "Najpierw potwierdź dane kontaktowe.",
         "failed": "Nie udało się utworzyć. Spróbuj ponownie."
       }
+    }
+  },
+  "premium": {
+    "title": "Imin Premium",
+    "subtitle": "Bez limitów w poznawaniu ludzi.",
+    "perks": {
+      "events": "Nielimitowane darmowe wydarzenia co miesiąc",
+      "requests": "Do {count} aktywnych próśb jednocześnie",
+      "matches": "Do {count} dopasowań dziennie",
+      "filters": "Zaawansowane filtry i priorytetowe wyświetlanie"
+    },
+    "compare": "Plan darmowy: {events} darmowe wydarzenia miesięcznie, {requests} aktywna prośba, {matches} dopasowań dziennie. Wydarzenia płatne nie wliczają się do limitu.",
+    "foundersLeft": "Oferta dla założycieli: zostało {left} z {limit} miejsc. Uzupełnij profil, żeby dostać Premium za darmo na 3 miesiące.",
+    "founderBadge": "Jesteś założycielem nr {no}. Premium za darmo przez {months} miesiące.",
+    "activeUntil": "Premium jest aktywne do {date}",
+    "activeForever": "Premium jest aktywne",
+    "subscribe": "Włącz Premium · {price} zł / miesiąc",
+    "cardTitle": "Dodaj kartę",
+    "cardHint": "Tryb testowy: wpisz dowolne 16 cyfr, np. 4242 4242 4242 4242. Nic nie zostanie pobrane.",
+    "cardSave": "Zapisz kartę i włącz Premium · {price} zł / miesiąc",
+    "cardInvalid": "Wpisz 16 cyfr.",
+    "renews": "Odnowienie: {date}.",
+    "cancel": "Anuluj subskrypcję",
+    "cancelledNote": "Subskrypcja anulowana. Premium zostaje do końca opłaconego okresu.",
+    "testMode": "Płatności działają w trybie testowym. Prawdziwe pieniądze nie są pobierane.",
+    "verifyCta": "Zweryfikuj teraz",
+    "errors": {
+      "cardRequired": "Najpierw dodaj kartę.",
+      "cardDeclined": "Karta została odrzucona.",
+      "already": "Premium jest już aktywne.",
+      "notVerified": "Najpierw potwierdź dane kontaktowe."
     }
   }
 }

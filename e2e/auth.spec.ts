@@ -3,14 +3,14 @@ import { expect, test } from "@playwright/test";
 test("закритий розділ відправляє на вхід і повертає назад після входу по email", async ({
   page,
 }) => {
-  await page.goto("/discover");
-  await expect(page).toHaveURL(/\/login\?next=%2Fdiscover/);
+  await page.goto("/me");
+  await expect(page).toHaveURL(/\/login\?next=%2Fme/);
 
   await page.getByLabel("Email").fill("anna@example.com");
   await page.getByLabel("Password").fill("password123");
   await page.getByRole("button", { name: "Log in" }).click();
 
-  await expect(page).toHaveURL(/\/discover$/);
+  await expect(page).toHaveURL(/\/me$/);
   await page.goto("/settings");
   await expect(page.getByText("anna@example.com")).toBeVisible();
 

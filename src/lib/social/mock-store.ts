@@ -19,9 +19,6 @@ export function mockSocialStore(): SocialStore {
       const db = await readDb();
       return db.profiles[id] ? { ...emptyProfile(), ...db.profiles[id] } : null;
     },
-    async planOf(userId) {
-      return (await readDb()).plans?.[userId] ?? "free";
-    },
     async requestsOf(userId) {
       return ((await readDb()).requests ?? []).filter((r) => involves(r, userId));
     },

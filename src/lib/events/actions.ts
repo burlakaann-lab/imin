@@ -9,7 +9,7 @@ import { getCommunitiesStore } from "@/lib/communities/store";
 import { isVisibleInMatching } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
 import { getPayments } from "@/lib/payments/provider";
-import { getSocialStore } from "@/lib/social/store";
+import { getPlan } from "@/lib/plans";
 import { isVerified } from "@/lib/social/verified";
 import { MAX_EVENTS_PER_DAY, parseEventInput, type ParseError } from "./schema";
 import {
@@ -105,7 +105,7 @@ export async function joinEventAction(eventId: string): Promise<JoinActionResult
   if (!isVerified(user)) return { ok: false, error: "notVerified" };
   if (!isVisibleInMatching(await (await getStore()).get(user.id)))
     return { ok: false, error: "notReady" };
-  const plan = await (await getSocialStore()).planOf(user.id);
+  const plan = await getPlan(user.id);
   const result = await joinEvent(await deps(), { userId: user.id, eventId, plan });
   revalidatePath(`/events/${eventId}`);
   return result.ok ? { ok: true } : { ok: false, error: result.error };

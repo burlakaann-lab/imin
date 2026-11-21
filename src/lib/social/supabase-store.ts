@@ -1,7 +1,7 @@
 import { loadProfile } from "@/lib/profile/supabase-store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { PlanName, SocialStore } from "./store";
+import type { SocialStore } from "./store";
 import type { ChatMessage, ChatRequest } from "./types";
 
 type RequestRow = {
@@ -64,15 +64,6 @@ export function supabaseSocialStore(): SocialStore {
       const admin = createSupabaseAdminClient();
       const { data } = await admin.from("profiles").select("id").eq("id", id).maybeSingle();
       return data ? loadProfile(admin, id) : null;
-    },
-    async planOf(userId) {
-      const supabase = await createSupabaseServerClient();
-      const { data } = await supabase
-        .from("profiles")
-        .select("plan")
-        .eq("id", userId)
-        .maybeSingle();
-      return (data?.plan as PlanName | undefined) ?? "free";
     },
     async requestsOf(userId) {
       const supabase = await createSupabaseServerClient();

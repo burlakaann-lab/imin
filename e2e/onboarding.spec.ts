@@ -86,6 +86,11 @@ test("нова людина проходить обовʼязкові кроки
 
   await page.goto("/discover");
   await expect(page).toHaveURL(/\/discover$/);
+
+  // Перші 200 із заповненим профілем отримують номер засновника й Premium.
+  await page.goto("/premium");
+  await expect(page.getByTestId("founder-badge")).toContainText("founding member #");
+  await expect(page.getByTestId("premium-active")).toBeVisible();
 });
 
 test("сторінка верифікації показує стан email і телефону", async ({ page }) => {

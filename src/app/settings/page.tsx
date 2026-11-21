@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { PhoneForm } from "@/components/auth/phone-form";
@@ -59,6 +60,13 @@ export default async function SettingsPage() {
         </dl>
         {mockAuthEnabled && <p className="text-muted text-xs">{t("mockNote")}</p>}
       </section>
+
+      <Link
+        href="/premium"
+        className="bg-surface border-border font-display rounded-2xl border p-5 text-lg font-bold"
+      >
+        {t("plan")}
+      </Link>
 
       {!user.phone && (
         <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">

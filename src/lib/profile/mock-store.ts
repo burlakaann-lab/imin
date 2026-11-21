@@ -11,7 +11,6 @@ export type Db = {
   photoTypes: Record<string, string>;
   requests?: ChatRequest[];
   messages?: ChatMessage[];
-  plans?: Record<string, "free" | "premium">;
 };
 
 const DIR = path.join(process.cwd(), ".data");

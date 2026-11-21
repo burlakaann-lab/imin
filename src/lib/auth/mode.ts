@@ -18,6 +18,7 @@ export const PROTECTED_PREFIXES = [
   "/settings",
   "/onboarding",
   "/verification",
+  "/premium",
 ];
 
 export function isProtectedPath(pathname: string) {

@@ -1,9 +1,20 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Sparkles } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth/session";
+import { effectivePlan, founderSpotsLeft } from "@/lib/plans/rules";
+import { getPlansStore } from "@/lib/plans/store";
 
 export default async function Home() {
   const t = await getTranslations("home");
+  const user = await getCurrentUser();
+  let premium = false;
+  let left = 200;
+  if (user) {
+    const plans = await getPlansStore();
+    premium = effectivePlan(await plans.getAccount(user.id)) === "premium";
+    left = founderSpotsLeft(await plans.founderCount());
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -23,9 +34,11 @@ export default async function Home() {
         <Sparkles aria-hidden className="size-5" />
       </Link>
 
-      <aside className="bg-mint text-mint-ink rounded-2xl px-5 py-4 text-sm font-medium">
-        {t("foundersBanner")}
-      </aside>
+      {!premium && left > 0 && (
+        <aside className="bg-mint text-mint-ink rounded-2xl px-5 py-4 text-sm font-medium">
+          {t("foundersBanner", { left })}
+        </aside>
+      )}
 
       <section aria-labelledby="events-today" className="flex flex-col gap-3">
         <h2 id="events-today" className="font-display text-xl font-bold">
@@ -37,10 +50,10 @@ export default async function Home() {
       </section>
 
       <Link
-        href="/me"
+        href="/premium"
         className="border-border bg-surface text-ink rounded-full border px-5 py-3 text-center text-sm font-semibold"
       >
-        {t("upgrade")}
+        {premium ? t("premiumActive") : t("upgrade")}
       </Link>
     </div>
   );

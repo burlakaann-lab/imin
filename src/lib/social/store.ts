@@ -2,13 +2,10 @@ import { mockAuthEnabled, supabaseConfigured } from "@/lib/auth/mode";
 import type { ProfileData } from "@/lib/profile/types";
 import type { ChatMessage, ChatRequest } from "./types";
 
-export type PlanName = "free" | "premium";
-
 export interface SocialStore {
   /** Усі інші люди з профілем, який може потрапити в підбір. Фільтрує й оцінює викликач. */
   candidates(viewerId: string): Promise<{ id: string; profile: ProfileData }[]>;
   profileOf(id: string): Promise<ProfileData | null>;
-  planOf(userId: string): Promise<PlanName>;
   requestsOf(userId: string): Promise<ChatRequest[]>;
   getRequest(userId: string, requestId: string): Promise<ChatRequest | null>;
   createRequest(fromId: string, toId: string, message: string): Promise<ChatRequest>;

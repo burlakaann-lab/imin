@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isEligible } from "@/lib/matching/engine";
+import { getPlan } from "@/lib/plans";
 import { requiredStepsDone } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
 import { INTRO_MAX, MESSAGE_MAX, canSendRequest } from "./rules";
@@ -39,7 +40,7 @@ export async function sendRequestAction(
   const [mine, theirs, plan, requests] = await Promise.all([
     (await getStore()).get(user.id),
     social.profileOf(targetId),
-    social.planOf(user.id),
+    getPlan(user.id),
     social.requestsOf(user.id),
   ]);
   if (!requiredStepsDone(mine) || !theirs || !isEligible(mine, theirs))

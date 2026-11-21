@@ -1,0 +1,86 @@
+import { FOUNDERS, PLANS } from "@/config/plans";
+import type { CardOnFile, PaymentsProvider } from "@/lib/payments/provider";
+import { addMonths, effectivePlan } from "./rules";
+import type { PlansStore } from "./store";
+import type { PlanName } from "./types";
+
+type Deps = {
+  store: PlansStore;
+  payments: PaymentsProvider;
+  getCard: (userId: string) => Promise<CardOnFile | null>;
+  now?: () => Date;
+};
+const nowOf = (d: Deps) => (d.now ? d.now() : new Date());
+const PRICE_GROSZE = PLANS.premium.pricePerMonthPln * 100;
+
+export async function planOf(d: Pick<Deps, "store" | "now">, userId: string): Promise<PlanName> {
+  return effectivePlan(await d.store.getAccount(userId), d.now ? d.now() : new Date());
+}
+
+/** Перші 200 людей із заповненим профілем отримують Premium на 3 місяці. Повторний виклик безпечний. */
+export async function claimFounder(d: Pick<Deps, "store" | "now">, userId: string) {
+  return d.store.claimFounder(
+    userId,
+    FOUNDERS.limit,
+    FOUNDERS.premiumMonths,
+    d.now ? d.now() : new Date(),
+  );
+}
+
+export type StartResult =
+  { ok: true; until: string } | { ok: false; error: "cardRequired" | "cardDeclined" | "already" };
+
+/** Підписка Premium: списуємо 29 zł і продовжуємо доступ на місяць від найпізнішої з дат (зараз чи кінець чинного періоду). */
+export async function startPremium(d: Deps, userId: string): Promise<StartResult> {
+  const now = nowOf(d);
+  const existing = await d.store.getSubscription(userId);
+  if (existing?.status === "active") return { ok: false, error: "already" };
+  if (!(await d.getCard(userId))) return { ok: false, error: "cardRequired" };
+
+  const paid = await d.payments.charge(userId, PRICE_GROSZE, `premium:${userId}`);
+  if (!paid.ok) return { ok: false, error: "cardDeclined" };
+
+  const account = await d.store.getAccount(userId);
+  const current =
+    account.premiumUntil && new Date(account.premiumUntil) > now
+      ? new Date(account.premiumUntil)
+      : now;
+  const until = addMonths(current, 1).toISOString();
+  await d.store.setPremium(userId, until);
+  await d.store.saveSubscription({
+    userId,
+    status: "active",
+    currentPeriodEnd: until,
+    providerRef: paid.id,
+  });
+  return { ok: true, until };
+}
+
+/** Скасування вимикає продовження. Premium лишається до кінця оплаченого періоду. */
+export async function cancelPremium(d: Pick<Deps, "store">, userId: string) {
+  const sub = await d.store.getSubscription(userId);
+  if (!sub || sub.status !== "active") return { ok: false as const };
+  await d.store.saveSubscription({ ...sub, status: "cancelled" });
+  return { ok: true as const };
+}
+
+/** Планувальник: продовжує активні підписки, у яких закінчився період. Невдале списання завершує підписку. */
+export async function renewDue(d: Deps) {
+  const now = nowOf(d);
+  let renewed = 0;
+  let expired = 0;
+  for (const sub of await d.store.listSubscriptions()) {
+    if (sub.status !== "active" || new Date(sub.currentPeriodEnd) > now) continue;
+    const paid = await d.payments.charge(sub.userId, PRICE_GROSZE, `premium:${sub.userId}`);
+    if (!paid.ok) {
+      await d.store.saveSubscription({ ...sub, status: "expired" });
+      expired += 1;
+      continue;
+    }
+    const until = addMonths(new Date(sub.currentPeriodEnd), 1).toISOString();
+    await d.store.setPremium(sub.userId, until);
+    await d.store.saveSubscription({ ...sub, currentPeriodEnd: until, providerRef: paid.id });
+    renewed += 1;
+  }
+  return { renewed, expired };
+}
