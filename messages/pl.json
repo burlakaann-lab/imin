@@ -578,7 +578,50 @@
         "notVerified": "Najpierw potwierdź dane kontaktowe.",
         "notReady": "Najpierw uzupełnij profil.",
         "rateLimit": "Utworzono dziś zbyt wiele wydarzeń.",
-        "failed": "Nie udało się opublikować. Spróbuj ponownie."
+        "failed": "Nie udało się opublikować. Spróbuj ponownie.",
+        "notMember": "Wydarzenia możesz organizować tylko w społecznościach, do których dołączyłeś(aś)."
+      },
+      "community": "Społeczność (opcjonalnie)",
+      "noCommunity": "Bez społeczności"
+    }
+  },
+  "communities": {
+    "title": "Społeczności",
+    "subtitle": "Grupy osób o wspólnych zainteresowaniach. Dołącz, rozmawiaj i spotykaj się.",
+    "create": "Utwórz społeczność",
+    "joined": "Dołączono",
+    "members": "Członków: {count}",
+    "back": "Wszystkie społeczności",
+    "join": "Dołącz do społeczności",
+    "leave": "Opuść społeczność",
+    "notVerified": "Najpierw potwierdź dane kontaktowe.",
+    "verifyCta": "Zweryfikuj teraz",
+    "events": "Wydarzenia społeczności",
+    "createEvent": "Utwórz wydarzenie",
+    "noEvents": "Brak nadchodzących wydarzeń.",
+    "membersTitle": "Członkowie",
+    "admin": "Admin",
+    "remove": "Usuń",
+    "adminHint": "Jako admin możesz usuwać członków. Nie możesz opuścić społeczności, dopóki jesteś adminem.",
+    "chat": {
+      "title": "Czat grupowy",
+      "placeholder": "Napisz do grupy",
+      "send": "Wyślij",
+      "empty": "Brak wiadomości. Przywitaj się.",
+      "failed": "Nie udało się wysłać wiadomości."
+    },
+    "form": {
+      "heading": "Utwórz społeczność",
+      "name": "Nazwa",
+      "description": "O czym jest?",
+      "activity": "Główna aktywność",
+      "anyActivity": "Dowolna",
+      "language": "Język",
+      "submit": "Utwórz społeczność",
+      "errors": {
+        "invalid": "Sprawdź pola. Opis wymaga co najmniej 10 znaków.",
+        "notVerified": "Najpierw potwierdź dane kontaktowe.",
+        "failed": "Nie udało się utworzyć. Spróbuj ponownie."
       }
     }
   }

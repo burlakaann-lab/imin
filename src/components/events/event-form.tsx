@@ -8,7 +8,15 @@ import { createEventAction, type CreateEventState } from "@/lib/events/actions";
 const input = "border-border bg-surface w-full rounded-xl border px-4 py-3 text-base";
 const label = "flex flex-col gap-1.5 text-sm font-semibold";
 
-export function EventForm({ languageNames }: { languageNames: Record<string, string> }) {
+export function EventForm({
+  languageNames,
+  communities,
+  defaultCommunity,
+}: {
+  languageNames: Record<string, string>;
+  communities: { id: string; name: string }[];
+  defaultCommunity: string;
+}) {
   const t = useTranslations("events.form");
   const ot = useTranslations("onboarding");
   const [state, action, pending] = useActionState<CreateEventState, FormData>(
@@ -40,6 +48,19 @@ export function EventForm({ languageNames }: { languageNames: Record<string, str
           ))}
         </select>
       </label>
+      {communities.length > 0 && (
+        <label className={label}>
+          {t("community")}
+          <select name="community" defaultValue={v.community ?? defaultCommunity} className={input}>
+            <option value="">{t("noCommunity")}</option>
+            {communities.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className={label}>
         {t("description")}
         <textarea

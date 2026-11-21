@@ -1,13 +1,61 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Plus, Users } from "lucide-react";
+import { getCommunitiesStore } from "@/lib/communities/store";
 import { requireOnboarded } from "@/lib/profile/guard";
 
-export default async function Page() {
-  await requireOnboarded();
-  const t = await getTranslations();
+export default async function CommunitiesPage() {
+  const { user } = await requireOnboarded();
+  const t = await getTranslations("communities");
+  const ot = await getTranslations("onboarding");
+  const store = await getCommunitiesStore();
+  const [communities, counts, mine] = await Promise.all([
+    store.list(),
+    store.memberCounts(),
+    store.userMemberships(user.id),
+  ]);
+  const joined = new Set(mine.map((m) => m.communityId));
+
   return (
-    <div className="flex flex-col gap-3">
-      <h1 className="font-display text-3xl font-extrabold">{t("nav.communities")}</h1>
-      <p className="text-muted">{t("placeholder.text")}</p>
+    <div className="flex flex-col gap-5">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
+          <p className="text-muted">{t("subtitle")}</p>
+        </div>
+        <Link
+          href="/communities/new"
+          className="bg-primary text-primary-ink flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <Plus className="size-4" aria-hidden />
+          {t("create")}
+        </Link>
+      </header>
+      <ul className="flex flex-col gap-3">
+        {communities.map((c) => (
+          <li key={c.id}>
+            <Link
+              href={`/communities/${c.id}`}
+              className="bg-surface border-border flex flex-col gap-2 rounded-2xl border p-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-display text-xl leading-tight font-extrabold">{c.name}</h2>
+                {joined.has(c.id) && (
+                  <span className="bg-mint text-mint-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                    {t("joined")}
+                  </span>
+                )}
+              </div>
+              <p className="text-muted line-clamp-2 text-sm">{c.description}</p>
+              <p className="text-muted flex items-center gap-1.5 text-sm">
+                <Users className="size-4" aria-hidden />
+                {t("members", { count: counts[c.id] ?? 0 })}
+                {c.activity ? ` · ${ot(`options.activity.${c.activity}`)}` : ""}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

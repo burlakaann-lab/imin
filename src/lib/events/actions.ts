@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { randomInt, randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/session";
+import { isMember } from "@/lib/communities/rules";
+import { getCommunitiesStore } from "@/lib/communities/store";
 import { isVisibleInMatching } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
 import { getPayments } from "@/lib/payments/provider";
@@ -32,7 +34,7 @@ async function deps() {
 }
 
 export type CreateEventState = {
-  error?: ParseError | "notVerified" | "notReady" | "rateLimit" | "failed";
+  error?: ParseError | "notVerified" | "notReady" | "rateLimit" | "notMember" | "failed";
   values?: Record<string, string>;
 };
 
@@ -58,10 +60,18 @@ export async function createEventAction(
   );
   if (recent.length >= MAX_EVENTS_PER_DAY) return { error: "rateLimit", values };
 
+  // Подію в спільноті може створити лише її учасник.
+  const communityId = values.community || null;
+  if (communityId) {
+    const members = await (await getCommunitiesStore()).members(communityId);
+    if (!isMember(members, user.id)) return { error: "notMember", values };
+  }
+
   const e = parsed.event;
   const event: EventItem = {
     id: randomUUID(),
     hostId: user.id,
+    communityId,
     title: e.title,
     activity: e.activity as EventItem["activity"],
     description: e.description,

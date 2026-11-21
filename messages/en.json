@@ -578,7 +578,50 @@
         "notVerified": "Confirm your contact details first.",
         "notReady": "Finish your profile first.",
         "rateLimit": "You’ve created too many events today.",
-        "failed": "Could not publish. Try again."
+        "failed": "Could not publish. Try again.",
+        "notMember": "You can only host events in communities you’ve joined."
+      },
+      "community": "Community (optional)",
+      "noCommunity": "No community"
+    }
+  },
+  "communities": {
+    "title": "Communities",
+    "subtitle": "Groups of people who share an interest. Join, chat and meet.",
+    "create": "Create a community",
+    "joined": "Joined",
+    "members": "{count} members",
+    "back": "All communities",
+    "join": "Join community",
+    "leave": "Leave community",
+    "notVerified": "Confirm your contact details first.",
+    "verifyCta": "Verify now",
+    "events": "Community events",
+    "createEvent": "Create an event",
+    "noEvents": "No upcoming events yet.",
+    "membersTitle": "Members",
+    "admin": "Admin",
+    "remove": "Remove",
+    "adminHint": "As admin you can remove members. You can’t leave while you’re the admin.",
+    "chat": {
+      "title": "Group chat",
+      "placeholder": "Write to the group",
+      "send": "Send",
+      "empty": "No messages yet. Say hi.",
+      "failed": "Could not send the message."
+    },
+    "form": {
+      "heading": "Create a community",
+      "name": "Name",
+      "description": "What is it about?",
+      "activity": "Main activity",
+      "anyActivity": "Any",
+      "language": "Language",
+      "submit": "Create community",
+      "errors": {
+        "invalid": "Please check the fields. The description needs at least 10 characters.",
+        "notVerified": "Confirm your contact details first.",
+        "failed": "Could not create. Try again."
       }
     }
   }

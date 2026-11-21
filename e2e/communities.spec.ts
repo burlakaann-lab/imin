@@ -1,0 +1,136 @@
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+const stamp = Date.now();
+const emailOf = (n: string) => `${n}${stamp}@example.com`;
+const idOf = (e: string) => `mock-${e.replace(/[^a-z0-9]/gi, "_")}`;
+
+const person = (firstName: string) => ({
+  locale: "en",
+  firstName,
+  birthDate: "1994-03-03",
+  gender: "woman",
+  district: "mokotow",
+  languages: [{ code: "en", level: "fluent" }],
+  timeInCity: "y1to3",
+  reason: "work",
+  lookingFor: ["regular_friends"],
+  activities: [{ key: "padel", level: "beginner" }],
+  topics: [],
+  availability: [{ day: "weekday", slot: "evening" }],
+  frequency: "weekly",
+  groupSizes: [],
+  format: null,
+  styleCalm: null,
+  styleSocial: null,
+  stylePlan: null,
+  alcohol: null,
+  alcoholComfortable: null,
+  matters: [],
+  womenOnlyGroups: false,
+  comfortConfirmed: false,
+  about: null,
+  idealEvening: null,
+  photos: [{ id: `photo-${firstName}`, position: 0 }],
+});
+
+const NAMES = { admin: "Admy", member: "Memby", outsider: "Outy" } as const;
+
+test.beforeAll(async () => {
+  const dir = path.join(process.cwd(), ".data");
+  await mkdir(dir, { recursive: true });
+  const profiles: Record<string, unknown> = {};
+  for (const [k, n] of Object.entries(NAMES)) profiles[idOf(emailOf(k))] = person(n);
+  await writeFile(path.join(dir, "mock-db.json"), JSON.stringify({ profiles, photoTypes: {} }));
+  for (const f of ["mock-communities.json", "mock-events.json"])
+    await rm(path.join(dir, f), { force: true });
+});
+
+async function loginAs(browser: Browser, key: keyof typeof NAMES): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(emailOf(key));
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+  return page;
+}
+
+test("є чотири стартові спільноти", async ({ browser }) => {
+  const page = await loginAs(browser, "outsider");
+  await page.goto("/communities");
+  for (const name of [
+    "Newcomers in Warsaw",
+    "Padel Warsaw",
+    "Chess club",
+    "English speaking club",
+  ]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  }
+});
+
+test("створення, вступ, груповий чат, подія спільноти й видалення учасника", async ({
+  browser,
+}) => {
+  const admin = await loginAs(browser, "admin");
+  await admin.goto("/communities/new");
+  await admin.getByLabel("Name", { exact: true }).fill("Quiz night Warsaw");
+  await admin.getByLabel("What is it about?").fill("Weekly pub quiz for friendly people.");
+  await admin.getByRole("button", { name: "Create community" }).click();
+  await expect(admin).toHaveURL(/\/communities\/[0-9a-f-]{36}$/);
+  const url = admin.url();
+  await expect(admin.getByText("Admin", { exact: true })).toBeVisible();
+  // Адмін не бачить кнопки виходу.
+  await expect(admin.getByRole("button", { name: "Leave community" })).toHaveCount(0);
+
+  // Сторонній бачить спільноту, але не чат і не склад.
+  const outsider = await loginAs(browser, "outsider");
+  await outsider.goto(url);
+  await expect(outsider.getByRole("button", { name: "Join community" })).toBeVisible();
+  await expect(outsider.getByText("Group chat")).toHaveCount(0);
+  await expect(outsider.getByText("Memby")).toHaveCount(0);
+
+  // Учасник вступає й пише.
+  const member = await loginAs(browser, "member");
+  await member.goto(url);
+  await member.getByRole("button", { name: "Join community" }).click();
+  await expect(member.getByRole("heading", { name: "Group chat" })).toBeVisible();
+  await member.getByLabel("Write to the group").fill("Hello quizzers");
+  await member.getByRole("button", { name: "Send" }).click();
+  await expect(member.getByText("Hello quizzers")).toBeVisible();
+
+  // Адмін бачить повідомлення з імʼям автора.
+  await admin.reload();
+  await expect(admin.getByText("Hello quizzers")).toBeVisible();
+
+  // Подія в спільноті зʼявляється на її сторінці.
+  await member.goto(`/events/new?community=${url.split("/").pop()}`);
+  await expect(member.getByLabel("Community (optional)")).toHaveValue(url.split("/").pop()!);
+  const d = new Date(Date.now() + 5 * 24 * 3600_000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  await member.getByLabel("Title").fill("Quiz #1");
+  await member.getByLabel("Venue name").fill("Pub");
+  await member.getByLabel("Venue address").fill("ul. Pub 1");
+  await member
+    .getByLabel("Start (Warsaw time)")
+    .fill(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T19:00`);
+  await member.getByRole("button", { name: "Publish event" }).click();
+  await expect(member).toHaveURL(/\/events\/[0-9a-f-]{36}$/);
+  await admin.reload();
+  await expect(admin.getByRole("link", { name: /Quiz #1/ })).toBeVisible();
+
+  // Адмін видаляє учасника, і той більше не бачить чат.
+  await admin.getByRole("button", { name: "Remove" }).click();
+  await expect(admin.getByText("Memby")).toHaveCount(0);
+  await member.goto(url);
+  await expect(member.getByRole("button", { name: "Join community" })).toBeVisible();
+  await expect(member.getByText("Hello quizzers")).toHaveCount(0);
+});
+
+test("подію в чужій спільноті створити не можна", async ({ browser }) => {
+  const outsider = await loginAs(browser, "outsider");
+  // Поле спільноти в формі є лише для тих, хто вступив: сторонньому підставити id не вдасться через форму.
+  await outsider.goto("/events/new?community=00000000-0000-4000-8000-00000000c002");
+  await expect(outsider.getByLabel("Community (optional)")).toHaveCount(0);
+});

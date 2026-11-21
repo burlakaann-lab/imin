@@ -28,6 +28,7 @@ const toEvent = (r: Row, venue?: Row, code?: Row): EventItem => ({
   language: r.language as string,
   priceGrosze: r.price_grosze as number,
   status: r.status as EventItem["status"],
+  communityId: (r.community_id as string) ?? null,
   checkinCode: (code?.checkin_code as string) ?? "",
   createdAt: r.created_at as string,
 });
@@ -89,6 +90,7 @@ export function supabaseEventsStore(): EventsStore {
         id: e.id,
         city_id: city?.id ?? null,
         host_id: e.hostId,
+        community_id: e.communityId ?? null,
         title: e.title,
         activity: e.activity,
         description: e.description,

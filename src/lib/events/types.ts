@@ -17,6 +17,7 @@ export type EventItem = {
   language: string;
   priceGrosze: number; // 0 = безкоштовна зустріч із заставою
   status: EventStatus;
+  communityId?: string | null;
   checkinCode: string; // 6 цифр, показує організатор
   createdAt: string;
 };
