@@ -8,11 +8,12 @@
     "subline": "From “no one to go with” to “see you at seven.”",
     "secondary": "New city. New friends. This week.",
     "findSomeone": "Find someone for…",
-    "eventsToday": "Today’s events nearby",
+    "eventsToday": "Coming up this week",
     "eventsEmpty": "No events nearby yet. Create the first one.",
     "foundersBanner": "Founding member offer: the first 200 people in Warsaw get Premium free for 3 months. {left} spots left.",
     "upgrade": "Upgrade to Premium",
-    "premiumActive": "Premium is active"
+    "premiumActive": "Premium is active",
+    "allEvents": "All events"
   },
   "nav": {
     "discover": "Discover",
@@ -26,7 +27,9 @@
     "language": "Language",
     "comingSoon": "Coming soon",
     "skipToContent": "Skip to content",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "themeDark": "Switch to dark theme",
+    "themeLight": "Switch to light theme"
   },
   "placeholder": {
     "text": "This section is being built."

@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
@@ -27,11 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Ставить збережену тему до першого малювання, щоб не було спалаху.
+const THEME_SCRIPT = `try{document.documentElement.dataset.theme=localStorage.getItem('imin-theme')==='dark'?'dark':'light'}catch(e){}`;
+
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf5ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#17120f" },
-  ],
+  themeColor: "#fff7ec",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -40,8 +41,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   let unread: number | null = null;
   if (user) unread = await (await getNotificationsStore()).unreadCount(user.id).catch(() => 0);
   return (
-    <html lang={locale} className={`${inter.variable} ${bricolage.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${bricolage.variable} h-full antialiased`}
+      data-theme="light"
+      suppressHydrationWarning
+    >
       <body className="min-h-full">
+        <Script id="imin-theme" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
         <NextIntlClientProvider>
           <ServiceWorkerRegister />
           <CookieBanner />

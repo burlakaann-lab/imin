@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_ITEMS } from "@/components/nav-items";
 import { Wordmark } from "@/components/wordmark";
 
@@ -52,7 +53,10 @@ export function AppShell({
           <Link href="/" aria-label="Home">
             <Wordmark />
           </Link>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageSwitcher />
+          </div>
         </div>
         <main id="content">{children}</main>
       </div>
@@ -90,8 +94,11 @@ export function AppShell({
             );
           })}
         </nav>
-        <div className="flex items-center justify-between">
-          <LanguageSwitcher />
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageSwitcher />
+          </div>
           <BellLink unread={unread} />
         </div>
       </aside>
@@ -101,7 +108,8 @@ export function AppShell({
           <Link href="/" aria-label="Home">
             <Wordmark />
           </Link>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
             <LanguageSwitcher />
             <BellLink unread={unread} />
           </div>
@@ -122,11 +130,17 @@ export function AppShell({
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
                 active ? "text-primary" : "text-muted"
               }`}
             >
-              <Icon className="size-5" aria-hidden />
+              <span
+                className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                  active ? "bg-primary/15" : ""
+                }`}
+              >
+                <Icon className="size-5" aria-hidden />
+              </span>
               {t(`nav.${key}`)}
             </Link>
           );

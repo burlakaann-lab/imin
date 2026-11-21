@@ -1,36 +1,48 @@
 @import "tailwindcss";
 
-/* Токени теми. Світла: тепла кремова. Темна: за налаштуванням системи. Контраст перевірено на WCAG AA. */
+/* Токени теми. За замовчуванням світла, темну вмикає перемикач (data-theme="dark"). Контраст тексту перевірено на WCAG AA. */
 :root {
-  --bg: #fbf5ea;
-  --surface: #fffdf8;
-  --ink: #1f1a17;
-  --muted: #6b5f57;
-  --border: #eadfce;
+  --bg: #fff7ec;
+  --bg-2: #ffe9d6;
+  --surface: #ffffff;
+  --ink: #2a1d17;
+  --muted: #6f5e54;
+  --border: #f0dfcb;
   --primary: #d9482b;
+  --primary-2: #b23a7a;
   --primary-ink: #ffffff;
-  --mint: #bfe9d3;
+  --accent: #6d4aff;
+  --accent-soft: #ece6ff;
+  --accent-ink: #2b1a7a;
+  --mint: #c4ecd8;
   --mint-ink: #0f3d2a;
-  --amber: #f2b441;
+  --amber: #ffd27a;
   --amber-ink: #3b2a05;
   --ring: #d9482b;
+  --shadow: 0 1px 2px rgb(74 40 20 / 0.06), 0 8px 24px -8px rgb(74 40 20 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(74 40 20 / 0.08), 0 16px 32px -10px rgb(74 40 20 / 0.22);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17120f;
-    --surface: #211a16;
-    --ink: #f6ecdd;
-    --muted: #b9aa9c;
-    --border: #3a2f28;
-    --primary: #ff7a59;
-    --primary-ink: #1b0f0a;
-    --mint: #1f4a37;
-    --mint-ink: #c6f1da;
-    --amber: #f2b441;
-    --amber-ink: #3b2a05;
-    --ring: #ff7a59;
-  }
+:root[data-theme="dark"] {
+  --bg: #1a1411;
+  --bg-2: #2a1c18;
+  --surface: #251d19;
+  --ink: #f6ecdd;
+  --muted: #bcad9f;
+  --border: #3d3029;
+  --primary: #ff7a59;
+  --primary-2: #ff5f9e;
+  --primary-ink: #1b0f0a;
+  --accent: #a590ff;
+  --accent-soft: #2e2656;
+  --accent-ink: #e4dcff;
+  --mint: #1f4a37;
+  --mint-ink: #c6f1da;
+  --amber: #f2b441;
+  --amber-ink: #3b2a05;
+  --ring: #ff7a59;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 32px -10px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
@@ -40,7 +52,11 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
   --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
   --color-mint: var(--mint);
   --color-mint-ink: var(--mint-ink);
   --color-amber: var(--amber);
@@ -55,14 +71,66 @@ html {
 }
 
 body {
-  background: var(--bg);
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, var(--bg-2), transparent 60%),
+    radial-gradient(
+      40rem 24rem at 100% 0%,
+      color-mix(in srgb, var(--accent-soft) 70%, transparent),
+      transparent 60%
+    ),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+/* Спільні вирази: усі картки отримують м'яку тінь, а головні кнопки градієнт. */
+@layer components {
+  [class~="bg-surface"][class~="rounded-2xl"] {
+    box-shadow: var(--shadow);
+    border-color: color-mix(in srgb, var(--border) 70%, transparent);
+    transition:
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+  li[class~="bg-surface"][class~="rounded-2xl"]:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+  }
+  a[class~="bg-primary"],
+  button[class~="bg-primary"] {
+    background-image: linear-gradient(135deg, var(--primary), var(--primary-2));
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 70%, transparent);
+  }
+  a[class~="bg-primary"]:hover,
+  button[class~="bg-primary"]:not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.015em;
+  }
 }
 
 :focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
+}
+
+@keyframes imin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: imin-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* Крапка в літері «i» м'яко світиться. */

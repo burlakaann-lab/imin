@@ -8,11 +8,12 @@
     "subline": "Od „nie mam z kim iść” do „widzimy się o siódmej”.",
     "secondary": "Nowe miasto. Nowi znajomi. W tym tygodniu.",
     "findSomeone": "Znajdź kogoś do…",
-    "eventsToday": "Dzisiejsze wydarzenia w pobliżu",
+    "eventsToday": "W tym tygodniu",
     "eventsEmpty": "Na razie nie ma wydarzeń w pobliżu. Stwórz pierwsze.",
     "foundersBanner": "Oferta dla założycieli: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące. Zostało miejsc: {left}.",
     "upgrade": "Przejdź na Premium",
-    "premiumActive": "Premium jest aktywne"
+    "premiumActive": "Premium jest aktywne",
+    "allEvents": "Wszystkie wydarzenia"
   },
   "nav": {
     "discover": "Odkrywaj",
@@ -26,7 +27,9 @@
     "language": "Język",
     "comingSoon": "Wkrótce",
     "skipToContent": "Przejdź do treści",
-    "loading": "Ładowanie…"
+    "loading": "Ładowanie…",
+    "themeDark": "Włącz ciemny motyw",
+    "themeLight": "Włącz jasny motyw"
   },
   "placeholder": {
     "text": "Ta sekcja jest w budowie."
