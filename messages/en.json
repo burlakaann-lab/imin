@@ -87,5 +87,309 @@
     "addPhoneHint": "A confirmed phone is needed to send requests and join events.",
     "signOut": "Log out",
     "mockNote": "Dev mode: this account is a local mock."
+  },
+  "onboarding": {
+    "strength": "Profile strength {value}%",
+    "stepOf": "Step {step} of {total}",
+    "requiredBadge": "needed for matches",
+    "optionalBadge": "optional",
+    "back": "Back",
+    "next": "Continue",
+    "skip": "Skip",
+    "finish": "Finish",
+    "finishLater": "Save and finish later",
+    "errors": {
+      "underage": "You must be 18 or older to use the app.",
+      "invalid": "Please check the fields and try again.",
+      "failed": "Could not save. Try again.",
+      "unauthorized": "Please log in again.",
+      "invalidImage": "Use a JPG, PNG or WebP photo.",
+      "tooLarge": "The photo is too large (max 5 MB).",
+      "photoLimit": "You can add up to 3 photos."
+    },
+    "steps": {
+      "1": {
+        "title": "About you",
+        "hint": "Your first name and age. Only your first name is shown to others."
+      },
+      "2": {
+        "title": "Where in Warsaw",
+        "hint": "We show only your district, never an address."
+      },
+      "3": {
+        "title": "Languages",
+        "hint": "Pick every language you speak and how well. We match people who can talk to each other."
+      },
+      "4": {
+        "title": "Your situation",
+        "hint": "How long you’ve been in the city and why you’re here."
+      },
+      "5": {
+        "title": "What are you looking for",
+        "hint": "Choose everything that fits."
+      },
+      "6": {
+        "title": "Activities",
+        "hint": "What would you like to do with new people?"
+      },
+      "7": {
+        "title": "Conversation topics",
+        "hint": "Up to 8 topics you enjoy talking about."
+      },
+      "8": {
+        "title": "When are you free",
+        "hint": "Mark the times that usually work for you."
+      },
+      "9": {
+        "title": "Format",
+        "hint": "How many people feel comfortable, and where."
+      },
+      "10": {
+        "title": "Your style",
+        "hint": "Move the sliders. There are no right answers."
+      },
+      "11": {
+        "title": "What matters in company",
+        "hint": "Pick up to 3."
+      },
+      "12": {
+        "title": "Comfort and safety",
+        "hint": "A few settings to feel at ease."
+      },
+      "13": {
+        "title": "A few words about you",
+        "hint": "Optional, but people like to know who they’re meeting."
+      }
+    },
+    "fields": {
+      "photos": "Photos",
+      "photosHint": "Add up to {max} photos. You need at least one to appear in matches.",
+      "removePhoto": "Remove photo",
+      "addPhoto": "Add photo",
+      "firstName": "First name",
+      "birthDate": "Date of birth",
+      "birthDateHint": "You must be {age} or older.",
+      "gender": "Gender (optional)",
+      "city": "City",
+      "comingSoon": "More cities coming soon",
+      "district": "District",
+      "districtHint": "Only the district is visible to others.",
+      "languageLevel": "Level of {language}",
+      "removeLanguage": "Remove {language}",
+      "addLanguage": "Add a language",
+      "searchLanguage": "Search languages",
+      "noLanguageFound": "No language found.",
+      "timeInCity": "Time in the city",
+      "reason": "Why are you here",
+      "skillLevel": "Your level in sports",
+      "topicsCount": "{count} of {max} selected",
+      "availability": "Free time",
+      "frequency": "How often do you want to go out",
+      "groupSize": "Preferred group size",
+      "format": "Format",
+      "formatHint": "Online meetups are coming later. We save your choice.",
+      "alcohol": "Alcohol",
+      "alcoholComfortable": "I’m comfortable in places where others drink",
+      "publicOnly": "Public places only",
+      "publicOnlyHint": "Meetups happen in public places. This can’t be turned off.",
+      "womenOnly": "Show me women-only groups when available",
+      "about": "About you",
+      "aboutPlaceholder": "One or two sentences",
+      "idealEvening": "My ideal evening",
+      "idealEveningPlaceholder": "For example: a walk, coffee and a good conversation"
+    },
+    "style": {
+      "calm": "Calm",
+      "active": "Active",
+      "introvert": "Introvert",
+      "extrovert": "Extrovert",
+      "planned": "Plan ahead",
+      "spontaneous": "Spontaneous"
+    },
+    "options": {
+      "gender": {
+        "woman": "Woman",
+        "man": "Man",
+        "other": "Other",
+        "prefer_not": "Prefer not to say"
+      },
+      "city": {
+        "warsaw": "Warsaw"
+      },
+      "district": {
+        "srodmiescie": "Śródmieście",
+        "mokotow": "Mokotów",
+        "wola": "Wola",
+        "ochota": "Ochota",
+        "zoliborz": "Żoliborz",
+        "praga-polnoc": "Praga-Północ",
+        "praga-poludnie": "Praga-Południe",
+        "ursynow": "Ursynów",
+        "bielany": "Bielany",
+        "bemowo": "Bemowo",
+        "targowek": "Targówek",
+        "wilanow": "Wilanów",
+        "wlochy": "Włochy",
+        "ursus": "Ursus",
+        "rembertow": "Rembertów",
+        "wawer": "Wawer",
+        "wesola": "Wesoła",
+        "bialoleka": "Białołęka"
+      },
+      "languageLevel": {
+        "native": "Native",
+        "fluent": "Fluent",
+        "intermediate": "Intermediate",
+        "learning": "Learning"
+      },
+      "timeInCity": {
+        "lt3m": "Under 3 months",
+        "m3to12": "3–12 months",
+        "y1to3": "1–3 years",
+        "longterm": "Long-term",
+        "local": "I’m a local"
+      },
+      "reason": {
+        "work": "Work",
+        "study": "Study",
+        "family": "Moved with family",
+        "other": "Other"
+      },
+      "lookingFor": {
+        "regular_friends": "Friends for regular activities",
+        "company_today": "Company for today",
+        "one_on_one": "One-on-one conversations",
+        "shared_interests": "New people with shared interests"
+      },
+      "activityGroup": {
+        "sports": "Sports",
+        "games": "Games",
+        "social": "Social",
+        "culture": "Culture",
+        "creative": "Creative",
+        "outdoors": "Outdoors"
+      },
+      "activity": {
+        "padel": "Padel",
+        "tennis": "Tennis",
+        "running": "Running",
+        "volleyball": "Volleyball",
+        "basketball": "Basketball",
+        "climbing": "Climbing",
+        "gym": "Gym",
+        "cycling": "Cycling",
+        "yoga": "Yoga",
+        "chess": "Chess",
+        "boardgames": "Board games",
+        "billiards": "Billiards",
+        "videogames": "Video games",
+        "quizzes": "Quizzes",
+        "coffee": "Coffee",
+        "dinners": "Dinners",
+        "drinks": "Drinks",
+        "speakingclubs": "Speaking clubs",
+        "languageexchange": "Language exchange",
+        "cinema": "Cinema",
+        "theatre": "Theatre",
+        "museums": "Museums",
+        "concerts": "Concerts",
+        "bookclub": "Book club",
+        "crafts": "Crafts",
+        "photography": "Photography",
+        "workshops": "Workshops",
+        "hiking": "Hiking",
+        "trips": "Trips"
+      },
+      "skill": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "strong": "Strong"
+      },
+      "topic": {
+        "tech": "Tech",
+        "startups": "Startups",
+        "books": "Books",
+        "films": "Films",
+        "travel": "Travel",
+        "music": "Music",
+        "psychology": "Psychology",
+        "food": "Food",
+        "pets": "Pets",
+        "gaming": "Gaming",
+        "finance": "Finance",
+        "art": "Art",
+        "fitness": "Fitness",
+        "careers": "Careers"
+      },
+      "day": {
+        "weekday": "Weekdays",
+        "weekend": "Weekends"
+      },
+      "slot": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening"
+      },
+      "frequency": {
+        "monthly": "Monthly",
+        "weekly": "Weekly",
+        "twice_plus": "2+ times a week"
+      },
+      "groupSize": {
+        "one_on_one": "One-on-one",
+        "g3_5": "3–5 people",
+        "g6_10": "6–10 people",
+        "g10_plus": "10+ people"
+      },
+      "format": {
+        "offline": "In person",
+        "online": "Online",
+        "both": "Both"
+      },
+      "alcohol": {
+        "drink": "I drink",
+        "sometimes": "Sometimes",
+        "none": "I don’t drink"
+      },
+      "matters": {
+        "humor": "Humor",
+        "deep_conversations": "Deep conversations",
+        "sporting_results": "Sporting results",
+        "new_places": "New places",
+        "calm": "Calm",
+        "ambition": "Ambition"
+      }
+    }
+  },
+  "me": {
+    "title": "My profile",
+    "strength": "Profile strength",
+    "editStep": "Edit",
+    "continueQuestionnaire": "Continue the questionnaire",
+    "visible": "You appear in matches.",
+    "notVisible": "You don’t appear in matches yet.",
+    "needPhoto": "Add at least one photo.",
+    "needSteps": "Fill in the required steps.",
+    "verification": "Verification",
+    "settings": "Account settings",
+    "steps": "Questionnaire",
+    "done": "Done",
+    "todo": "Not filled in",
+    "noName": "No name yet",
+    "district": "District {district}"
+  },
+  "verification": {
+    "title": "Verification",
+    "intro": "Confirm your contact details to send requests and join events.",
+    "email": "Email",
+    "phone": "Phone",
+    "confirmed": "Confirmed",
+    "notConfirmed": "Not confirmed",
+    "missing": "Not added",
+    "addPhone": "Add and confirm your phone",
+    "why": "Without a confirmed email and phone you can’t send requests or join events. This keeps the community safe.",
+    "cardNote": "We ask for a card only when you first book an event with a deposit.",
+    "ready": "All set. You can send requests and join events.",
+    "toSettings": "Open account settings"
   }
 }

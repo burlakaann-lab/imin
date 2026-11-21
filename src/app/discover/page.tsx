@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { requireOnboarded } from "@/lib/profile/guard";
 
 export default async function Page() {
+  await requireOnboarded();
   const t = await getTranslations();
   return (
     <div className="flex flex-col gap-3">

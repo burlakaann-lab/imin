@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+
+// Мінімальний PNG: сервер перевіряє лише сигнатуру файлу.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("нова людина проходить обовʼязкові кроки анкети й потрапляє в підбір", async ({ page }) => {
+  const email = `anna-${Date.now()}@example.com`;
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+
+  // Розділи без заповненої анкети ведуть на онбординг.
+  await page.goto("/discover");
+  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page.getByRole("heading", { name: "About you" })).toBeVisible();
+
+  // Крок 1: неповнолітнього далі не пускає.
+  await page.getByLabel("First name").fill("Anna");
+  await page.getByLabel("Date of birth").fill("2015-01-01");
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await page.getByLabel("Date of birth").fill("1995-05-05");
+  await page
+    .getByTestId("photo-input")
+    .setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.locator('img[src^="/api/photos/"]')).toHaveCount(1);
+
+  // Не фото: файл із розширенням .png, але з чужим вмістом, відхиляється.
+  await page.getByTestId("photo-input").setInputFiles({
+    name: "fake.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("<svg onload=alert(1)>"),
+  });
+  await expect(page.getByText("Use a JPG, PNG or WebP photo.")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Крок 2
+  await expect(page.getByRole("heading", { name: "Where in Warsaw" })).toBeVisible();
+  await page.getByRole("button", { name: "Mokotów" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Крок 3: пошук мови
+  await expect(page.getByRole("heading", { name: "Languages" })).toBeVisible();
+  await page.getByLabel("Search languages").fill("polish");
+  await page.getByRole("button", { name: /^Polish/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Your situation" })).toBeVisible();
+
+  // Перезавантаження: анкета продовжується з першого незаповненого обовʼязкового кроку.
+  await page.goto("/onboarding");
+  await expect(page.getByRole("heading", { name: "What are you looking for" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Friends for regular activities" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Крок 6: заняття й рівень у спорті
+  await expect(page.getByRole("heading", { name: "Activities" })).toBeVisible();
+  await page.getByRole("button", { name: "Padel" }).click();
+  await expect(page.getByText("Your level in sports")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Крок 7 необовʼязковий: пропускаємо
+  await expect(page.getByRole("heading", { name: "Conversation topics" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip" }).click();
+
+  // Крок 8
+  await expect(page.getByRole("heading", { name: "When are you free" })).toBeVisible();
+  await page.getByRole("button", { name: "Weekdays, Evening" }).click();
+  await page.getByRole("button", { name: "Weekly" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Обовʼязкові кроки готові: з'являється вихід у профіль, і розділи відкриті.
+  await page.getByRole("link", { name: "Save and finish later" }).click();
+  await expect(page).toHaveURL(/\/me$/);
+  await expect(page.getByRole("heading", { name: "Anna" })).toBeVisible();
+  await expect(page.getByText("You appear in matches.")).toBeVisible();
+
+  await page.goto("/discover");
+  await expect(page).toHaveURL(/\/discover$/);
+});
+
+test("сторінка верифікації показує стан email і телефону", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(`v-${Date.now()}@example.com`);
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await page.goto("/verification");
+  await expect(page.getByRole("heading", { name: "Verification" })).toBeVisible();
+  await expect(page.getByText("Not added")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add and confirm your phone" })).toBeVisible();
+});
+
+test("фото недоступне без входу", async ({ request }) => {
+  const response = await request.get("/api/photos/00000000-0000-0000-0000-000000000000");
+  expect(response.status()).toBe(401);
+});

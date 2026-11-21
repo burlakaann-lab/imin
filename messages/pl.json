@@ -87,5 +87,309 @@
     "addPhoneHint": "Potwierdzony telefon jest potrzebny, aby wysyłać prośby i dołączać do wydarzeń.",
     "signOut": "Wyloguj się",
     "mockNote": "Tryb deweloperski: to lokalne konto testowe."
+  },
+  "onboarding": {
+    "strength": "Kompletność profilu {value}%",
+    "stepOf": "Krok {step} z {total}",
+    "requiredBadge": "potrzebne do dopasowań",
+    "optionalBadge": "opcjonalnie",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "skip": "Pomiń",
+    "finish": "Zakończ",
+    "finishLater": "Zapisz i dokończ później",
+    "errors": {
+      "underage": "Musisz mieć co najmniej 18 lat, aby korzystać z aplikacji.",
+      "invalid": "Sprawdź pola i spróbuj ponownie.",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "unauthorized": "Zaloguj się ponownie.",
+      "invalidImage": "Użyj zdjęcia JPG, PNG lub WebP.",
+      "tooLarge": "Zdjęcie jest za duże (maks. 5 MB).",
+      "photoLimit": "Możesz dodać maksymalnie 3 zdjęcia."
+    },
+    "steps": {
+      "1": {
+        "title": "O Tobie",
+        "hint": "Twoje imię i wiek. Innym pokazujemy tylko imię."
+      },
+      "2": {
+        "title": "Gdzie w Warszawie",
+        "hint": "Pokazujemy tylko dzielnicę, nigdy adresu."
+      },
+      "3": {
+        "title": "Języki",
+        "hint": "Wybierz wszystkie języki, którymi mówisz, i jak dobrze. Dopasowujemy osoby, które mogą się porozumieć."
+      },
+      "4": {
+        "title": "Twoja sytuacja",
+        "hint": "Od jak dawna jesteś w mieście i dlaczego."
+      },
+      "5": {
+        "title": "Czego szukasz",
+        "hint": "Zaznacz wszystko, co pasuje."
+      },
+      "6": {
+        "title": "Aktywności",
+        "hint": "Co chcesz robić z nowymi ludźmi?"
+      },
+      "7": {
+        "title": "Tematy rozmów",
+        "hint": "Do 8 tematów, o których lubisz rozmawiać."
+      },
+      "8": {
+        "title": "Kiedy masz czas",
+        "hint": "Zaznacz pory, które zwykle Ci pasują."
+      },
+      "9": {
+        "title": "Format",
+        "hint": "W jakiej grupie czujesz się dobrze i gdzie."
+      },
+      "10": {
+        "title": "Twój styl",
+        "hint": "Przesuń suwaki. Nie ma złych odpowiedzi."
+      },
+      "11": {
+        "title": "Co ważne w towarzystwie",
+        "hint": "Wybierz do 3."
+      },
+      "12": {
+        "title": "Komfort i bezpieczeństwo",
+        "hint": "Kilka ustawień, żebyś czuł(a) się swobodnie."
+      },
+      "13": {
+        "title": "Kilka słów o Tobie",
+        "hint": "Opcjonalnie, ale warto wiedzieć, z kim się spotykasz."
+      }
+    },
+    "fields": {
+      "photos": "Zdjęcia",
+      "photosHint": "Dodaj do {max} zdjęć. Potrzebujesz co najmniej jednego, żeby pojawić się w dopasowaniach.",
+      "removePhoto": "Usuń zdjęcie",
+      "addPhoto": "Dodaj zdjęcie",
+      "firstName": "Imię",
+      "birthDate": "Data urodzenia",
+      "birthDateHint": "Musisz mieć co najmniej {age} lat.",
+      "gender": "Płeć (opcjonalnie)",
+      "city": "Miasto",
+      "comingSoon": "Więcej miast wkrótce",
+      "district": "Dzielnica",
+      "districtHint": "Inni widzą tylko dzielnicę.",
+      "languageLevel": "Poziom: {language}",
+      "removeLanguage": "Usuń: {language}",
+      "addLanguage": "Dodaj język",
+      "searchLanguage": "Szukaj języka",
+      "noLanguageFound": "Nie znaleziono języka.",
+      "timeInCity": "Czas w mieście",
+      "reason": "Dlaczego tu jesteś",
+      "skillLevel": "Twój poziom w sporcie",
+      "topicsCount": "Wybrano {count} z {max}",
+      "availability": "Wolny czas",
+      "frequency": "Jak często chcesz wychodzić",
+      "groupSize": "Preferowana wielkość grupy",
+      "format": "Format",
+      "formatHint": "Spotkania online pojawią się później. Zapisujemy Twój wybór.",
+      "alcohol": "Alkohol",
+      "alcoholComfortable": "Dobrze czuję się w miejscach, gdzie inni piją",
+      "publicOnly": "Tylko miejsca publiczne",
+      "publicOnlyHint": "Spotkania odbywają się w miejscach publicznych. Tego nie można wyłączyć.",
+      "womenOnly": "Pokazuj mi grupy tylko dla kobiet, gdy są dostępne",
+      "about": "O Tobie",
+      "aboutPlaceholder": "Jedno lub dwa zdania",
+      "idealEvening": "Mój idealny wieczór",
+      "idealEveningPlaceholder": "Na przykład: spacer, kawa i dobra rozmowa"
+    },
+    "style": {
+      "calm": "Spokojnie",
+      "active": "Aktywnie",
+      "introvert": "Introwertyk",
+      "extrovert": "Ekstrawertyk",
+      "planned": "Planuję z wyprzedzeniem",
+      "spontaneous": "Spontanicznie"
+    },
+    "options": {
+      "gender": {
+        "woman": "Kobieta",
+        "man": "Mężczyzna",
+        "other": "Inna",
+        "prefer_not": "Wolę nie podawać"
+      },
+      "city": {
+        "warsaw": "Warszawa"
+      },
+      "district": {
+        "srodmiescie": "Śródmieście",
+        "mokotow": "Mokotów",
+        "wola": "Wola",
+        "ochota": "Ochota",
+        "zoliborz": "Żoliborz",
+        "praga-polnoc": "Praga-Północ",
+        "praga-poludnie": "Praga-Południe",
+        "ursynow": "Ursynów",
+        "bielany": "Bielany",
+        "bemowo": "Bemowo",
+        "targowek": "Targówek",
+        "wilanow": "Wilanów",
+        "wlochy": "Włochy",
+        "ursus": "Ursus",
+        "rembertow": "Rembertów",
+        "wawer": "Wawer",
+        "wesola": "Wesoła",
+        "bialoleka": "Białołęka"
+      },
+      "languageLevel": {
+        "native": "Ojczysty",
+        "fluent": "Biegle",
+        "intermediate": "Średnio zaawansowany",
+        "learning": "Uczę się"
+      },
+      "timeInCity": {
+        "lt3m": "Poniżej 3 miesięcy",
+        "m3to12": "3–12 miesięcy",
+        "y1to3": "1–3 lata",
+        "longterm": "Długo",
+        "local": "Jestem stąd"
+      },
+      "reason": {
+        "work": "Praca",
+        "study": "Nauka",
+        "family": "Przeprowadzka z rodziną",
+        "other": "Inne"
+      },
+      "lookingFor": {
+        "regular_friends": "Znajomi do regularnych aktywności",
+        "company_today": "Towarzystwo na dziś",
+        "one_on_one": "Rozmowy jeden na jeden",
+        "shared_interests": "Nowi ludzie o wspólnych zainteresowaniach"
+      },
+      "activityGroup": {
+        "sports": "Sport",
+        "games": "Gry",
+        "social": "Towarzyskie",
+        "culture": "Kultura",
+        "creative": "Kreatywne",
+        "outdoors": "Na świeżym powietrzu"
+      },
+      "activity": {
+        "padel": "Padel",
+        "tennis": "Tenis",
+        "running": "Bieganie",
+        "volleyball": "Siatkówka",
+        "basketball": "Koszykówka",
+        "climbing": "Wspinaczka",
+        "gym": "Siłownia",
+        "cycling": "Rower",
+        "yoga": "Joga",
+        "chess": "Szachy",
+        "boardgames": "Gry planszowe",
+        "billiards": "Bilard",
+        "videogames": "Gry wideo",
+        "quizzes": "Quizy",
+        "coffee": "Kawa",
+        "dinners": "Kolacje",
+        "drinks": "Drinki",
+        "speakingclubs": "Kluby konwersacyjne",
+        "languageexchange": "Wymiana językowa",
+        "cinema": "Kino",
+        "theatre": "Teatr",
+        "museums": "Muzea",
+        "concerts": "Koncerty",
+        "bookclub": "Klub książki",
+        "crafts": "Rękodzieło",
+        "photography": "Fotografia",
+        "workshops": "Warsztaty",
+        "hiking": "Wędrówki",
+        "trips": "Wycieczki"
+      },
+      "skill": {
+        "beginner": "Początkujący",
+        "intermediate": "Średni",
+        "strong": "Zaawansowany"
+      },
+      "topic": {
+        "tech": "Technologie",
+        "startups": "Startupy",
+        "books": "Książki",
+        "films": "Filmy",
+        "travel": "Podróże",
+        "music": "Muzyka",
+        "psychology": "Psychologia",
+        "food": "Jedzenie",
+        "pets": "Zwierzęta",
+        "gaming": "Gry",
+        "finance": "Finanse",
+        "art": "Sztuka",
+        "fitness": "Fitness",
+        "careers": "Kariera"
+      },
+      "day": {
+        "weekday": "W tygodniu",
+        "weekend": "Weekendy"
+      },
+      "slot": {
+        "morning": "Rano",
+        "afternoon": "Po południu",
+        "evening": "Wieczorem"
+      },
+      "frequency": {
+        "monthly": "Raz w miesiącu",
+        "weekly": "Raz w tygodniu",
+        "twice_plus": "2+ razy w tygodniu"
+      },
+      "groupSize": {
+        "one_on_one": "Jeden na jeden",
+        "g3_5": "3–5 osób",
+        "g6_10": "6–10 osób",
+        "g10_plus": "10+ osób"
+      },
+      "format": {
+        "offline": "Na żywo",
+        "online": "Online",
+        "both": "Oba"
+      },
+      "alcohol": {
+        "drink": "Piję",
+        "sometimes": "Czasami",
+        "none": "Nie piję"
+      },
+      "matters": {
+        "humor": "Humor",
+        "deep_conversations": "Głębokie rozmowy",
+        "sporting_results": "Wyniki sportowe",
+        "new_places": "Nowe miejsca",
+        "calm": "Spokój",
+        "ambition": "Ambicja"
+      }
+    }
+  },
+  "me": {
+    "title": "Mój profil",
+    "strength": "Kompletność profilu",
+    "editStep": "Edytuj",
+    "continueQuestionnaire": "Dokończ ankietę",
+    "visible": "Pojawiasz się w dopasowaniach.",
+    "notVisible": "Jeszcze nie pojawiasz się w dopasowaniach.",
+    "needPhoto": "Dodaj co najmniej jedno zdjęcie.",
+    "needSteps": "Uzupełnij wymagane kroki.",
+    "verification": "Weryfikacja",
+    "settings": "Ustawienia konta",
+    "steps": "Ankieta",
+    "done": "Gotowe",
+    "todo": "Nieuzupełnione",
+    "noName": "Brak imienia",
+    "district": "Dzielnica {district}"
+  },
+  "verification": {
+    "title": "Weryfikacja",
+    "intro": "Potwierdź dane kontaktowe, aby wysyłać prośby i dołączać do wydarzeń.",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "confirmed": "Potwierdzony",
+    "notConfirmed": "Niepotwierdzony",
+    "missing": "Nie dodano",
+    "addPhone": "Dodaj i potwierdź telefon",
+    "why": "Bez potwierdzonego e-maila i telefonu nie możesz wysyłać próśb ani dołączać do wydarzeń. To dbamy o bezpieczeństwo społeczności.",
+    "cardNote": "Kartę prosimy dopiero przy pierwszej rezerwacji wydarzenia z kaucją.",
+    "ready": "Wszystko gotowe. Możesz wysyłać prośby i dołączać do wydarzeń.",
+    "toSettings": "Otwórz ustawienia konta"
   }
 }

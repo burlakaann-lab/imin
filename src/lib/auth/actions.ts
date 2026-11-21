@@ -78,16 +78,18 @@ export async function signUpWithEmail(_prev: AuthState, formData: FormData): Pro
 
   if (supabaseConfigured) {
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: email.data,
       password: password.data,
       options: { emailRedirectTo: `${await siteUrl()}/auth/callback` },
     });
     if (error) return { error: errorKey(error), email: typed };
+    // Якщо підтвердження пошти вимкнене, Supabase одразу дає сесію.
+    if (data.session) redirect("/onboarding");
     return { notice: "checkEmail", email: typed };
   }
   await setMockUser({ email: email.data, phone: null });
-  redirect("/");
+  redirect("/onboarding");
 }
 
 export async function requestPhoneCode(_prev: AuthState, formData: FormData): Promise<AuthState> {

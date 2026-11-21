@@ -1,0 +1,64 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+import { MAX_PHOTO_BYTES, sniffImageType } from "./image";
+import { parseStep } from "./schema";
+import { getStore } from "./store";
+import type { ProfileData } from "./types";
+
+export type StepActionResult =
+  | { ok: true; profile: ProfileData }
+  | { ok: false; error: "underage" | "invalid" | "unauthorized" | "failed" };
+
+async function userId() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user.id;
+}
+
+export async function saveStepAction(step: number, input: unknown): Promise<StepActionResult> {
+  const id = await userId();
+  const parsed = parseStep(step, input);
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+  try {
+    const store = await getStore();
+    await store.save(id, parsed.patch);
+    return { ok: true, profile: await store.get(id) };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}
+
+export type PhotoActionResult =
+  | { ok: true; photos: ProfileData["photos"] }
+  | { ok: false; error: "invalidImage" | "tooLarge" | "photoLimit" | "failed" };
+
+export async function uploadPhotoAction(formData: FormData): Promise<PhotoActionResult> {
+  const id = await userId();
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "invalidImage" };
+  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "tooLarge" };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const contentType = sniffImageType(bytes);
+  if (!contentType) return { ok: false, error: "invalidImage" };
+  try {
+    const store = await getStore();
+    const added = await store.addPhoto(id, { bytes, contentType });
+    if (added === "limit") return { ok: false, error: "photoLimit" };
+    return { ok: true, photos: (await store.get(id)).photos };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}
+
+export async function deletePhotoAction(photoId: string): Promise<PhotoActionResult> {
+  const id = await userId();
+  try {
+    const store = await getStore();
+    await store.deletePhoto(id, photoId);
+    return { ok: true, photos: (await store.get(id)).photos };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}

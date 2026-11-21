@@ -1,0 +1,77 @@
+import type {
+  Activity,
+  Alcohol,
+  Day,
+  District,
+  Format,
+  Frequency,
+  Gender,
+  GroupSize,
+  LanguageLevel,
+  LookingFor,
+  Matter,
+  Reason,
+  Slot,
+  SkillLevel,
+  TimeInCity,
+  Topic,
+} from "@/config/taxonomy";
+import type { Locale } from "@/config/app";
+
+export type ProfileData = {
+  locale: Locale;
+  firstName: string | null;
+  birthDate: string | null; // YYYY-MM-DD
+  gender: Gender | null;
+  district: District | null;
+  languages: { code: string; level: LanguageLevel }[];
+  timeInCity: TimeInCity | null;
+  reason: Reason | null;
+  lookingFor: LookingFor[];
+  activities: { key: Activity; level: SkillLevel | null }[];
+  topics: Topic[];
+  availability: { day: Day; slot: Slot }[];
+  frequency: Frequency | null;
+  groupSizes: GroupSize[];
+  format: Format | null;
+  styleCalm: number | null; // 0 = спокійно, 100 = активно
+  styleSocial: number | null; // 0 = інтроверт, 100 = екстраверт
+  stylePlan: number | null; // 0 = планую заздалегідь, 100 = спонтанно
+  alcohol: Alcohol | null;
+  alcoholComfortable: boolean | null;
+  matters: Matter[];
+  womenOnlyGroups: boolean;
+  comfortConfirmed: boolean;
+  about: string | null;
+  idealEvening: string | null;
+  photos: { id: string; position: number }[];
+};
+
+export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
+  locale,
+  firstName: null,
+  birthDate: null,
+  gender: null,
+  district: null,
+  languages: [],
+  timeInCity: null,
+  reason: null,
+  lookingFor: [],
+  activities: [],
+  topics: [],
+  availability: [],
+  frequency: null,
+  groupSizes: [],
+  format: null,
+  styleCalm: null,
+  styleSocial: null,
+  stylePlan: null,
+  alcohol: null,
+  alcoholComfortable: null,
+  matters: [],
+  womenOnlyGroups: false,
+  comfortConfirmed: false,
+  about: null,
+  idealEvening: null,
+  photos: [],
+});
