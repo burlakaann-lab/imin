@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useRealtimeInserts } from "@/lib/supabase/use-realtime-inserts";
 import { useTranslations } from "next-intl";
 import { ReportBlock } from "@/components/safety/report-block";
 import { fetchMessagesAction, sendMessageAction } from "@/lib/social/actions";
 import { MESSAGE_MAX } from "@/lib/social/rules";
 import type { ChatMessage } from "@/lib/social/types";
-
-const POLL_MS = 4000;
 
 export function ChatView({
   requestId,
@@ -25,16 +24,12 @@ export function ChatView({
   const [pending, startTransition] = useTransition();
   const end = useRef<HTMLDivElement>(null);
 
-  // Поки Realtime не підключений, нові повідомлення підтягуємо опитуванням.
-  useEffect(() => {
-    const timer = setInterval(async () => {
-      if (document.hidden) return;
-      const result = await fetchMessagesAction(requestId);
-      if (result.ok)
-        setMessages((prev) => (result.messages.length === prev.length ? prev : result.messages));
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [requestId]);
+  // Нові повідомлення приходять через Realtime, а без нього опитуванням раз на 4 секунди.
+  useRealtimeInserts("messages", "request_id", requestId, async () => {
+    const result = await fetchMessagesAction(requestId);
+    if (result.ok)
+      setMessages((prev) => (result.messages.length === prev.length ? prev : result.messages));
+  });
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });

@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { useRealtimeInserts } from "@/lib/supabase/use-realtime-inserts";
 import { fetchGroupMessagesAction, sendGroupMessageAction } from "@/lib/communities/actions";
 import { COMMUNITY_MESSAGE_MAX } from "@/lib/communities/rules";
 import type { CommunityMessage } from "@/lib/communities/types";
-
-const POLL_MS = 4000;
 
 export function GroupChat({
   communityId,
@@ -26,16 +25,12 @@ export function GroupChat({
   const [pending, start] = useTransition();
   const end = useRef<HTMLDivElement>(null);
 
-  // Поки Realtime не підключений, нові повідомлення підтягуємо опитуванням.
-  useEffect(() => {
-    const timer = setInterval(async () => {
-      if (document.hidden) return;
-      const result = await fetchGroupMessagesAction(communityId);
-      if (result.ok)
-        setMessages((prev) => (result.messages.length === prev.length ? prev : result.messages));
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [communityId]);
+  // Нові повідомлення приходять через Realtime, а без нього опитуванням раз на 4 секунди.
+  useRealtimeInserts("community_messages", "community_id", communityId, async () => {
+    const result = await fetchGroupMessagesAction(communityId);
+    if (result.ok)
+      setMessages((prev) => (result.messages.length === prev.length ? prev : result.messages));
+  });
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
