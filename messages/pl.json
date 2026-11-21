@@ -446,5 +446,140 @@
     "send": "Wyślij",
     "empty": "Napisz coś miłego na początek.",
     "failed": "Nie udało się wysłać wiadomości."
+  },
+  "events": {
+    "title": "Wydarzenia",
+    "subtitle": "Spotkania w Warszawie. Dołącz albo zorganizuj własne.",
+    "create": "Zorganizuj wydarzenie",
+    "empty": "Na razie brak pasujących wydarzeń.",
+    "emptyHint": "Spróbuj innych filtrów albo stwórz pierwsze.",
+    "sort": {
+      "soon": "Najbliższe",
+      "forYou": "Dla Ciebie"
+    },
+    "filters": {
+      "activity": "Aktywność",
+      "district": "Dzielnica",
+      "price": "Cena",
+      "any": "Dowolne",
+      "free": "Darmowe",
+      "paid": "Płatne"
+    },
+    "card": {
+      "spotsLeft": "Wolnych miejsc: {count}",
+      "full": "Brak miejsc",
+      "free": "Za darmo",
+      "price": "{price} zł",
+      "minutes": "{min} min"
+    },
+    "detail": {
+      "when": "Kiedy",
+      "where": "Gdzie",
+      "venueHidden": "Adres zobaczysz po zapisaniu się.",
+      "host": "Organizator",
+      "language": "Język",
+      "spots": "Miejsca",
+      "cancelledBanner": "To wydarzenie zostało odwołane.",
+      "back": "Wszystkie wydarzenia",
+      "youAreIn": "Jesteś zapisany(a)",
+      "ended": "To wydarzenie już się rozpoczęło."
+    },
+    "notes": {
+      "deposit": "20 zł jest blokowane na Twojej karcie. Zostaje zwolnione, gdy organizator potwierdzi Twoją obecność. Anuluj co najmniej 24 godziny przed: nic nie zostanie pobrane. Nieobecność: kaucja zostanie pobrana.",
+      "paid": "Cena biletu jest pobierana przy rezerwacji. Pełny zwrot, jeśli anulujesz co najmniej 48 godzin przed startem albo gdy odwoła organizator. Wypłaty dla organizatorów wkrótce."
+    },
+    "join": {
+      "join": "Dołącz (kaucja 20 zł)",
+      "buy": "Kup bilet · {price} zł",
+      "cancel": "Zrezygnuj z miejsca",
+      "cancelledNoCharge": "Miejsce anulowane.",
+      "cancelledCharged": "Miejsce anulowane. Kaucja została pobrana, bo do startu zostało mniej niż 24 godziny.",
+      "cardTitle": "Dodaj kartę",
+      "cardHint": "Tryb testowy: wpisz dowolne 16 cyfr, np. 4242 4242 4242 4242. Nic nie zostanie pobrane.",
+      "cardSave": "Zapisz kartę i dołącz",
+      "cardInvalid": "Wpisz 16 cyfr.",
+      "deposit": {
+        "held": "Kaucja zablokowana",
+        "card_saved": "Karta zapisana, kaucja zostanie zablokowana 6 dni przed startem",
+        "released": "Kaucja zwolniona",
+        "captured": "Kaucja pobrana",
+        "failed": "Kaucja nieudana"
+      }
+    },
+    "paywall": {
+      "title": "Wykorzystano 3 darmowe wydarzenia w tym miesiącu",
+      "text": "Premium znosi limit. Wydarzenia płatne się nie liczą.",
+      "cta": "Zobacz Premium"
+    },
+    "errors": {
+      "own": "To Twoje własne wydarzenie.",
+      "cancelled": "To wydarzenie zostało odwołane.",
+      "started": "To wydarzenie już się rozpoczęło.",
+      "already": "Już jesteś zapisany(a).",
+      "full": "Brak wolnych miejsc.",
+      "limit": "Osiągnięto limit darmowych wydarzeń.",
+      "cardRequired": "Najpierw dodaj kartę.",
+      "cardDeclined": "Karta została odrzucona.",
+      "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+      "notVerified": "Najpierw potwierdź dane kontaktowe.",
+      "notReady": "Najpierw uzupełnij profil.",
+      "verifyCta": "Zweryfikuj teraz",
+      "profileCta": "Otwórz profil"
+    },
+    "host": {
+      "attendees": "Uczestnicy",
+      "none": "Nikt jeszcze się nie zapisał.",
+      "present": "Obecny",
+      "absent": "Nieobecny",
+      "code": "Kod check-in",
+      "codeHint": "Goście mogą sami wpisać ten kod, jeśli nie możesz ich oznaczyć.",
+      "locked": "Check-in otworzy się wraz z początkiem wydarzenia. Jeśli nikogo nie oznaczysz w ciągu 48 godzin po zakończeniu, wszystkie kaucje zostaną zwolnione.",
+      "cancelEvent": "Odwołaj wydarzenie",
+      "cancelEventHint": "Wszystkie kaucje zostaną zwolnione, a bilety zwrócone.",
+      "earnings": "Przychody",
+      "gross": "Sprzedaż",
+      "commission": "Prowizja platformy (12%)",
+      "net": "Twój przychód",
+      "payoutsSoon": "Wypłaty wkrótce."
+    },
+    "status": {
+      "joined": "Zapisany(a)",
+      "cancelled": "Anulowano",
+      "attended": "Obecny",
+      "no_show": "Nieobecność"
+    },
+    "checkin": {
+      "label": "Kod check-in od organizatora",
+      "submit": "Zamelduj się",
+      "ok": "Zameldowano. Kaucja została zwolniona.",
+      "bad": "Zły kod albo check-in nie jest otwarty."
+    },
+    "form": {
+      "heading": "Zorganizuj wydarzenie",
+      "title": "Tytuł",
+      "activity": "Aktywność",
+      "description": "Opis",
+      "district": "Dzielnica",
+      "venueName": "Nazwa miejsca",
+      "venueAddress": "Adres miejsca",
+      "startsLocal": "Start (czas warszawski)",
+      "duration": "Czas trwania (minuty)",
+      "capacity": "Liczba miejsc",
+      "language": "Język",
+      "price": "Cena biletu (zł)",
+      "priceHint": "Zostaw puste lub wpisz 0 dla darmowego spotkania z kaucją 20 zł.",
+      "submit": "Opublikuj wydarzenie",
+      "errors": {
+        "invalid": "Sprawdź pola.",
+        "badTime": "Wybierz czas startu.",
+        "past": "Start musi być co najmniej godzinę od teraz.",
+        "tooFar": "Wydarzenia można planować do 90 dni naprzód.",
+        "badPrice": "Płatne bilety zaczynają się od 5 zł.",
+        "notVerified": "Najpierw potwierdź dane kontaktowe.",
+        "notReady": "Najpierw uzupełnij profil.",
+        "rateLimit": "Utworzono dziś zbyt wiele wydarzeń.",
+        "failed": "Nie udało się opublikować. Spróbuj ponownie."
+      }
+    }
   }
 }

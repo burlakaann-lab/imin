@@ -1,13 +1,132 @@
-import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Plus } from "lucide-react";
+import { EventCard } from "@/components/events/event-card";
+import { ACTIVITIES, DISTRICTS } from "@/config/taxonomy";
+import { formatWarsaw } from "@/lib/events/time";
+import { isFree, spotsLeft } from "@/lib/events/rules";
+import { getEventsStore } from "@/lib/events/store";
+import { nowMs } from "@/lib/events/clock";
 import { requireOnboarded } from "@/lib/profile/guard";
 
-export default async function Page() {
-  await requireOnboarded();
-  const t = await getTranslations();
+const select = "border-border bg-surface rounded-xl border px-3 py-2 text-sm";
+
+export default async function EventsPage(props: PageProps<"/events">) {
+  const { profile } = await requireOnboarded();
+  const params = await props.searchParams;
+  const pick = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
+  const activity = pick("activity");
+  const district = pick("district");
+  const price = pick("price");
+  const sort = pick("sort") === "forYou" ? "forYou" : "soon";
+
+  const t = await getTranslations("events");
+  const ot = await getTranslations("onboarding");
+  const locale = await getLocale();
+  const store = await getEventsStore();
+  const now = nowMs();
+  const all = (await store.listEvents()).filter(
+    (e) => e.status === "published" && new Date(e.startsAt).getTime() > now,
+  );
+  const attendeesByEvent = new Map(
+    await Promise.all(all.map(async (e) => [e.id, await store.listAttendees(e.id)] as const)),
+  );
+
+  const mine = new Set(profile.activities.map((a) => a.key));
+  const events = all
+    .filter((e) => !activity || e.activity === activity)
+    .filter((e) => !district || e.district === district)
+    .filter((e) => !price || (price === "free" ? isFree(e) : !isFree(e)))
+    .sort((a, b) =>
+      sort === "forYou"
+        ? Number(mine.has(b.activity)) - Number(mine.has(a.activity)) ||
+          a.startsAt.localeCompare(b.startsAt)
+        : a.startsAt.localeCompare(b.startsAt),
+    );
+
   return (
-    <div className="flex flex-col gap-3">
-      <h1 className="font-display text-3xl font-extrabold">{t("nav.events")}</h1>
-      <p className="text-muted">{t("placeholder.text")}</p>
+    <div className="flex flex-col gap-5">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
+          <p className="text-muted">{t("subtitle")}</p>
+        </div>
+        <Link
+          href="/events/new"
+          className="bg-primary text-primary-ink flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <Plus className="size-4" aria-hidden />
+          {t("create")}
+        </Link>
+      </header>
+
+      <form method="get" className="flex flex-wrap gap-2" aria-label={t("title")}>
+        <select
+          name="activity"
+          defaultValue={activity}
+          className={select}
+          aria-label={t("filters.activity")}
+        >
+          <option value="">
+            {t("filters.activity")}: {t("filters.any")}
+          </option>
+          {ACTIVITIES.map((a) => (
+            <option key={a} value={a}>
+              {ot(`options.activity.${a}`)}
+            </option>
+          ))}
+        </select>
+        <select
+          name="district"
+          defaultValue={district}
+          className={select}
+          aria-label={t("filters.district")}
+        >
+          <option value="">
+            {t("filters.district")}: {t("filters.any")}
+          </option>
+          {DISTRICTS.map((d) => (
+            <option key={d} value={d}>
+              {ot(`options.district.${d}`)}
+            </option>
+          ))}
+        </select>
+        <select
+          name="price"
+          defaultValue={price}
+          className={select}
+          aria-label={t("filters.price")}
+        >
+          <option value="">
+            {t("filters.price")}: {t("filters.any")}
+          </option>
+          <option value="free">{t("filters.free")}</option>
+          <option value="paid">{t("filters.paid")}</option>
+        </select>
+        <select name="sort" defaultValue={sort} className={select} aria-label={t("sort.soon")}>
+          <option value="soon">{t("sort.soon")}</option>
+          <option value="forYou">{t("sort.forYou")}</option>
+        </select>
+        <button className="bg-ink text-bg rounded-xl px-4 py-2 text-sm font-semibold">OK</button>
+      </form>
+
+      {events.length === 0 ? (
+        <div className="bg-surface border-border rounded-2xl border p-6 text-center">
+          <p className="font-semibold">{t("empty")}</p>
+          <p className="text-muted mt-1 text-sm">{t("emptyHint")}</p>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {events.map((e) => (
+            <EventCard
+              key={e.id}
+              event={e}
+              whenLabel={formatWarsaw(e.startsAt, locale)}
+              spotsLeft={spotsLeft(e, attendeesByEvent.get(e.id) ?? [])}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

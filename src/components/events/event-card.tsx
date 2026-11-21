@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { CalendarDays, MapPin, Users } from "lucide-react";
+import { formatPln } from "@/lib/events/format";
+import type { EventItem } from "@/lib/events/types";
+
+export function EventCard({
+  event,
+  whenLabel,
+  spotsLeft,
+}: {
+  event: EventItem;
+  whenLabel: string;
+  spotsLeft: number;
+}) {
+  const t = useTranslations("events");
+  const ot = useTranslations("onboarding");
+  const free = event.priceGrosze === 0;
+  return (
+    <li>
+      <Link
+        href={`/events/${event.id}`}
+        className="bg-surface border-border flex flex-col gap-2 rounded-2xl border p-4 transition-colors hover:border-current"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-display text-xl leading-tight font-extrabold">{event.title}</h2>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+              free ? "bg-mint text-mint-ink" : "bg-amber text-amber-ink"
+            }`}
+          >
+            {free ? t("card.free") : t("card.price", { price: formatPln(event.priceGrosze) })}
+          </span>
+        </div>
+        <p className="text-muted text-sm font-medium">{ot(`options.activity.${event.activity}`)}</p>
+        <div className="text-muted flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <span className="flex items-center gap-1.5">
+            <CalendarDays className="size-4" aria-hidden />
+            {whenLabel}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="size-4" aria-hidden />
+            {ot(`options.district.${event.district}`)}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Users className="size-4" aria-hidden />
+            {spotsLeft > 0 ? t("card.spotsLeft", { count: spotsLeft }) : t("card.full")}
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}

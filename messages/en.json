@@ -446,5 +446,140 @@
     "send": "Send",
     "empty": "Say something nice to start.",
     "failed": "Could not send the message."
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Meetups in Warsaw. Join one or host your own.",
+    "create": "Host an event",
+    "empty": "No events match yet.",
+    "emptyHint": "Try other filters or create the first one.",
+    "sort": {
+      "soon": "Soonest",
+      "forYou": "For you"
+    },
+    "filters": {
+      "activity": "Activity",
+      "district": "District",
+      "price": "Price",
+      "any": "Any",
+      "free": "Free",
+      "paid": "Paid"
+    },
+    "card": {
+      "spotsLeft": "{count} spots left",
+      "full": "Full",
+      "free": "Free",
+      "price": "{price} zł",
+      "minutes": "{min} min"
+    },
+    "detail": {
+      "when": "When",
+      "where": "Where",
+      "venueHidden": "The address is shown after you join.",
+      "host": "Host",
+      "language": "Language",
+      "spots": "Spots",
+      "cancelledBanner": "This event was cancelled.",
+      "back": "All events",
+      "youAreIn": "You’re in",
+      "ended": "This event has started."
+    },
+    "notes": {
+      "deposit": "20 zł is held on your card. It is released when the host confirms you attended. Cancel at least 24 hours before: nothing is charged. No-show: the deposit is charged.",
+      "paid": "Ticket price is charged when you book. Full refund if you cancel at least 48 hours before the start, or if the host cancels. Payouts to hosts are coming soon."
+    },
+    "join": {
+      "join": "Join (20 zł deposit)",
+      "buy": "Buy ticket · {price} zł",
+      "cancel": "Cancel my spot",
+      "cancelledNoCharge": "Spot cancelled.",
+      "cancelledCharged": "Spot cancelled. The deposit was charged because it was less than 24 hours before the start.",
+      "cardTitle": "Add a card",
+      "cardHint": "Test mode: enter any 16 digits, for example 4242 4242 4242 4242. Nothing is charged.",
+      "cardSave": "Save card and join",
+      "cardInvalid": "Enter 16 digits.",
+      "deposit": {
+        "held": "Deposit held",
+        "card_saved": "Card saved, deposit will be held 6 days before the start",
+        "released": "Deposit released",
+        "captured": "Deposit charged",
+        "failed": "Deposit failed"
+      }
+    },
+    "paywall": {
+      "title": "You’ve used your 3 free events this month",
+      "text": "Premium removes the limit. Paid events don’t count toward it.",
+      "cta": "See Premium"
+    },
+    "errors": {
+      "own": "This is your own event.",
+      "cancelled": "This event was cancelled.",
+      "started": "This event has already started.",
+      "already": "You’re already in.",
+      "full": "No spots left.",
+      "limit": "Free event limit reached.",
+      "cardRequired": "Add a card first.",
+      "cardDeclined": "The card was declined.",
+      "failed": "Something went wrong. Try again.",
+      "notVerified": "Confirm your contact details first.",
+      "notReady": "Finish your profile first.",
+      "verifyCta": "Verify now",
+      "profileCta": "Open profile"
+    },
+    "host": {
+      "attendees": "Attendees",
+      "none": "No one has joined yet.",
+      "present": "Present",
+      "absent": "Absent",
+      "code": "Check-in code",
+      "codeHint": "Guests can enter this code themselves if you can’t mark them.",
+      "locked": "Check-in opens when the event starts. If you mark no one within 48 hours after the end, all deposits are released.",
+      "cancelEvent": "Cancel event",
+      "cancelEventHint": "All deposits are released and tickets refunded.",
+      "earnings": "Earnings",
+      "gross": "Sales",
+      "commission": "Platform commission (12%)",
+      "net": "Your earnings",
+      "payoutsSoon": "Payouts are coming soon."
+    },
+    "status": {
+      "joined": "Joined",
+      "cancelled": "Cancelled",
+      "attended": "Present",
+      "no_show": "No-show"
+    },
+    "checkin": {
+      "label": "Check-in code from the host",
+      "submit": "Check in",
+      "ok": "Checked in. Your deposit is released.",
+      "bad": "Wrong code, or check-in isn’t open."
+    },
+    "form": {
+      "heading": "Host an event",
+      "title": "Title",
+      "activity": "Activity",
+      "description": "Description",
+      "district": "District",
+      "venueName": "Venue name",
+      "venueAddress": "Venue address",
+      "startsLocal": "Start (Warsaw time)",
+      "duration": "Duration (minutes)",
+      "capacity": "Spots",
+      "language": "Language",
+      "price": "Ticket price (zł)",
+      "priceHint": "Leave empty or 0 for a free meetup with a 20 zł deposit.",
+      "submit": "Publish event",
+      "errors": {
+        "invalid": "Please check the fields.",
+        "badTime": "Choose a start time.",
+        "past": "Start must be at least an hour from now.",
+        "tooFar": "Events can be planned up to 90 days ahead.",
+        "badPrice": "Paid tickets start from 5 zł.",
+        "notVerified": "Confirm your contact details first.",
+        "notReady": "Finish your profile first.",
+        "rateLimit": "You’ve created too many events today.",
+        "failed": "Could not publish. Try again."
+      }
+    }
   }
 }
