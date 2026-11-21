@@ -62,6 +62,10 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
         .insert({ community_id: c.id, user_id: adminId, role: "admin" });
       fail("create admin", m.error);
     },
+    async remove(id) {
+      const { error } = await db().from("communities").delete().eq("id", id);
+      fail("remove community", error);
+    },
     async members(communityId) {
       const { data, error } = await db()
         .from("community_members")

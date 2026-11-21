@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireActive } from "@/lib/safety/guard";
 import { requiredStepsDone } from "./steps";
 import { getStore } from "./store";
 
@@ -7,6 +8,7 @@ import { getStore } from "./store";
 export async function requireOnboarded() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await requireActive(user);
   const profile = await (await getStore()).get(user.id);
   if (!requiredStepsDone(profile)) redirect("/onboarding");
   return { user, profile };

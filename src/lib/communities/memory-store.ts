@@ -37,6 +37,12 @@ export function memoryCommunitiesStore(
       });
       await onChange();
     },
+    async remove(id) {
+      data.communities = data.communities.filter((c) => c.id !== id);
+      data.members = data.members.filter((m) => m.communityId !== id);
+      data.messages = data.messages.filter((m) => m.communityId !== id);
+      await onChange();
+    },
     async members(communityId) {
       return data.members.filter((m) => m.communityId === communityId);
     },

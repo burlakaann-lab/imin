@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { ReportBlock } from "@/components/safety/report-block";
 import { fetchMessagesAction, sendMessageAction } from "@/lib/social/actions";
 import { MESSAGE_MAX } from "@/lib/social/rules";
 import type { ChatMessage } from "@/lib/social/types";
@@ -70,6 +71,11 @@ export function ChatView({
               }`}
             >
               {m.body}
+              {!mine && (
+                <div className="mt-1">
+                  <ReportBlock targetType="message" targetId={m.id} context={requestId} compact />
+                </div>
+              )}
             </li>
           );
         })}

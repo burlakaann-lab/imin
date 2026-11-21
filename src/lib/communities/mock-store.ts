@@ -36,6 +36,7 @@ export function mockCommunitiesStore(): CommunitiesStore {
     list: () => run((s) => s.list()),
     get: (id) => run((s) => s.get(id)),
     create: (c, a) => run((s) => s.create(c, a)),
+    remove: (id) => run((s) => s.remove(id)),
     members: (id) => run((s) => s.members(id)),
     userMemberships: (id) => run((s) => s.userMemberships(id)),
     memberCounts: () => run((s) => s.memberCounts()),

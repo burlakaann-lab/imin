@@ -6,6 +6,7 @@ export interface CommunitiesStore {
   get(id: string): Promise<Community | null>;
   /** Створює спільноту й одразу робить автора адміном. */
   create(community: Community, adminId: string): Promise<void>;
+  remove(id: string): Promise<void>;
   members(communityId: string): Promise<Member[]>;
   userMemberships(userId: string): Promise<Member[]>;
   /** Усі учасники всіх спільнот для лічильників на списку. */

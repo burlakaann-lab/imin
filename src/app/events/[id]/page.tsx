@@ -1,3 +1,5 @@
+import { MeetupReminder } from "@/components/safety/meetup-reminder";
+import { ReportBlock } from "@/components/safety/report-block";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -65,6 +67,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           {free ? t("card.free") : t("card.price", { price: formatPln(event.priceGrosze) })}
         </span>
       </header>
+
+      {!isHost && <MeetupReminder />}
+      {!isHost && <ReportBlock targetType="event" targetId={id} />}
 
       <ul className="flex flex-col gap-1.5">
         <li className={row}>

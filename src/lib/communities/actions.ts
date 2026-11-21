@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireActive } from "@/lib/safety/guard";
 import { isVerified } from "@/lib/social/verified";
 import {
   createCommunity,
@@ -18,6 +19,7 @@ import type { CommunityMessage } from "./types";
 async function me() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await requireActive(user);
   return user;
 }
 

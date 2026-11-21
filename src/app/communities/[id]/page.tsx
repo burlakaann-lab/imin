@@ -1,3 +1,4 @@
+import { ReportBlock } from "@/components/safety/report-block";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -66,6 +67,8 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
         </p>
         <p>{community.description}</p>
       </header>
+
+      {community.createdBy !== user.id && <ReportBlock targetType="community" targetId={id} />}
 
       {!member && <JoinButton communityId={id} />}
       {member && canLeave(members, user.id) && (

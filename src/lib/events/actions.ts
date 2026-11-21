@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { randomInt, randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireActive } from "@/lib/safety/guard";
 import { isMember } from "@/lib/communities/rules";
 import { getCommunitiesStore } from "@/lib/communities/store";
 import { isVisibleInMatching } from "@/lib/profile/steps";
@@ -26,6 +27,7 @@ import type { EventItem } from "./types";
 async function me() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await requireActive(user);
   return user;
 }
 

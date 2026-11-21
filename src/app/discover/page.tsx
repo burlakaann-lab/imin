@@ -3,6 +3,8 @@ import { PersonCard, type CardState } from "@/components/discover/person-card";
 import { PLANS } from "@/config/plans";
 import { rankCandidates } from "@/lib/matching/engine";
 import { getPlan } from "@/lib/plans";
+import { hiddenFrom } from "@/lib/safety/rules";
+import { getSafetyStore } from "@/lib/safety/store";
 import { requireOnboarded } from "@/lib/profile/guard";
 import { effectiveStatus, otherParty, toPublicCard } from "@/lib/social/rules";
 import { getSocialStore } from "@/lib/social/store";
@@ -12,11 +14,16 @@ export default async function DiscoverPage() {
   const t = await getTranslations("discover");
   const locale = await getLocale();
   const social = await getSocialStore();
-  const [candidates, plan, requests] = await Promise.all([
+  const safety = await getSafetyStore();
+  const [allCandidates, plan, requests, blocks, suspended] = await Promise.all([
     social.candidates(user.id),
     getPlan(user.id),
     social.requestsOf(user.id),
+    safety.blocksOf(user.id),
+    safety.listSuspended(),
   ]);
+  const hidden = hiddenFrom(blocks, user.id);
+  const candidates = allCandidates.filter((c) => !hidden.has(c.id) && !suspended.includes(c.id));
 
   const ranked = rankCandidates(profile, candidates, { limit: PLANS[plan].matchesPerDay });
   const names = new Intl.DisplayNames([locale], { type: "language" });

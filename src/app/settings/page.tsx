@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeleteAccountForm } from "@/components/account/delete-form";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { PhoneForm } from "@/components/auth/phone-form";
@@ -24,6 +25,7 @@ function Status({ ok, label }: { ok: boolean; label: string }) {
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
   const tn = await getTranslations("notifications");
+  const ta = await getTranslations("account");
   const user = await getCurrentUser();
   if (!user) return null; // proxy.ts уже відправив би на /login
 
@@ -89,6 +91,30 @@ export default async function SettingsPage() {
           {t("signOut")}
         </button>
       </form>
+
+      <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">
+        <h2 className="font-display text-lg font-bold">{ta("title")}</h2>
+        <p className="text-muted text-sm">{ta("exportHint")}</p>
+        <a
+          href="/api/account/export"
+          download
+          className="border-border w-fit rounded-xl border px-4 py-2.5 text-sm font-semibold"
+        >
+          {ta("export")}
+        </a>
+        <h3 className="mt-2 font-semibold">{ta("deleteTitle")}</h3>
+        <p className="text-muted text-sm">{ta("deleteHint")}</p>
+        <DeleteAccountForm />
+        <p className="text-muted text-xs">
+          <Link href="/terms" className="underline">
+            {ta("terms")}
+          </Link>{" "}
+          ·{" "}
+          <Link href="/privacy" className="underline">
+            {ta("privacy")}
+          </Link>
+        </p>
+      </section>
     </div>
   );
 }

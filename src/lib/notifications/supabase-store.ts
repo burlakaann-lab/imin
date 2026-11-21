@@ -38,6 +38,15 @@ export function supabaseNotificationsStore(): NotificationsStore {
       });
       fail("insert notification", error);
     },
+    async listRecent(limit) {
+      const { data, error } = await db()
+        .from("notifications")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      fail("recent notifications", error);
+      return (data ?? []).map(toNotification);
+    },
     async listForUser(userId, limit) {
       const { data, error } = await db()
         .from("notifications")

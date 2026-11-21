@@ -3,7 +3,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireActive } from "@/lib/safety/guard";
 import { isEligible } from "@/lib/matching/engine";
+import { eitherBlocked, messageRateExceeded } from "@/lib/safety/rules";
+import { getSafetyStore } from "@/lib/safety/store";
 import { notify } from "@/lib/notifications";
 import { getPlan } from "@/lib/plans";
 import { requiredStepsDone } from "@/lib/profile/steps";
@@ -24,6 +27,7 @@ export type SendRequestResult =
 async function me() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await requireActive(user);
   return user;
 }
 
@@ -44,7 +48,14 @@ export async function sendRequestAction(
     getPlan(user.id),
     social.requestsOf(user.id),
   ]);
-  if (!requiredStepsDone(mine) || !theirs || !isEligible(mine, theirs))
+  const safety = await getSafetyStore();
+  if (
+    !requiredStepsDone(mine) ||
+    !theirs ||
+    !isEligible(mine, theirs) ||
+    eitherBlocked(await safety.blocksOf(user.id), user.id, targetId) ||
+    (await safety.isSuspended(targetId))
+  )
     return { ok: false, error: "notAllowed" };
 
   const check = canSendRequest(requests, user.id, targetId, plan);
@@ -119,20 +130,26 @@ export async function sendMessageAction(
   if (!body || body.length > MESSAGE_MAX || !isVerified(user)) return { ok: false };
   try {
     const social = await getSocialStore();
-    await social.addMessage(user.id, requestId, body);
     const request = (await social.requestsOf(user.id)).find((r) => r.id === requestId);
-    if (request) {
-      const mine = await (await getStore()).get(user.id);
-      // Одне непрочитане сповіщення на чат, щоб кожне повідомлення не дублювало push.
-      await notify({
-        userId: request.fromId === user.id ? request.toId : request.fromId,
-        type: "chat_message",
-        params: { name: mine.firstName ?? "", message: body.slice(0, 120) },
-        url: `/requests/${requestId}`,
-        dedupeKey: `chat:${requestId}:${user.id}`,
-        coalesceWhileUnread: true,
-      });
-    }
+    if (!request) return { ok: false };
+    const other = request.fromId === user.id ? request.toId : request.fromId;
+    const safety = await getSafetyStore();
+    if (eitherBlocked(await safety.blocksOf(user.id), user.id, other)) return { ok: false };
+    const sent = (await social.messages(user.id, requestId))
+      .filter((m) => m.senderId === user.id)
+      .map((m) => m.createdAt);
+    if (messageRateExceeded(sent)) return { ok: false };
+    await social.addMessage(user.id, requestId, body);
+    const mine = await (await getStore()).get(user.id);
+    // Одне непрочитане сповіщення на чат, щоб кожне повідомлення не дублювало push.
+    await notify({
+      userId: other,
+      type: "chat_message",
+      params: { name: mine.firstName ?? "", message: body.slice(0, 120) },
+      url: `/requests/${requestId}`,
+      dedupeKey: `chat:${requestId}:${user.id}`,
+      coalesceWhileUnread: true,
+    });
     return { ok: true, messages: await social.messages(user.id, requestId) };
   } catch {
     return { ok: false };

@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { APP_NAME } from "@/config/app";
+import { CookieBanner } from "@/components/legal/cookie-banner";
 import { AppShell } from "@/components/app-shell";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getNotificationsStore } from "@/lib/notifications/store";
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} className={`${inter.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="min-h-full">
         <NextIntlClientProvider>
+          <CookieBanner />
           <AppShell unread={unread}>{children}</AppShell>
         </NextIntlClientProvider>
       </body>

@@ -75,7 +75,9 @@
       "rateLimited": "Too many attempts. Try again in a few minutes.",
       "notConfigured": "Sign-in is not set up yet.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "termsLink": "Terms",
+    "privacyLink": "Privacy"
   },
   "settings": {
     "title": "Account settings",
@@ -447,7 +449,9 @@
     "placeholder": "Write a message",
     "send": "Send",
     "empty": "Say something nice to start.",
-    "failed": "Could not send the message."
+    "failed": "Could not send the message.",
+    "blockedByMe": "You blocked this person. You can’t exchange messages.",
+    "blockedChat": "This chat is closed."
   },
   "events": {
     "title": "Events",
@@ -749,6 +753,214 @@
         "title": "Premium is active",
         "body": "Thanks for supporting Imin."
       }
+    }
+  },
+  "safety": {
+    "report": {
+      "user": "Report or block",
+      "event": "Report this event",
+      "community": "Report this community",
+      "message": "Report this message"
+    },
+    "reason": "Reason",
+    "comment": "Details (optional)",
+    "send": "Send report",
+    "block": "Block this person",
+    "unblock": "Unblock",
+    "reported": "Thanks. We’ll review it.",
+    "blockedDone": "Blocked. You won’t see each other any more.",
+    "reasons": {
+      "spam": "Spam or ads",
+      "harassment": "Harassment or rudeness",
+      "fake": "Fake profile or scam",
+      "unsafe": "Feels unsafe",
+      "inappropriate": "Inappropriate content",
+      "other": "Something else"
+    },
+    "errors": {
+      "invalid": "Something went wrong. Try again.",
+      "self": "You can’t report yourself.",
+      "tooLong": "The comment is too long.",
+      "limit": "You’ve sent a lot of reports today. Try again tomorrow.",
+      "duplicate": "You already reported this. We’re looking at it."
+    },
+    "suspended": {
+      "title": "Your account is paused",
+      "body": "We paused your account after a report. You can still export or delete your data.",
+      "settings": "Go to settings"
+    },
+    "reminder": {
+      "text": "Meeting someone new? Choose a public place and tell a friend where you’ll be.",
+      "link": "Safety tips"
+    },
+    "tips": {
+      "title": "Safety tips",
+      "intro": "Imin is for friendship. A few habits make every meetup easier.",
+      "public": {
+        "title": "Meet in public",
+        "body": "Pick a café, a sports hall or a busy park for the first meetup."
+      },
+      "friend": {
+        "title": "Tell a friend",
+        "body": "Share where you’re going and when you plan to be back."
+      },
+      "own": {
+        "title": "Get there on your own",
+        "body": "Travel separately so you can leave whenever you want."
+      },
+      "money": {
+        "title": "Never send money",
+        "body": "No one in Imin will ask you for money outside a paid event."
+      },
+      "report": {
+        "title": "Report anything odd",
+        "body": "Use Report on a profile, chat, event or community. Block anyone who makes you uncomfortable."
+      }
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "stats": "Overview",
+    "founders": "Founders",
+    "grossTotal": "Paid events, gross",
+    "commissionTotal": "Commission (12%)",
+    "openReports": "Open reports",
+    "reports": "Reports",
+    "noReports": "No open reports.",
+    "targets": {
+      "user": "Person",
+      "event": "Event",
+      "community": "Community",
+      "message": "Message"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "fake": "Fake or scam",
+      "unsafe": "Unsafe",
+      "inappropriate": "Inappropriate",
+      "other": "Other"
+    },
+    "resolve": "Resolve",
+    "dismiss": "Dismiss",
+    "users": "People",
+    "search": "Search by name, email or id",
+    "find": "Find",
+    "suspended": "paused",
+    "suspend": "Pause",
+    "unsuspend": "Restore",
+    "events": "Events",
+    "communities": "Communities",
+    "remove": "Remove",
+    "seed": "starter",
+    "notificationLog": "Notification log",
+    "pushSent": "push sent",
+    "pushPending": "push pending",
+    "auditLog": "Admin actions"
+  },
+  "account": {
+    "title": "Your data",
+    "exportHint": "Download everything we store about you as a file.",
+    "export": "Download my data",
+    "deleteTitle": "Delete my account",
+    "deleteHint": "This permanently removes your profile, photos, chats and notifications. Held deposits are returned by the usual rules. This can’t be undone.",
+    "deleteConfirm": "Type DELETE to confirm",
+    "deleteButton": "Delete my account permanently",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "errors": {
+      "confirm": "Type DELETE to confirm.",
+      "hostsEvents": "You host an upcoming event with guests. Cancel it first, then delete your account.",
+      "failed": "Could not delete the account. Try again."
+    }
+  },
+  "legal": {
+    "draft": "DRAFT: needs legal review",
+    "updated": "Draft version, not legally binding.",
+    "banner": {
+      "label": "Cookies",
+      "text": "We only use cookies that the app needs to work: sign-in and language.",
+      "more": "Details",
+      "accept": "OK"
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "sections": [
+        {
+          "title": "1. What Imin is",
+          "body": "Imin helps adults in Warsaw find friends and activity partners. It is not a dating service. Romantic or sexual solicitation is not allowed."
+        },
+        {
+          "title": "2. Who can use it",
+          "body": "You must be 18 or older and provide true information. One person, one account."
+        },
+        {
+          "title": "3. Your behaviour",
+          "body": "Be respectful. Harassment, spam, fake profiles, selling or asking for money outside paid events are not allowed and may lead to a paused account."
+        },
+        {
+          "title": "4. Events and deposits",
+          "body": "Free events require a 20 PLN card deposit that is released when you attend or cancel in time, and charged if you don’t show up. Paid events charge the ticket price. Imin keeps a 12% commission on paid events."
+        },
+        {
+          "title": "5. Premium",
+          "body": "Premium costs 29 PLN per month, renews monthly and can be cancelled at any time. Access continues until the end of the paid period."
+        },
+        {
+          "title": "6. Liability",
+          "body": "Meetings happen between users. Take sensible precautions. Imin is not responsible for what happens at meetups, to the extent allowed by law."
+        },
+        {
+          "title": "7. Changes and contact",
+          "body": "We may update these terms and will tell you about important changes. Contact: support@imin.example (placeholder)."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "sections": [
+        {
+          "title": "1. Who we are",
+          "body": "The controller is the Imin operator (placeholder: company name, address, contact). This policy follows GDPR (EU) 2016/679."
+        },
+        {
+          "title": "2. What we collect",
+          "body": "Account data (email or phone), profile answers, photos, requests and messages, event and payment status, notification settings, and technical data needed to run the service."
+        },
+        {
+          "title": "3. Why and on what basis",
+          "body": "To provide the service (contract), to keep users safe and prevent abuse (legitimate interest), to send notifications you enabled (consent) and to meet legal duties."
+        },
+        {
+          "title": "4. Who sees it",
+          "body": "Other users see only your public card: first name, age, district, photo, interests and languages. Never your birth date, email or phone. Service providers process data for us: hosting and database (Supabase, Vercel) and payments (Stripe)."
+        },
+        {
+          "title": "5. How long",
+          "body": "We keep data while your account exists. After you delete it, we remove your data, except what the law requires us to keep, such as payment records."
+        },
+        {
+          "title": "6. Your rights",
+          "body": "You can access and download your data and delete your account in Settings. You can also ask us to correct or restrict processing, object to it, or complain to the Polish data protection authority (UODO)."
+        },
+        {
+          "title": "7. Children",
+          "body": "Imin is only for people aged 18 and over."
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookies",
+      "sections": [
+        {
+          "title": "What we use",
+          "body": "Only strictly necessary storage: a sign-in session, your language choice and your answer to this notice. We don’t use advertising or tracking cookies."
+        },
+        {
+          "title": "Your choice",
+          "body": "You can clear cookies in your browser. Signing in and the language choice will then be forgotten."
+        }
+      ]
     }
   }
 }

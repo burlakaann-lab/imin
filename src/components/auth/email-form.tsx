@@ -55,7 +55,16 @@ export function ConsentCheckbox() {
   return (
     <label className="flex items-start gap-3 text-sm">
       <input type="checkbox" name="consent" required className="mt-1 size-5 shrink-0" />
-      <span>{t("consent")}</span>
+      <span>
+        {t("consent")}{" "}
+        <a href="/terms" target="_blank" className="font-semibold underline">
+          {t("termsLink")}
+        </a>
+        {" · "}
+        <a href="/privacy" target="_blank" className="font-semibold underline">
+          {t("privacyLink")}
+        </a>
+      </span>
     </label>
   );
 }

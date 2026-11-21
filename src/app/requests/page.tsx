@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { answerRequestAction } from "@/lib/social/actions";
 import { requireOnboarded } from "@/lib/profile/guard";
 import { effectiveStatus, expiresAt, otherParty } from "@/lib/social/rules";
+import { eitherBlocked } from "@/lib/safety/rules";
+import { getSafetyStore } from "@/lib/safety/store";
 import { getSocialStore } from "@/lib/social/store";
 import type { ChatRequest } from "@/lib/social/types";
 
@@ -10,7 +12,10 @@ export default async function RequestsPage() {
   const { user } = await requireOnboarded();
   const t = await getTranslations("requests");
   const social = await getSocialStore();
-  const requests = await social.requestsOf(user.id);
+  const blocks = await (await getSafetyStore()).blocksOf(user.id);
+  const requests = (await social.requestsOf(user.id)).filter(
+    (r) => !eitherBlocked(blocks, user.id, otherParty(r, user.id)),
+  );
   const now = new Date();
 
   const names = new Map<string, string>();

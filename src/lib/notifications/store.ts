@@ -3,6 +3,7 @@ import type { Notification, NotificationPrefs, PushSubscriptionRecord } from "./
 
 export interface NotificationsStore {
   insert(n: Notification): Promise<void>;
+  listRecent(limit: number): Promise<Notification[]>;
   listForUser(userId: string, limit: number): Promise<Notification[]>;
   unreadCount(userId: string): Promise<number>;
   markRead(userId: string, id: string, now: string): Promise<Notification | null>;

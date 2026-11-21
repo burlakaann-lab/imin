@@ -29,6 +29,11 @@ export function memoryNotificationsStore(
       data.notifications.push(n);
       await onChange();
     },
+    async listRecent(limit) {
+      return [...data.notifications]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, limit);
+    },
     async listForUser(userId, limit) {
       return data.notifications
         .filter((n) => n.userId === userId)

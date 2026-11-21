@@ -75,7 +75,9 @@
       "rateLimited": "Za dużo prób. Spróbuj za kilka minut.",
       "notConfigured": "Logowanie nie jest jeszcze skonfigurowane.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie."
-    }
+    },
+    "termsLink": "Regulamin",
+    "privacyLink": "Prywatność"
   },
   "settings": {
     "title": "Ustawienia konta",
@@ -447,7 +449,9 @@
     "placeholder": "Napisz wiadomość",
     "send": "Wyślij",
     "empty": "Napisz coś miłego na początek.",
-    "failed": "Nie udało się wysłać wiadomości."
+    "failed": "Nie udało się wysłać wiadomości.",
+    "blockedByMe": "Zablokowano tę osobę. Nie możecie wymieniać wiadomości.",
+    "blockedChat": "Ten czat jest zamknięty."
   },
   "events": {
     "title": "Wydarzenia",
@@ -749,6 +753,214 @@
         "title": "Premium jest aktywne",
         "body": "Dziękujemy za wsparcie Imin."
       }
+    }
+  },
+  "safety": {
+    "report": {
+      "user": "Zgłoś lub zablokuj",
+      "event": "Zgłoś to wydarzenie",
+      "community": "Zgłoś tę społeczność",
+      "message": "Zgłoś tę wiadomość"
+    },
+    "reason": "Powód",
+    "comment": "Szczegóły (opcjonalnie)",
+    "send": "Wyślij zgłoszenie",
+    "block": "Zablokuj tę osobę",
+    "unblock": "Odblokuj",
+    "reported": "Dziękujemy. Sprawdzimy to.",
+    "blockedDone": "Zablokowano. Nie będziecie się już widzieć.",
+    "reasons": {
+      "spam": "Spam lub reklamy",
+      "harassment": "Nękanie lub chamstwo",
+      "fake": "Fałszywy profil lub oszustwo",
+      "unsafe": "Czuję się niebezpiecznie",
+      "inappropriate": "Nieodpowiednie treści",
+      "other": "Coś innego"
+    },
+    "errors": {
+      "invalid": "Coś poszło nie tak. Spróbuj ponownie.",
+      "self": "Nie możesz zgłosić siebie.",
+      "tooLong": "Komentarz jest za długi.",
+      "limit": "Wysłano dziś dużo zgłoszeń. Spróbuj jutro.",
+      "duplicate": "Już to zgłoszono. Sprawdzamy."
+    },
+    "suspended": {
+      "title": "Twoje konto jest wstrzymane",
+      "body": "Wstrzymaliśmy konto po zgłoszeniu. Nadal możesz pobrać lub usunąć swoje dane.",
+      "settings": "Przejdź do ustawień"
+    },
+    "reminder": {
+      "text": "Spotykasz kogoś nowego? Wybierz publiczne miejsce i powiedz znajomej osobie, gdzie będziesz.",
+      "link": "Zasady bezpieczeństwa"
+    },
+    "tips": {
+      "title": "Zasady bezpieczeństwa",
+      "intro": "Imin służy do poznawania przyjaciół. Kilka nawyków ułatwia każde spotkanie.",
+      "public": {
+        "title": "Spotykaj się w publicznych miejscach",
+        "body": "Na pierwsze spotkanie wybierz kawiarnię, halę sportową lub ruchliwy park."
+      },
+      "friend": {
+        "title": "Powiedz komuś bliskiemu",
+        "body": "Podaj, dokąd idziesz i kiedy planujesz wrócić."
+      },
+      "own": {
+        "title": "Dojedź sam(a)",
+        "body": "Podróżuj osobno, żeby móc wyjść, kiedy chcesz."
+      },
+      "money": {
+        "title": "Nigdy nie wysyłaj pieniędzy",
+        "body": "Nikt w Imin nie poprosi Cię o pieniądze poza płatnym wydarzeniem."
+      },
+      "report": {
+        "title": "Zgłaszaj wszystko, co dziwne",
+        "body": "Użyj Zgłoś przy profilu, czacie, wydarzeniu lub społeczności. Zablokuj każdego, kto Cię krępuje."
+      }
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "stats": "Przegląd",
+    "founders": "Założyciele",
+    "grossTotal": "Wydarzenia płatne, brutto",
+    "commissionTotal": "Prowizja (12%)",
+    "openReports": "Otwarte zgłoszenia",
+    "reports": "Zgłoszenia",
+    "noReports": "Brak otwartych zgłoszeń.",
+    "targets": {
+      "user": "Osoba",
+      "event": "Wydarzenie",
+      "community": "Społeczność",
+      "message": "Wiadomość"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Nękanie",
+      "fake": "Fałszywe lub oszustwo",
+      "unsafe": "Niebezpieczne",
+      "inappropriate": "Nieodpowiednie",
+      "other": "Inne"
+    },
+    "resolve": "Rozwiąż",
+    "dismiss": "Odrzuć",
+    "users": "Osoby",
+    "search": "Szukaj po imieniu, e-mailu lub id",
+    "find": "Szukaj",
+    "suspended": "wstrzymane",
+    "suspend": "Wstrzymaj",
+    "unsuspend": "Przywróć",
+    "events": "Wydarzenia",
+    "communities": "Społeczności",
+    "remove": "Usuń",
+    "seed": "startowa",
+    "notificationLog": "Dziennik powiadomień",
+    "pushSent": "push wysłany",
+    "pushPending": "push oczekuje",
+    "auditLog": "Działania administratorów"
+  },
+  "account": {
+    "title": "Twoje dane",
+    "exportHint": "Pobierz plik ze wszystkim, co o Tobie przechowujemy.",
+    "export": "Pobierz moje dane",
+    "deleteTitle": "Usuń moje konto",
+    "deleteHint": "To trwale usuwa Twój profil, zdjęcia, czaty i powiadomienia. Kaucje zostaną zwrócone według zwykłych zasad. Tego nie da się cofnąć.",
+    "deleteConfirm": "Wpisz DELETE, aby potwierdzić",
+    "deleteButton": "Usuń moje konto na stałe",
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności",
+    "errors": {
+      "confirm": "Wpisz DELETE, aby potwierdzić.",
+      "hostsEvents": "Organizujesz nadchodzące wydarzenie z gośćmi. Najpierw je anuluj, potem usuń konto.",
+      "failed": "Nie udało się usunąć konta. Spróbuj ponownie."
+    }
+  },
+  "legal": {
+    "draft": "WERSJA ROBOCZA: wymaga przeglądu prawnego",
+    "updated": "Wersja robocza, nie jest wiążąca prawnie.",
+    "banner": {
+      "label": "Pliki cookie",
+      "text": "Używamy tylko plików cookie potrzebnych do działania aplikacji: logowanie i język.",
+      "more": "Szczegóły",
+      "accept": "OK"
+    },
+    "terms": {
+      "title": "Regulamin",
+      "sections": [
+        {
+          "title": "1. Czym jest Imin",
+          "body": "Imin pomaga dorosłym osobom w Warszawie znajdować przyjaciół i partnerów do aktywności. To nie jest serwis randkowy. Zachowania o charakterze romantycznym lub seksualnym są zakazane."
+        },
+        {
+          "title": "2. Kto może korzystać",
+          "body": "Musisz mieć ukończone 18 lat i podawać prawdziwe dane. Jedna osoba, jedno konto."
+        },
+        {
+          "title": "3. Twoje zachowanie",
+          "body": "Szanuj innych. Nękanie, spam, fałszywe profile oraz sprzedaż lub prośby o pieniądze poza płatnymi wydarzeniami są zabronione i mogą skutkować wstrzymaniem konta."
+        },
+        {
+          "title": "4. Wydarzenia i kaucje",
+          "body": "Wydarzenia bezpłatne wymagają kaucji 20 zł z karty, zwalnianej po obecności lub terminowej rezygnacji, a pobieranej przy nieobecności. Wydarzenia płatne pobierają cenę biletu. Imin pobiera 12% prowizji od wydarzeń płatnych."
+        },
+        {
+          "title": "5. Premium",
+          "body": "Premium kosztuje 29 zł miesięcznie, odnawia się co miesiąc i można je anulować w każdej chwili. Dostęp trwa do końca opłaconego okresu."
+        },
+        {
+          "title": "6. Odpowiedzialność",
+          "body": "Spotkania odbywają się między użytkownikami. Zachowaj rozsądne środki ostrożności. W granicach prawa Imin nie odpowiada za to, co dzieje się podczas spotkań."
+        },
+        {
+          "title": "7. Zmiany i kontakt",
+          "body": "Możemy zmieniać regulamin i poinformujemy o ważnych zmianach. Kontakt: support@imin.example (tymczasowy)."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Polityka prywatności",
+      "sections": [
+        {
+          "title": "1. Kim jesteśmy",
+          "body": "Administratorem jest operator Imin (do uzupełnienia: nazwa firmy, adres, kontakt). Polityka opiera się na RODO (UE) 2016/679."
+        },
+        {
+          "title": "2. Co zbieramy",
+          "body": "Dane konta (e-mail lub telefon), odpowiedzi w profilu, zdjęcia, prośby i wiadomości, status wydarzeń i płatności, ustawienia powiadomień oraz dane techniczne potrzebne do działania usługi."
+        },
+        {
+          "title": "3. Po co i na jakiej podstawie",
+          "body": "Aby świadczyć usługę (umowa), dbać o bezpieczeństwo i zapobiegać nadużyciom (uzasadniony interes), wysyłać powiadomienia, które włączasz (zgoda) oraz wypełniać obowiązki prawne."
+        },
+        {
+          "title": "4. Kto to widzi",
+          "body": "Inni użytkownicy widzą tylko publiczną kartę: imię, wiek, dzielnicę, zdjęcie, zainteresowania i języki. Nigdy daty urodzenia, e-maila ani telefonu. Dane przetwarzają dla nas dostawcy: hosting i baza (Supabase, Vercel) oraz płatności (Stripe)."
+        },
+        {
+          "title": "5. Jak długo",
+          "body": "Dane przechowujemy, dopóki istnieje konto. Po jego usunięciu kasujemy dane, poza tymi, które prawo każe zachować, np. rejestrami płatności."
+        },
+        {
+          "title": "6. Twoje prawa",
+          "body": "W Ustawieniach możesz pobrać swoje dane i usunąć konto. Możesz też żądać sprostowania lub ograniczenia przetwarzania, sprzeciwić się mu albo złożyć skargę do Prezesa UODO."
+        },
+        {
+          "title": "7. Dzieci",
+          "body": "Imin jest tylko dla osób w wieku 18 lat i więcej."
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Pliki cookie",
+      "sections": [
+        {
+          "title": "Czego używamy",
+          "body": "Tylko niezbędnych danych: sesji logowania, wyboru języka i odpowiedzi na to powiadomienie. Nie używamy reklamowych ani śledzących plików cookie."
+        },
+        {
+          "title": "Twój wybór",
+          "body": "Możesz wyczyścić pliki cookie w przeglądarce. Logowanie i wybór języka zostaną wtedy zapomniane."
+        }
+      ]
     }
   }
 }

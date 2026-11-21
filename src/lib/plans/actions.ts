@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireActive } from "@/lib/safety/guard";
 import { notify } from "@/lib/notifications";
 import { getEventsStore } from "@/lib/events/store";
 import { isVerified } from "@/lib/social/verified";
@@ -12,6 +13,7 @@ import { cancelPremium, startPremium, type StartResult } from "./service";
 async function me() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await requireActive(user);
   return user;
 }
 

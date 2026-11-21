@@ -34,6 +34,7 @@ export function mockNotificationsStore(): NotificationsStore {
   };
   return {
     insert: (n) => run((s) => s.insert(n)),
+    listRecent: (l) => run((s) => s.listRecent(l)),
     listForUser: (u, l) => run((s) => s.listForUser(u, l)),
     unreadCount: (u) => run((s) => s.unreadCount(u)),
     markRead: (u, id, now) => run((s) => s.markRead(u, id, now)),

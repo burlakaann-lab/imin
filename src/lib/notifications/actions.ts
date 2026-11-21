@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requireActive } from "@/lib/safety/guard";
 import { isValidTime } from "./rules";
 import { getNotificationsStore } from "./store";
 import { NOTIFICATION_TYPES, type NotificationPrefs } from "./types";
@@ -10,6 +11,7 @@ import { NOTIFICATION_TYPES, type NotificationPrefs } from "./types";
 async function me() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  await requireActive(user);
   return user;
 }
 

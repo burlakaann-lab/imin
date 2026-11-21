@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
+import { ReportBlock } from "@/components/safety/report-block";
 import { INTRO_MAX } from "@/lib/social/rules";
 import { sendRequestAction } from "@/lib/social/actions";
 import type { MatchReason } from "@/lib/matching/engine";
@@ -97,6 +98,7 @@ export function PersonCard({
         </p>
       )}
 
+      <ReportBlock targetType="user" targetId={card.id} blockUserId={card.id} />
       {state === "pending" && (
         <p className="text-muted bg-bg rounded-xl px-4 py-2.5 text-center text-sm font-medium">
           {t("sent")}
