@@ -22,6 +22,7 @@ export function EmailForm({ mode, next }: { mode: "signin" | "signup"; next: str
           type="email"
           name="email"
           autoComplete="email"
+          defaultValue={state.email}
           required
           className={inputClass}
           placeholder="you@example.com"

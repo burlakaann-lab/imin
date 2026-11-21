@@ -61,6 +61,7 @@ export function PhoneForm({ mode, next }: { mode: "login" | "link"; next: string
           type="tel"
           name="phone"
           autoComplete="tel"
+          defaultValue={requested.phone}
           required
           className={inputClass}
           placeholder="+48 600 000 000"

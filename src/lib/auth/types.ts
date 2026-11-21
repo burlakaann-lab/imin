@@ -13,4 +13,5 @@ export type AuthState = {
   notice?: string;
   step?: "code";
   phone?: string;
+  email?: string;
 };

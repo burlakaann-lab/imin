@@ -49,8 +49,9 @@ export async function signInWithEmail(_prev: AuthState, formData: FormData): Pro
   if (blocked) return blocked;
   const email = emailSchema.safeParse(formData.get("email"));
   const password = passwordSchema.safeParse(formData.get("password"));
-  if (!email.success) return { error: "invalidEmail" };
-  if (!password.success) return { error: "weakPassword" };
+  const typed = String(formData.get("email") ?? "");
+  if (!email.success) return { error: "invalidEmail", email: typed };
+  if (!password.success) return { error: "weakPassword", email: typed };
 
   if (supabaseConfigured) {
     const supabase = await createSupabaseServerClient();
@@ -58,7 +59,7 @@ export async function signInWithEmail(_prev: AuthState, formData: FormData): Pro
       email: email.data,
       password: password.data,
     });
-    if (error) return { error: errorKey(error) };
+    if (error) return { error: errorKey(error), email: typed };
   } else {
     await setMockUser({ email: email.data, phone: null });
   }
@@ -70,9 +71,10 @@ export async function signUpWithEmail(_prev: AuthState, formData: FormData): Pro
   if (blocked) return blocked;
   const email = emailSchema.safeParse(formData.get("email"));
   const password = passwordSchema.safeParse(formData.get("password"));
-  if (!email.success) return { error: "invalidEmail" };
-  if (!password.success) return { error: "weakPassword" };
-  if (formData.get("consent") !== "on") return { error: "consentRequired" };
+  const typed = String(formData.get("email") ?? "");
+  if (!email.success) return { error: "invalidEmail", email: typed };
+  if (!password.success) return { error: "weakPassword", email: typed };
+  if (formData.get("consent") !== "on") return { error: "consentRequired", email: typed };
 
   if (supabaseConfigured) {
     const supabase = await createSupabaseServerClient();
@@ -81,8 +83,8 @@ export async function signUpWithEmail(_prev: AuthState, formData: FormData): Pro
       password: password.data,
       options: { emailRedirectTo: `${await siteUrl()}/auth/callback` },
     });
-    if (error) return { error: errorKey(error) };
-    return { notice: "checkEmail" };
+    if (error) return { error: errorKey(error), email: typed };
+    return { notice: "checkEmail", email: typed };
   }
   await setMockUser({ email: email.data, phone: null });
   redirect("/");
@@ -91,9 +93,10 @@ export async function signUpWithEmail(_prev: AuthState, formData: FormData): Pro
 export async function requestPhoneCode(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const blocked = notAvailable();
   if (blocked) return blocked;
-  const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  if (!phone) return { error: "invalidPhone" };
-  if (formData.get("consent") !== "on") return { error: "consentRequired" };
+  const typedPhone = String(formData.get("phone") ?? "");
+  const phone = normalizePhone(typedPhone);
+  if (!phone) return { error: "invalidPhone", phone: typedPhone };
+  if (formData.get("consent") !== "on") return { error: "consentRequired", phone: typedPhone };
 
   if (supabaseConfigured) {
     const supabase = await createSupabaseServerClient();
