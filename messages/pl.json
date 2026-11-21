@@ -60,7 +60,8 @@
     "consent": "Mam co najmniej 18 lat i akceptuję Regulamin oraz Politykę prywatności (wersje robocze).",
     "devNote": "Tryb deweloperski: brak kluczy Supabase. Działa dowolny e-mail i hasło, kod SMS to 123456.",
     "notices": {
-      "checkEmail": "Sprawdź skrzynkę i kliknij link potwierdzający."
+      "checkEmail": "Sprawdź skrzynkę i kliknij link potwierdzający.",
+      "resetSent": "Jeśli ten e-mail ma konto, wysłaliśmy link. Sprawdź skrzynkę i spam."
     },
     "errors": {
       "invalidEmail": "Ten adres e-mail wygląda niepoprawnie.",
@@ -74,10 +75,21 @@
       "consentRequired": "Zaznacz pole zgody, aby kontynuować.",
       "rateLimited": "Za dużo prób. Spróbuj za kilka minut.",
       "notConfigured": "Logowanie nie jest jeszcze skonfigurowane.",
-      "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "passwordMismatch": "Hasła nie są takie same.",
+      "samePassword": "Wybierz hasło, którego nie używałeś(aś)."
     },
     "termsLink": "Regulamin",
-    "privacyLink": "Prywatność"
+    "privacyLink": "Prywatność",
+    "forgot": "Nie pamiętasz hasła?",
+    "forgotTitle": "Zresetuj hasło",
+    "forgotHint": "Wpisz e-mail. Jeśli konto istnieje, wyślemy link do ustawienia nowego hasła.",
+    "sendResetLink": "Wyślij link",
+    "backToLogin": "Wróć do logowania",
+    "resetTitle": "Ustaw nowe hasło",
+    "newPassword": "Nowe hasło",
+    "confirmPassword": "Powtórz hasło",
+    "savePassword": "Zapisz hasło"
   },
   "settings": {
     "title": "Ustawienia konta",

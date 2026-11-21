@@ -192,3 +192,40 @@ export async function linkPhoneVerify(_prev: AuthState, formData: FormData): Pro
   }
   redirect("/settings");
 }
+
+/** Лист для відновлення пароля. Відповідь завжди однакова, щоб не показувати, чи існує така пошта. */
+export async function requestPasswordReset(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const blocked = notAvailable();
+  if (blocked) return blocked;
+  const typed = String(formData.get("email") ?? "");
+  const email = emailSchema.safeParse(typed);
+  if (!email.success) return { error: "invalidEmail", email: typed };
+
+  if (supabaseConfigured) {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+      redirectTo: `${await siteUrl()}/auth/callback?next=/reset-password`,
+    });
+    if (error && errorKey(error) === "rateLimited") return { error: "rateLimited", email: typed };
+  }
+  return { notice: "resetSent", email: typed };
+}
+
+/** Новий пароль після переходу за посиланням із листа (сесію вже створив /auth/callback). */
+export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const password = passwordSchema.safeParse(formData.get("password"));
+  if (!password.success) return { error: "weakPassword" };
+  if (formData.get("confirm") !== formData.get("password")) return { error: "passwordMismatch" };
+
+  if (supabaseConfigured) {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.updateUser({ password: password.data });
+    if (error) return { error: error.code === "same_password" ? "samePassword" : "generic" };
+  } else if (!mockAuthEnabled) {
+    return { error: "notConfigured" };
+  }
+  redirect("/?passwordChanged=1");
+}

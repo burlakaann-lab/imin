@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { signInWithEmail, signUpWithEmail } from "@/lib/auth/actions";
@@ -46,6 +47,14 @@ export function EmailForm({ mode, next }: { mode: "signin" | "signup"; next: str
       <button type="submit" disabled={pending} className={primaryButtonClass}>
         {mode === "signin" ? t("signIn") : t("signUp")}
       </button>
+      {mode === "signin" && (
+        <Link
+          href="/forgot-password"
+          className="text-primary text-center text-sm font-semibold underline"
+        >
+          {t("forgot")}
+        </Link>
+      )}
     </form>
   );
 }

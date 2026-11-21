@@ -45,7 +45,7 @@ export function AppShell({
   const pathname = usePathname();
   const t = useTranslations();
 
-  if (pathname === "/login" || pathname === "/signup") {
+  if (["/login", "/signup", "/forgot-password", "/reset-password"].includes(pathname)) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
         <div className="flex items-center justify-between">

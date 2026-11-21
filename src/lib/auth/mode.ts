@@ -21,6 +21,7 @@ export const PROTECTED_PREFIXES = [
   "/premium",
   "/notifications",
   "/admin",
+  "/reset-password",
 ];
 
 export function isProtectedPath(pathname: string) {

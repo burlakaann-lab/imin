@@ -60,7 +60,8 @@
     "consent": "I am 18 or older and I accept the Terms of Service and the Privacy Policy (drafts).",
     "devNote": "Dev mode: no Supabase keys yet. Any email and password work, the SMS code is 123456.",
     "notices": {
-      "checkEmail": "Check your email and tap the confirmation link."
+      "checkEmail": "Check your email and tap the confirmation link.",
+      "resetSent": "If this email has an account, we sent a link. Check your inbox and spam folder."
     },
     "errors": {
       "invalidEmail": "That email doesn’t look right.",
@@ -74,10 +75,21 @@
       "consentRequired": "Please confirm the checkbox to continue.",
       "rateLimited": "Too many attempts. Try again in a few minutes.",
       "notConfigured": "Sign-in is not set up yet.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "passwordMismatch": "The passwords don’t match.",
+      "samePassword": "Choose a password you haven’t used."
     },
     "termsLink": "Terms",
-    "privacyLink": "Privacy"
+    "privacyLink": "Privacy",
+    "forgot": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotHint": "Enter your email. If an account exists, we’ll send a link to set a new password.",
+    "sendResetLink": "Send reset link",
+    "backToLogin": "Back to log in",
+    "resetTitle": "Set a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the password",
+    "savePassword": "Save password"
   },
   "settings": {
     "title": "Account settings",
