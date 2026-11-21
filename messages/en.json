@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "title": "{appName}: find your people",
+    "description": "New city. New friends. This week."
+  },
+  "home": {
+    "headline": "Find your people.",
+    "subline": "From “no one to go with” to “see you at seven.”",
+    "secondary": "New city. New friends. This week.",
+    "findSomeone": "Find someone for…",
+    "eventsToday": "Today’s events nearby",
+    "eventsEmpty": "No events nearby yet. Create the first one.",
+    "foundersBanner": "Founding member offer: the first 200 people in Warsaw get Premium free for 3 months.",
+    "upgrade": "Upgrade to Premium"
+  },
+  "nav": {
+    "discover": "Discover",
+    "events": "Events",
+    "requests": "Chats",
+    "communities": "Communities",
+    "me": "Me",
+    "main": "Main navigation"
+  },
+  "common": {
+    "language": "Language",
+    "comingSoon": "Coming soon",
+    "skipToContent": "Skip to content",
+    "loading": "Loading…"
+  },
+  "placeholder": { "text": "This section is being built." },
+  "languages": { "pl": "Polski", "en": "English", "uk": "Українська" }
+}

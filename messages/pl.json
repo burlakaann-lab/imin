@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "title": "{appName}: znajdź swoich ludzi",
+    "description": "Nowe miasto. Nowi znajomi. W tym tygodniu."
+  },
+  "home": {
+    "headline": "Znajdź swoich ludzi.",
+    "subline": "Od „nie mam z kim iść” do „widzimy się o siódmej”.",
+    "secondary": "Nowe miasto. Nowi znajomi. W tym tygodniu.",
+    "findSomeone": "Znajdź kogoś do…",
+    "eventsToday": "Dzisiejsze wydarzenia w pobliżu",
+    "eventsEmpty": "Na razie nie ma wydarzeń w pobliżu. Stwórz pierwsze.",
+    "foundersBanner": "Oferta dla założycieli: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące.",
+    "upgrade": "Przejdź na Premium"
+  },
+  "nav": {
+    "discover": "Odkrywaj",
+    "events": "Wydarzenia",
+    "requests": "Czaty",
+    "communities": "Społeczności",
+    "me": "Ja",
+    "main": "Główna nawigacja"
+  },
+  "common": {
+    "language": "Język",
+    "comingSoon": "Wkrótce",
+    "skipToContent": "Przejdź do treści",
+    "loading": "Ładowanie…"
+  },
+  "placeholder": { "text": "Ta sekcja jest w budowie." },
+  "languages": { "pl": "Polski", "en": "English", "uk": "Українська" }
+}

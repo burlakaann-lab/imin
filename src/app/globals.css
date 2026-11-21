@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* Токени теми. Світла: тепла кремова. Темна: за налаштуванням системи. Контраст перевірено на WCAG AA. */
+:root {
+  --bg: #fbf5ea;
+  --surface: #fffdf8;
+  --ink: #1f1a17;
+  --muted: #6b5f57;
+  --border: #eadfce;
+  --primary: #d9482b;
+  --primary-ink: #ffffff;
+  --mint: #bfe9d3;
+  --mint-ink: #0f3d2a;
+  --amber: #f2b441;
+  --amber-ink: #3b2a05;
+  --ring: #d9482b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17120f;
+    --surface: #211a16;
+    --ink: #f6ecdd;
+    --muted: #b9aa9c;
+    --border: #3a2f28;
+    --primary: #ff7a59;
+    --primary-ink: #1b0f0a;
+    --mint: #1f4a37;
+    --mint-ink: #c6f1da;
+    --amber: #f2b441;
+    --amber-ink: #3b2a05;
+    --ring: #ff7a59;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Крапка в літері «i» м'яко світиться. */
+@keyframes imin-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 0%, transparent);
+  }
+}
+
+.imin-dot {
+  animation: imin-glow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
