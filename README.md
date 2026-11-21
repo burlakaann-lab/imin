@@ -51,6 +51,6 @@ npm run dev                  # http://localhost:3000
 
 ## Документи
 
-`PLAN.md` (віхи), `ARCHITECTURE.md` (схеми, дані, оплата, сповіщення), `DECISIONS.md` (рішення, яких не було в брифі), `docs/SETUP.md` (що налаштувати вручну).
+`docs/PRODUCT.md` (що це і як працює, для команди), `PLAN.md` (віхи), `ARCHITECTURE.md` (схеми, дані, оплата, сповіщення), `DECISIONS.md` (рішення, яких не було в брифі), `docs/SETUP.md` (що налаштувати вручну).
 
 E2E-тести за замовчуванням ганяються в мок-режимі й потребують встановленого Chrome: `npm run e2e`. Для справжнього Supabase: `E2E_LIVE=1 npm run e2e`.
