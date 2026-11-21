@@ -12,6 +12,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "" },
+    // E2E_LIVE=1 проганяє тести на справжньому Supabase з .env.local, інакше мок-режим.
+    env: process.env.E2E_LIVE
+      ? {}
+      : { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "" },
   },
 });

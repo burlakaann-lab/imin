@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { ensureUser, removeCreatedUsers } from "./helpers";
+
+test.afterAll(removeCreatedUsers);
 
 // Мінімальний PNG: сервер перевіряє лише сигнатуру файлу.
 const PNG = Buffer.from(
@@ -8,6 +11,7 @@ const PNG = Buffer.from(
 
 test("нова людина проходить обовʼязкові кроки анкети й потрапляє в підбір", async ({ page }) => {
   const email = `anna-${Date.now()}@example.com`;
+  await ensureUser(email);
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("password123");
@@ -72,6 +76,7 @@ test("нова людина проходить обовʼязкові кроки
   await page.getByRole("button", { name: "Weekdays, Evening" }).click();
   await page.getByRole("button", { name: "Weekly" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Format" })).toBeVisible();
 
   // Обовʼязкові кроки готові: з'являється вихід у профіль, і розділи відкриті.
   await page.getByRole("link", { name: "Save and finish later" }).click();
@@ -84,8 +89,10 @@ test("нова людина проходить обовʼязкові кроки
 });
 
 test("сторінка верифікації показує стан email і телефону", async ({ page }) => {
+  const verifyEmail = `v-${Date.now()}@example.com`;
+  await ensureUser(verifyEmail);
   await page.goto("/login");
-  await page.getByLabel("Email").fill(`v-${Date.now()}@example.com`);
+  await page.getByLabel("Email").fill(verifyEmail);
   await page.getByLabel("Password").fill("password123");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("http://localhost:3100/");
