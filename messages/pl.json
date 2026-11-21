@@ -657,5 +657,98 @@
       "already": "Premium jest już aktywne.",
       "notVerified": "Najpierw potwierdź dane kontaktowe."
     }
+  },
+  "notifications": {
+    "title": "Powiadomienia",
+    "empty": "Na razie nic tu nie ma.",
+    "markAllRead": "Oznacz wszystko jako przeczytane",
+    "bell": "Powiadomienia",
+    "unread": "Nieprzeczytane: {count}",
+    "settings": {
+      "title": "Powiadomienia",
+      "link": "Powiadomienia i cisza nocna",
+      "types": "O czym mam powiadamiać",
+      "quiet": "Cisza nocna",
+      "quietHint": "Powiadomienia push czekają do końca ciszy nocnej. Skrzynka nadal się wypełnia.",
+      "quietEnabled": "Wstrzymaj push w nocy",
+      "quietStart": "Od",
+      "quietEnd": "Do",
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "invalid": "Sprawdź godziny."
+    },
+    "push": {
+      "title": "Powiadomienia push",
+      "hint": "Dostawaj powiadomienia na tym urządzeniu, nawet gdy aplikacja jest zamknięta.",
+      "enable": "Włącz push",
+      "disable": "Wyłącz push",
+      "on": "Push jest włączony na tym urządzeniu.",
+      "unsupported": "Ta przeglądarka nie obsługuje push.",
+      "denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki.",
+      "failed": "Nie udało się włączyć push. Spróbuj ponownie.",
+      "notConfigured": "Push nie jest jeszcze skonfigurowany na serwerze."
+    },
+    "types": {
+      "request_received": {
+        "label": "Nowa prośba",
+        "title": "{name} chce się spotkać",
+        "body": "{message}"
+      },
+      "request_accepted": {
+        "label": "Prośba przyjęta",
+        "title": "{name} przyjął(ęła) Twoją prośbę",
+        "body": "Możecie już pisać."
+      },
+      "request_expiring": {
+        "label": "Prośba wkrótce wygaśnie",
+        "title": "Prośba od {name} wkrótce wygaśnie",
+        "body": "Odpowiedz w ciągu {hours} godz., inaczej wygaśnie."
+      },
+      "chat_message": {
+        "label": "Wiadomości w czacie",
+        "title": "Nowa wiadomość od {name}",
+        "body": "{message}"
+      },
+      "event_match": {
+        "label": "Nowe wydarzenia dla Ciebie",
+        "title": "Nowe wydarzenie: {title}",
+        "body": "Pasuje do Twoich zainteresowań w dzielnicy {district}."
+      },
+      "event_reminder_24h": {
+        "label": "Przypomnienie o wydarzeniu (24 godz.)",
+        "title": "Jutro: {title}",
+        "body": "{when}"
+      },
+      "event_reminder_2h": {
+        "label": "Przypomnienie o wydarzeniu (2 godz.)",
+        "title": "Za 2 godziny: {title}",
+        "body": "{when}"
+      },
+      "deposit_released": {
+        "label": "Kaucja zwolniona",
+        "title": "Twoja kaucja 20 zł została zwolniona",
+        "body": "{title}"
+      },
+      "deposit_charged": {
+        "label": "Kaucja pobrana",
+        "title": "Twoja kaucja 20 zł została pobrana",
+        "body": "{title}"
+      },
+      "checkin_available": {
+        "label": "Check-in dostępny",
+        "title": "Check-in jest otwarty",
+        "body": "Oznacz, kto przyszedł na: {title}."
+      },
+      "founder": {
+        "label": "Założyciel",
+        "title": "Jesteś założycielem nr {no}",
+        "body": "Premium za darmo przez {months} miesiące."
+      },
+      "premium": {
+        "label": "Premium",
+        "title": "Premium jest aktywne",
+        "body": "Dziękujemy za wsparcie Imin."
+      }
+    }
   }
 }

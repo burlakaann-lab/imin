@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { APP_NAME } from "@/config/app";
 import { AppShell } from "@/components/app-shell";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getNotificationsStore } from "@/lib/notifications/store";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
@@ -30,11 +32,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  const user = await getCurrentUser();
+  let unread: number | null = null;
+  if (user) unread = await (await getNotificationsStore()).unreadCount(user.id).catch(() => 0);
   return (
     <html lang={locale} className={`${inter.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="min-h-full">
         <NextIntlClientProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell unread={unread}>{children}</AppShell>
         </NextIntlClientProvider>
       </body>
     </html>

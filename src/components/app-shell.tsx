@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { NAV_ITEMS } from "@/components/nav-items";
@@ -11,8 +12,36 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function BellLink({ unread }: { unread: number | null }) {
+  const t = useTranslations("notifications");
+  if (unread === null) return null;
+  return (
+    <Link
+      href="/notifications"
+      aria-label={unread > 0 ? `${t("bell")}, ${t("unread", { count: unread })}` : t("bell")}
+      className="relative p-2"
+    >
+      <Bell className="size-5" aria-hidden />
+      {unread > 0 && (
+        <span
+          data-testid="unread-badge"
+          className="bg-primary text-primary-ink absolute top-0 right-0 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-bold"
+        >
+          {unread > 9 ? "9+" : unread}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 /** Мобільна версія: нижня панель. Десктоп: ліва колонка й центрований вміст. */
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  unread,
+}: {
+  children: React.ReactNode;
+  unread: number | null;
+}) {
   const pathname = usePathname();
   const t = useTranslations();
 
@@ -61,7 +90,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <LanguageSwitcher />
+        <div className="flex items-center justify-between">
+          <LanguageSwitcher />
+          <BellLink unread={unread} />
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -69,7 +101,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/" aria-label="Home">
             <Wordmark />
           </Link>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher />
+            <BellLink unread={unread} />
+          </div>
         </header>
         <main id="content" className="flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">
           <div className="mx-auto w-full max-w-2xl">{children}</div>

@@ -93,6 +93,17 @@ test("запит, ліміт, прийняття й чат між двома л�
   await alice.goto(chatUrl);
   await expect(alice.getByText("Sure, 19:00 works")).toBeVisible();
 
+  // Сповіщення: Alice бачить, що запит прийнято, і лічильник непрочитаних.
+  await alice.goto("/notifications");
+  await expect(alice.getByText(`${NAMES.bob} accepted your request`)).toBeVisible();
+  await expect(alice.getByTestId("unread-badge").first()).toBeVisible();
+  await alice.getByRole("button", { name: new RegExp(`${NAMES.bob} accepted`) }).click();
+  await expect(alice).toHaveURL(/\/requests\/[0-9a-f-]{36}$/);
+
+  // Bobby отримав сповіщення про запит і повідомлення Alice не отримав від себе.
+  await bob.goto("/notifications");
+  await expect(bob.getByText(`${NAMES.alice} wants to meet`)).toBeVisible();
+
   // Carolyn не учасниця: чужий чат недоступний.
   const carol = await loginAs(browser, "carol");
   const response = await carol.goto(chatUrl);

@@ -657,5 +657,98 @@
       "already": "Premium is already active.",
       "notVerified": "Confirm your contact details first."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing here yet.",
+    "markAllRead": "Mark all as read",
+    "bell": "Notifications",
+    "unread": "{count} unread",
+    "settings": {
+      "title": "Notifications",
+      "link": "Notifications and quiet hours",
+      "types": "What to notify me about",
+      "quiet": "Quiet hours",
+      "quietHint": "Push messages wait until quiet hours end. The inbox still fills up.",
+      "quietEnabled": "Pause push at night",
+      "quietStart": "From",
+      "quietEnd": "To",
+      "save": "Save",
+      "saved": "Saved.",
+      "invalid": "Check the times."
+    },
+    "push": {
+      "title": "Push notifications",
+      "hint": "Get a notification on this device even when the app is closed.",
+      "enable": "Turn on push",
+      "disable": "Turn off push",
+      "on": "Push is on for this device.",
+      "unsupported": "This browser doesn’t support push.",
+      "denied": "Notifications are blocked in the browser settings.",
+      "failed": "Could not turn on push. Try again.",
+      "notConfigured": "Push isn’t configured on the server yet."
+    },
+    "types": {
+      "request_received": {
+        "label": "New request",
+        "title": "{name} wants to meet",
+        "body": "{message}"
+      },
+      "request_accepted": {
+        "label": "Request accepted",
+        "title": "{name} accepted your request",
+        "body": "You can chat now."
+      },
+      "request_expiring": {
+        "label": "Request about to expire",
+        "title": "A request from {name} expires soon",
+        "body": "Answer within {hours} h or it will expire."
+      },
+      "chat_message": {
+        "label": "Chat messages",
+        "title": "New message from {name}",
+        "body": "{message}"
+      },
+      "event_match": {
+        "label": "New events for you",
+        "title": "New event: {title}",
+        "body": "Matches your interests in {district}."
+      },
+      "event_reminder_24h": {
+        "label": "Event reminder (24 h)",
+        "title": "Tomorrow: {title}",
+        "body": "{when}"
+      },
+      "event_reminder_2h": {
+        "label": "Event reminder (2 h)",
+        "title": "In 2 hours: {title}",
+        "body": "{when}"
+      },
+      "deposit_released": {
+        "label": "Deposit released",
+        "title": "Your 20 zł deposit was released",
+        "body": "{title}"
+      },
+      "deposit_charged": {
+        "label": "Deposit charged",
+        "title": "Your 20 zł deposit was charged",
+        "body": "{title}"
+      },
+      "checkin_available": {
+        "label": "Check-in available",
+        "title": "Check-in is open",
+        "body": "Mark who came to {title}."
+      },
+      "founder": {
+        "label": "Founding member",
+        "title": "You’re founding member #{no}",
+        "body": "Premium is free for {months} months."
+      },
+      "premium": {
+        "label": "Premium",
+        "title": "Premium is active",
+        "body": "Thanks for supporting Imin."
+      }
+    }
   }
 }

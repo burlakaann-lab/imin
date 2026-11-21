@@ -23,6 +23,7 @@ function Status({ ok, label }: { ok: boolean; label: string }) {
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
+  const tn = await getTranslations("notifications");
   const user = await getCurrentUser();
   if (!user) return null; // proxy.ts уже відправив би на /login
 
@@ -66,6 +67,13 @@ export default async function SettingsPage() {
         className="bg-surface border-border font-display rounded-2xl border p-5 text-lg font-bold"
       >
         {t("plan")}
+      </Link>
+
+      <Link
+        href="/settings/notifications"
+        className="bg-surface border-border font-display rounded-2xl border p-5 text-lg font-bold"
+      >
+        {tn("settings.link")}
       </Link>
 
       {!user.phone && (

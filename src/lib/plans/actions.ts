@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { notify } from "@/lib/notifications";
 import { getEventsStore } from "@/lib/events/store";
 import { isVerified } from "@/lib/social/verified";
 import { planDeps } from "./index";
@@ -20,6 +21,13 @@ export async function startPremiumAction(): Promise<
   const user = await me();
   if (!isVerified(user)) return { ok: false, error: "notVerified" };
   const result = await startPremium(await planDeps(), user.id);
+  if (result.ok)
+    await notify({
+      userId: user.id,
+      type: "premium",
+      url: "/premium",
+      dedupeKey: `premium:${result.until}`,
+    });
   revalidatePath("/", "layout");
   return result;
 }

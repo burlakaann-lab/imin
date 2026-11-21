@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isEligible } from "@/lib/matching/engine";
+import { notify } from "@/lib/notifications";
 import { getPlan } from "@/lib/plans";
 import { requiredStepsDone } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
@@ -51,6 +52,13 @@ export async function sendRequestAction(
 
   try {
     const request = await social.createRequest(user.id, targetId, message);
+    await notify({
+      userId: targetId,
+      type: "request_received",
+      params: { name: mine.firstName ?? "", message: message.slice(0, 120) },
+      url: "/requests",
+      dedupeKey: `request:${request.id}`,
+    });
     revalidatePath("/requests");
     return { ok: true, requestId: request.id };
   } catch (e) {
@@ -69,7 +77,21 @@ export async function answerRequestAction(
 ) {
   const user = await me();
   try {
-    await (await getSocialStore()).setRequestStatus(user.id, requestId, status);
+    const social = await getSocialStore();
+    await social.setRequestStatus(user.id, requestId, status);
+    if (status === "accepted") {
+      const request = (await social.requestsOf(user.id)).find((r) => r.id === requestId);
+      if (request) {
+        const mine = await (await getStore()).get(user.id);
+        await notify({
+          userId: request.fromId,
+          type: "request_accepted",
+          params: { name: mine.firstName ?? "" },
+          url: `/requests/${requestId}`,
+          dedupeKey: `accepted:${requestId}`,
+        });
+      }
+    }
   } catch {
     // Прострочений чи вже закритий запит: сторінка просто перемалюється з актуальним станом.
   }
@@ -98,6 +120,19 @@ export async function sendMessageAction(
   try {
     const social = await getSocialStore();
     await social.addMessage(user.id, requestId, body);
+    const request = (await social.requestsOf(user.id)).find((r) => r.id === requestId);
+    if (request) {
+      const mine = await (await getStore()).get(user.id);
+      // Одне непрочитане сповіщення на чат, щоб кожне повідомлення не дублювало push.
+      await notify({
+        userId: request.fromId === user.id ? request.toId : request.fromId,
+        type: "chat_message",
+        params: { name: mine.firstName ?? "", message: body.slice(0, 120) },
+        url: `/requests/${requestId}`,
+        dedupeKey: `chat:${requestId}:${user.id}`,
+        coalesceWhileUnread: true,
+      });
+    }
     return { ok: true, messages: await social.messages(user.id, requestId) };
   } catch {
     return { ok: false };

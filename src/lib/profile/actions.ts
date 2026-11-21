@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { FOUNDERS } from "@/config/plans";
+import { notify } from "@/lib/notifications";
 import { claimFounderFor } from "@/lib/plans";
 import { MAX_PHOTO_BYTES, sniffImageType } from "./image";
 import { requiredStepsDone } from "./steps";
@@ -28,7 +30,17 @@ export async function saveStepAction(step: number, input: unknown): Promise<Step
     await store.save(id, parsed.patch);
     const profile = await store.get(id);
     // Перші 200 людей із заповненим профілем отримують Premium на 3 місяці. Невдача тут не ламає збереження анкети.
-    if (requiredStepsDone(profile)) await claimFounderFor(id).catch(() => null);
+    if (requiredStepsDone(profile)) {
+      const no = await claimFounderFor(id).catch(() => null);
+      if (no !== null)
+        await notify({
+          userId: id,
+          type: "founder",
+          params: { no, months: FOUNDERS.premiumMonths },
+          url: "/premium",
+          dedupeKey: "founder",
+        });
+    }
     return { ok: true, profile };
   } catch {
     return { ok: false, error: "failed" };
