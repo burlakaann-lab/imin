@@ -962,5 +962,9 @@
         }
       ]
     }
+  },
+  "offline": {
+    "title": "You’re offline",
+    "body": "Check your connection. Pages you’ve opened will work again once you’re back online."
   }
 }

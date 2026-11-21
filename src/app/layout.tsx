@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { APP_NAME } from "@/config/app";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { AppShell } from "@/components/app-shell";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -21,6 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("title", { appName: APP_NAME }),
     description: t("description"),
     applicationName: APP_NAME,
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
   };
 }
 
@@ -40,6 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} className={`${inter.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="min-h-full">
         <NextIntlClientProvider>
+          <ServiceWorkerRegister />
           <CookieBanner />
           <AppShell unread={unread}>{children}</AppShell>
         </NextIntlClientProvider>

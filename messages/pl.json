@@ -962,5 +962,9 @@
         }
       ]
     }
+  },
+  "offline": {
+    "title": "Brak połączenia",
+    "body": "Sprawdź internet. Strony wrócą do działania, gdy znów będziesz online."
   }
 }

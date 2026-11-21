@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import type { PushSender } from "./service";
 
 export const pushConfigured = () =>
@@ -7,14 +7,14 @@ export const pushConfigured = () =>
 /** Справжня відправка через Web Push (VAPID). Без ключів повертає null, і воркер просто не шле. */
 export function webPushSender(): PushSender | null {
   if (!pushConfigured()) return null;
-  webpush.setVapidDetails(
+  setVapidDetails(
     process.env.VAPID_SUBJECT ?? "mailto:admin@imin.app",
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
     process.env.VAPID_PRIVATE_KEY!,
   );
   return async (sub, payload) => {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify(payload),
       );

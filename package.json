@@ -12,7 +12,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "playwright test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "seed": "node scripts/seed.mjs",
+    "seed:live": "node scripts/seed.mjs --live",
+    "seed:purge": "node scripts/seed.mjs --purge",
+    "seed:purge:live": "node scripts/seed.mjs --live --purge"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
