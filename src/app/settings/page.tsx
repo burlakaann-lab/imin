@@ -1,0 +1,78 @@
+import { getTranslations } from "next-intl/server";
+import { CheckCircle2, CircleAlert } from "lucide-react";
+import { PhoneForm } from "@/components/auth/phone-form";
+import { primaryButtonClass } from "@/components/auth/field";
+import { signOut } from "@/lib/auth/actions";
+import { getCurrentUser } from "@/lib/auth/session";
+import { mockAuthEnabled } from "@/lib/auth/mode";
+
+function Status({ ok, label }: { ok: boolean; label: string }) {
+  const Icon = ok ? CheckCircle2 : CircleAlert;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+        ok ? "bg-mint text-mint-ink" : "bg-amber text-amber-ink"
+      }`}
+    >
+      <Icon className="size-3.5" aria-hidden />
+      {label}
+    </span>
+  );
+}
+
+export default async function SettingsPage() {
+  const t = await getTranslations("settings");
+  const user = await getCurrentUser();
+  if (!user) return null; // proxy.ts уже відправив би на /login
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
+
+      <section className="bg-surface border-border flex flex-col gap-4 rounded-2xl border p-5">
+        <h2 className="font-display text-lg font-bold">{t("account")}</h2>
+        <dl className="flex flex-col gap-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <dt className="text-muted">{t("email")}</dt>
+            <dd className="flex items-center gap-2 font-medium">
+              {user.email ?? "—"}
+              {user.email && (
+                <Status
+                  ok={user.emailConfirmed}
+                  label={user.emailConfirmed ? t("confirmed") : t("notConfirmed")}
+                />
+              )}
+            </dd>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <dt className="text-muted">{t("phone")}</dt>
+            <dd className="flex items-center gap-2 font-medium">
+              {user.phone ?? "—"}
+              {user.phone && (
+                <Status
+                  ok={user.phoneConfirmed}
+                  label={user.phoneConfirmed ? t("confirmed") : t("notConfirmed")}
+                />
+              )}
+            </dd>
+          </div>
+        </dl>
+        {mockAuthEnabled && <p className="text-muted text-xs">{t("mockNote")}</p>}
+      </section>
+
+      {!user.phone && (
+        <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">
+          <h2 className="font-display text-lg font-bold">{t("addPhone")}</h2>
+          <p className="text-muted text-sm">{t("addPhoneHint")}</p>
+          <PhoneForm mode="link" next="/settings" />
+        </section>
+      )}
+
+      <form action={signOut}>
+        <button type="submit" className={primaryButtonClass}>
+          {t("signOut")}
+        </button>
+      </form>
+    </div>
+  );
+}

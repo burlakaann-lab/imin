@@ -27,6 +27,65 @@
     "skipToContent": "Przejdź do treści",
     "loading": "Ładowanie…"
   },
-  "placeholder": { "text": "Ta sekcja jest w budowie." },
-  "languages": { "pl": "Polski", "en": "English", "uk": "Українська" }
+  "placeholder": {
+    "text": "Ta sekcja jest w budowie."
+  },
+  "languages": {
+    "pl": "Polski",
+    "en": "English",
+    "uk": "Українська"
+  },
+  "auth": {
+    "titleSignIn": "Zaloguj się",
+    "titleSignUp": "Utwórz konto",
+    "email": "E-mail",
+    "password": "Hasło",
+    "passwordHint": "Co najmniej 8 znaków.",
+    "signIn": "Zaloguj się",
+    "signUp": "Zarejestruj się",
+    "google": "Kontynuuj z Google",
+    "or": "lub",
+    "tabs": {
+      "email": "E-mail",
+      "phone": "Telefon"
+    },
+    "phone": "Numer telefonu",
+    "sendCode": "Wyślij kod",
+    "code": "6-cyfrowy kod",
+    "codeSent": "Wysłaliśmy kod na numer {phone}.",
+    "verify": "Potwierdź",
+    "noAccount": "Nie masz jeszcze konta?",
+    "haveAccount": "Masz już konto?",
+    "consent": "Mam co najmniej 18 lat i akceptuję Regulamin oraz Politykę prywatności (wersje robocze).",
+    "devNote": "Tryb deweloperski: brak kluczy Supabase. Działa dowolny e-mail i hasło, kod SMS to 123456.",
+    "notices": {
+      "checkEmail": "Sprawdź skrzynkę i kliknij link potwierdzający."
+    },
+    "errors": {
+      "invalidEmail": "Ten adres e-mail wygląda niepoprawnie.",
+      "weakPassword": "Hasło musi mieć co najmniej 8 znaków.",
+      "invalidCredentials": "Zły e-mail lub hasło.",
+      "emailNotConfirmed": "Najpierw potwierdź e-mail. Wysłaliśmy Ci link.",
+      "emailTaken": "Ten e-mail jest już zarejestrowany. Spróbuj się zalogować.",
+      "invalidPhone": "Podaj numer z kodem kraju, na przykład +48 600 000 000.",
+      "wrongCode": "Kod jest błędny lub wygasł.",
+      "phoneTaken": "Ten numer telefonu jest już używany.",
+      "consentRequired": "Zaznacz pole zgody, aby kontynuować.",
+      "rateLimited": "Za dużo prób. Spróbuj za kilka minut.",
+      "notConfigured": "Logowanie nie jest jeszcze skonfigurowane.",
+      "generic": "Coś poszło nie tak. Spróbuj ponownie."
+    }
+  },
+  "settings": {
+    "title": "Ustawienia konta",
+    "account": "Konto",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "confirmed": "Potwierdzony",
+    "notConfirmed": "Niepotwierdzony",
+    "addPhone": "Dodaj numer telefonu",
+    "addPhoneHint": "Potwierdzony telefon jest potrzebny, aby wysyłać prośby i dołączać do wydarzeń.",
+    "signOut": "Wyloguj się",
+    "mockNote": "Tryb deweloperski: to lokalne konto testowe."
+  }
 }

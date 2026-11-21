@@ -27,6 +27,65 @@
     "skipToContent": "Skip to content",
     "loading": "Loading…"
   },
-  "placeholder": { "text": "This section is being built." },
-  "languages": { "pl": "Polski", "en": "English", "uk": "Українська" }
+  "placeholder": {
+    "text": "This section is being built."
+  },
+  "languages": {
+    "pl": "Polski",
+    "en": "English",
+    "uk": "Українська"
+  },
+  "auth": {
+    "titleSignIn": "Log in",
+    "titleSignUp": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "signIn": "Log in",
+    "signUp": "Sign up",
+    "google": "Continue with Google",
+    "or": "or",
+    "tabs": {
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "phone": "Phone number",
+    "sendCode": "Send code",
+    "code": "6-digit code",
+    "codeSent": "We sent a code to {phone}.",
+    "verify": "Confirm",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "consent": "I am 18 or older and I accept the Terms of Service and the Privacy Policy (drafts).",
+    "devNote": "Dev mode: no Supabase keys yet. Any email and password work, the SMS code is 123456.",
+    "notices": {
+      "checkEmail": "Check your email and tap the confirmation link."
+    },
+    "errors": {
+      "invalidEmail": "That email doesn’t look right.",
+      "weakPassword": "Password must be at least 8 characters.",
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Confirm your email first. We sent you a link.",
+      "emailTaken": "This email is already registered. Try logging in.",
+      "invalidPhone": "Enter the phone number with country code, for example +48 600 000 000.",
+      "wrongCode": "The code is wrong or expired.",
+      "phoneTaken": "This phone number is already used.",
+      "consentRequired": "Please confirm the checkbox to continue.",
+      "rateLimited": "Too many attempts. Try again in a few minutes.",
+      "notConfigured": "Sign-in is not set up yet.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "settings": {
+    "title": "Account settings",
+    "account": "Account",
+    "email": "Email",
+    "phone": "Phone",
+    "confirmed": "Confirmed",
+    "notConfirmed": "Not confirmed",
+    "addPhone": "Add a phone number",
+    "addPhoneHint": "A confirmed phone is needed to send requests and join events.",
+    "signOut": "Log out",
+    "mockNote": "Dev mode: this account is a local mock."
+  }
 }

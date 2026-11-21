@@ -16,6 +16,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const t = useTranslations();
 
+  if (pathname === "/login" || pathname === "/signup") {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
+        <div className="flex items-center justify-between">
+          <Link href="/" aria-label="Home">
+            <Wordmark />
+          </Link>
+          <LanguageSwitcher />
+        </div>
+        <main id="content">{children}</main>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl">
       <a
