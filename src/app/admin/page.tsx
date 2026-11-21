@@ -39,8 +39,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   ]);
 
   // Огляд платежів: сума комісії й виплат організаторам.
-  const hosts = [...new Set(allEvents.map((e) => e.hostId))];
-  const ledger = (await Promise.all(hosts.map((h) => events.ledgerForHost(h)))).flat();
+  const ledger = await events.ledgerAll();
   const sum = (key: "grossGrosze" | "commissionGrosze" | "hostNetGrosze") =>
     ledger.reduce((s, l) => s + l[key], 0);
   const when = (iso: string) => formatWarsaw(iso, locale);

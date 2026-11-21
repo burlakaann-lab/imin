@@ -79,6 +79,9 @@ export function memoryEventsStore(
       data.ledger.push(entry);
       await done(null);
     },
+    async ledgerAll() {
+      return data.ledger;
+    },
     async ledgerForHost(hostId) {
       const mine = new Set(data.events.filter((e) => e.hostId === hostId).map((e) => e.id));
       return data.ledger.filter((l) => mine.has(l.eventId));

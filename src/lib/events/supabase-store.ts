@@ -13,6 +13,17 @@ function fail(context: string, error: { message: string } | null) {
   if (error) throw new Error(`${context}: ${error.message}`);
 }
 
+const toLedger = (r: Row): LedgerEntry => ({
+  id: r.id as string,
+  eventId: r.event_id as string,
+  attendeeId: r.attendee_id as string,
+  kind: r.kind as LedgerEntry["kind"],
+  grossGrosze: r.gross_grosze as number,
+  commissionGrosze: r.commission_grosze as number,
+  hostNetGrosze: r.host_net_grosze as number,
+  createdAt: new Date(r.created_at as string).toISOString(),
+});
+
 const toEvent = (r: Row, venue?: Row, code?: Row): EventItem => ({
   id: r.id as string,
   hostId: r.host_id as string,
@@ -175,35 +186,37 @@ export function supabaseEventsStore(): EventsStore {
       fail("update attendee", error);
     },
     async addLedger(l: LedgerEntry) {
-      const { error } = await db().from("ledger").insert({
-        id: l.id,
-        event_id: l.eventId,
-        attendee_id: l.attendeeId,
-        kind: l.kind,
-        gross_grosze: l.grossGrosze,
-        commission_grosze: l.commissionGrosze,
-        host_net_grosze: l.hostNetGrosze,
-        created_at: l.createdAt,
-      });
+      // Запис несе власного організатора й назву події, щоб пережити видалення акаунта (облік).
+      const { data: event } = await db()
+        .from("events")
+        .select("host_id, title")
+        .eq("id", l.eventId)
+        .maybeSingle();
+      const { error } = await db()
+        .from("ledger")
+        .insert({
+          id: l.id,
+          host_id: event?.host_id ?? null,
+          event_title: event?.title ?? null,
+          event_id: l.eventId,
+          attendee_id: l.attendeeId,
+          kind: l.kind,
+          gross_grosze: l.grossGrosze,
+          commission_grosze: l.commissionGrosze,
+          host_net_grosze: l.hostNetGrosze,
+          created_at: l.createdAt,
+        });
       fail("ledger", error);
     },
     async ledgerForHost(hostId) {
-      const admin = db();
-      const { data: mine } = await admin.from("events").select("id").eq("host_id", hostId);
-      const ids = (mine ?? []).map((e) => e.id as string);
-      if (!ids.length) return [];
-      const { data, error } = await admin.from("ledger").select("*").in("event_id", ids);
+      const { data, error } = await db().from("ledger").select("*").eq("host_id", hostId);
       fail("ledger", error);
-      return (data ?? []).map((r) => ({
-        id: r.id as string,
-        eventId: r.event_id as string,
-        attendeeId: r.attendee_id as string,
-        kind: r.kind as LedgerEntry["kind"],
-        grossGrosze: r.gross_grosze as number,
-        commissionGrosze: r.commission_grosze as number,
-        hostNetGrosze: r.host_net_grosze as number,
-        createdAt: r.created_at as string,
-      }));
+      return (data ?? []).map(toLedger);
+    },
+    async ledgerAll() {
+      const { data, error } = await db().from("ledger").select("*");
+      fail("ledger", error);
+      return (data ?? []).map(toLedger);
     },
     async getCard(userId) {
       const { data } = await db()

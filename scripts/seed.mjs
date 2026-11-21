@@ -138,7 +138,7 @@ async function seedMock(now) {
         decidedAt: null,
       });
       if (paid) {
-        const commission = Math.round(e.priceGrosze * 0.12);
+        const commission = Math.round(e.priceGrosze * 0.15);
         ev.ledger.push({
           id: randomUUID(),
           eventId: id,
@@ -366,12 +366,14 @@ async function seedLive(admin, now) {
         .single();
       ok("attendee", error);
       if (paid) {
-        const commission = Math.round(e.priceGrosze * 0.12);
+        const commission = Math.round(e.priceGrosze * 0.15);
         ok(
           "ledger",
           (
             await admin.from("ledger").insert({
               event_id: eventId,
+              host_id: ids[e.hostIndex],
+              event_title: e.title,
               attendee_id: data.id,
               kind: "ticket_sale",
               gross_grosze: e.priceGrosze,

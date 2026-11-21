@@ -9,7 +9,7 @@
   ```
 - [ ] **Vercel:** імпортувати репозиторій, додати змінні з `.env.example`.
 - [ ] **Supabase:** новий проєкт, регіон EU (Frankfurt). Скопіювати URL і ключі в `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
-- [ ] **База даних:** у проєкті Supabase відкрити SQL Editor і виконати файли з `supabase/migrations` по порядку, кожен окремо (зараз їх дев'ять, до `20261121090000_safety.sql`). Або через Supabase CLI: `supabase db push`.
+- [ ] **База даних:** у проєкті Supabase відкрити SQL Editor і виконати файли з `supabase/migrations` по порядку, кожен окремо (зараз їх дев'ять, до `20261121100000_keep_payment_records.sql`). Або через Supabase CLI: `supabase db push`.
 - [ ] **Auth у Supabase:** Authentication > Providers: ввімкнути Email (з підтвердженням пошти), Phone і Google. У Authentication > URL Configuration додати адресу сайту й `<адреса>/auth/callback` у Redirect URLs.
 - [ ] **Google OAuth:** клієнт у Google Cloud Console, redirect URL з Supabase (Auth > Providers > Google).
 - [ ] **SMS для телефонного входу:** Twilio Verify або інший провайдер, підключається в Supabase (Auth > Providers > Phone). У розробці використовуємо тестові номери Supabase.

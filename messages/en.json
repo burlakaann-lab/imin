@@ -544,7 +544,7 @@
       "cancelEventHint": "All deposits are released and tickets refunded.",
       "earnings": "Earnings",
       "gross": "Sales",
-      "commission": "Platform commission (12%)",
+      "commission": "Platform commission (15%)",
       "net": "Your earnings",
       "payoutsSoon": "Payouts are coming soon."
     },
@@ -823,7 +823,7 @@
     "stats": "Overview",
     "founders": "Founders",
     "grossTotal": "Paid events, gross",
-    "commissionTotal": "Commission (12%)",
+    "commissionTotal": "Commission (15%)",
     "openReports": "Open reports",
     "reports": "Reports",
     "noReports": "No open reports.",
@@ -900,7 +900,7 @@
         },
         {
           "title": "4. Events and deposits",
-          "body": "Free events require a 20 PLN card deposit that is released when you attend or cancel in time, and charged if you don’t show up. Paid events charge the ticket price. Imin keeps a 12% commission on paid events."
+          "body": "Free events require a 20 PLN card deposit that is released when you attend or cancel in time, and charged if you don’t show up. Paid events charge the ticket price. Imin keeps a 15% commission on paid events."
         },
         {
           "title": "5. Premium",

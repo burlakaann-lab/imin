@@ -112,23 +112,23 @@ test("безкоштовна подія: картка, застава, скас�
   await expect(host.getByText("No one has joined yet.")).toBeVisible();
 });
 
-test("платна подія: квиток без застави, комісія 12% в заробітку організатора", async ({
+test("платна подія: квиток без застави, комісія 15% в заробітку організатора", async ({
   browser,
 }) => {
   const host = await loginAs(browser, "host");
-  const url = await createEvent(host, "Świece Hosty", "50");
+  const url = await createEvent(host, "Świece Hosty", "60");
   const guest = await loginAs(browser, "guest");
   await guest.goto(url);
   await expect(
     guest.getByText("Ticket price is charged when you book.", { exact: false }),
   ).toBeVisible();
-  await guest.getByRole("button", { name: "Buy ticket · 50 zł" }).click();
+  await guest.getByRole("button", { name: "Buy ticket · 60 zł" }).click();
   await expect(guest.getByText("You’re in · Joined")).toBeVisible();
 
   await host.reload();
-  await expect(host.getByText("Sales: 50 zł")).toBeVisible();
-  await expect(host.getByText("Platform commission (12%): 6 zł")).toBeVisible();
-  await expect(host.getByText("Your earnings: 44 zł")).toBeVisible();
+  await expect(host.getByText("Sales: 60 zł")).toBeVisible();
+  await expect(host.getByText("Platform commission (15%): 9 zł")).toBeVisible();
+  await expect(host.getByText("Your earnings: 51 zł")).toBeVisible();
   await expect(host.getByText("Payouts are coming soon.")).toBeVisible();
 });
 

@@ -18,6 +18,8 @@ export interface EventsStore {
   updateAttendee(id: string, patch: Partial<Attendee>): Promise<void>;
   addLedger(entry: LedgerEntry): Promise<void>;
   ledgerForHost(hostId: string): Promise<LedgerEntry[]>;
+  /** Усі платіжні записи, зокрема тих, чиї організатори вже видалили акаунт. */
+  ledgerAll(): Promise<LedgerEntry[]>;
   getCard(userId: string): Promise<CardOnFile | null>;
   saveCard(userId: string, card: CardOnFile): Promise<void>;
   /** Імена людей за id для списку учасників. */

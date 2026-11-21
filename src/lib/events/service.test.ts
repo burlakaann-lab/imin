@@ -247,7 +247,7 @@ describe("планувальник", () => {
 describe("платні події", () => {
   const paid = { priceGrosze: 10000 };
 
-  it("квиток оплачується одразу, без застави, комісія 12% іде в ledger", async () => {
+  it("квиток оплачується одразу, без застави, комісія 15% іде в ledger", async () => {
     const { d, data, log } = setup({ event: paid });
     delete (data.cards as Record<string, unknown>).u1; // для платної події картка в профілі не потрібна
     const r = await join(d);
@@ -256,8 +256,8 @@ describe("платні події", () => {
     expect(data.ledger[0]).toMatchObject({
       kind: "ticket_sale",
       grossGrosze: 10000,
-      commissionGrosze: 1200,
-      hostNetGrosze: 8800,
+      commissionGrosze: 1500,
+      hostNetGrosze: 8500,
     });
   });
   it("платні події не рахуються в безкоштовний ліміт", async () => {

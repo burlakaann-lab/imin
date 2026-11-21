@@ -76,7 +76,7 @@ const L = {
       stats: "Overview",
       founders: "Founders",
       grossTotal: "Paid events, gross",
-      commissionTotal: "Commission (12%)",
+      commissionTotal: "Commission (15%)",
       openReports: "Open reports",
       reports: "Reports",
       noReports: "No open reports.",
@@ -150,7 +150,7 @@ const L = {
           },
           {
             title: "4. Events and deposits",
-            body: "Free events require a 20 PLN card deposit that is released when you attend or cancel in time, and charged if you don’t show up. Paid events charge the ticket price. Imin keeps a 12% commission on paid events.",
+            body: "Free events require a 20 PLN card deposit that is released when you attend or cancel in time, and charged if you don’t show up. Paid events charge the ticket price. Imin keeps a 15% commission on paid events.",
           },
           {
             title: "5. Premium",
@@ -282,7 +282,7 @@ const L = {
       stats: "Przegląd",
       founders: "Założyciele",
       grossTotal: "Wydarzenia płatne, brutto",
-      commissionTotal: "Prowizja (12%)",
+      commissionTotal: "Prowizja (15%)",
       openReports: "Otwarte zgłoszenia",
       reports: "Zgłoszenia",
       noReports: "Brak otwartych zgłoszeń.",
@@ -361,7 +361,7 @@ const L = {
           },
           {
             title: "4. Wydarzenia i kaucje",
-            body: "Wydarzenia bezpłatne wymagają kaucji 20 zł z karty, zwalnianej po obecności lub terminowej rezygnacji, a pobieranej przy nieobecności. Wydarzenia płatne pobierają cenę biletu. Imin pobiera 12% prowizji od wydarzeń płatnych.",
+            body: "Wydarzenia bezpłatne wymagają kaucji 20 zł z karty, zwalnianej po obecności lub terminowej rezygnacji, a pobieranej przy nieobecności. Wydarzenia płatne pobierają cenę biletu. Imin pobiera 15% prowizji od wydarzeń płatnych.",
           },
           {
             title: "5. Premium",
@@ -493,7 +493,7 @@ const L = {
       stats: "Огляд",
       founders: "Засновники",
       grossTotal: "Платні події, брутто",
-      commissionTotal: "Комісія (12%)",
+      commissionTotal: "Комісія (15%)",
       openReports: "Відкриті скарги",
       reports: "Скарги",
       noReports: "Відкритих скарг немає.",
@@ -567,7 +567,7 @@ const L = {
           },
           {
             title: "4. Події та застави",
-            body: "Безкоштовні події потребують застави 20 zł на картці: її знімають, якщо ти прийшов(ла) або вчасно скасував(ла), і списують, якщо не з’явився(лась). Платні події стягують ціну квитка. Imin утримує 12% комісії з платних подій.",
+            body: "Безкоштовні події потребують застави 20 zł на картці: її знімають, якщо ти прийшов(ла) або вчасно скасував(ла), і списують, якщо не з’явився(лась). Платні події стягують ціну квитка. Imin утримує 15% комісії з платних подій.",
           },
           {
             title: "5. Premium",

@@ -544,7 +544,7 @@
       "cancelEventHint": "Wszystkie kaucje zostaną zwolnione, a bilety zwrócone.",
       "earnings": "Przychody",
       "gross": "Sprzedaż",
-      "commission": "Prowizja platformy (12%)",
+      "commission": "Prowizja platformy (15%)",
       "net": "Twój przychód",
       "payoutsSoon": "Wypłaty wkrótce."
     },
@@ -823,7 +823,7 @@
     "stats": "Przegląd",
     "founders": "Założyciele",
     "grossTotal": "Wydarzenia płatne, brutto",
-    "commissionTotal": "Prowizja (12%)",
+    "commissionTotal": "Prowizja (15%)",
     "openReports": "Otwarte zgłoszenia",
     "reports": "Zgłoszenia",
     "noReports": "Brak otwartych zgłoszeń.",
@@ -900,7 +900,7 @@
         },
         {
           "title": "4. Wydarzenia i kaucje",
-          "body": "Wydarzenia bezpłatne wymagają kaucji 20 zł z karty, zwalnianej po obecności lub terminowej rezygnacji, a pobieranej przy nieobecności. Wydarzenia płatne pobierają cenę biletu. Imin pobiera 12% prowizji od wydarzeń płatnych."
+          "body": "Wydarzenia bezpłatne wymagają kaucji 20 zł z karty, zwalnianej po obecności lub terminowej rezygnacji, a pobieranej przy nieobecności. Wydarzenia płatne pobierają cenę biletu. Imin pobiera 15% prowizji od wydarzeń płatnych."
         },
         {
           "title": "5. Premium",

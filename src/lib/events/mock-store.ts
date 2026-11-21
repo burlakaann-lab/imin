@@ -40,6 +40,7 @@ export function mockEventsStore(): EventsStore {
     insertAttendee: (a) => run((s) => s.insertAttendee(a)),
     updateAttendee: (id, p) => run((s) => s.updateAttendee(id, p)),
     addLedger: (l) => run((s) => s.addLedger(l)),
+    ledgerAll: () => run((s) => s.ledgerAll()),
     ledgerForHost: (id) => run((s) => s.ledgerForHost(id)),
     getCard: (id) => run((s) => s.getCard(id)),
     saveCard: (id, c) => run((s) => s.saveCard(id, c)),

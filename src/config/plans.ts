@@ -16,7 +16,7 @@ export const PLANS = {
 } as const;
 
 export const DEPOSIT_PLN = 20;
-export const PAID_EVENT_COMMISSION = 0.12;
+export const PAID_EVENT_COMMISSION = 0.15;
 export const REQUEST_EXPIRY_HOURS = 24;
 export const HOST_CHECKIN_GRACE_HOURS = 48;
 export const FOUNDERS = { limit: 200, premiumMonths: 3 } as const;
