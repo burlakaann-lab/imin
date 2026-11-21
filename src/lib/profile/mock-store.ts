@@ -2,15 +2,22 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { MAX_PHOTOS } from "@/config/taxonomy";
+import type { ChatMessage, ChatRequest } from "@/lib/social/types";
 import type { PhotoFile, ProfileStore } from "./store";
 import { emptyProfile, type ProfileData } from "./types";
 
-type Db = { profiles: Record<string, ProfileData>; photoTypes: Record<string, string> };
+export type Db = {
+  profiles: Record<string, ProfileData>;
+  photoTypes: Record<string, string>;
+  requests?: ChatRequest[];
+  messages?: ChatMessage[];
+  plans?: Record<string, "free" | "premium">;
+};
 
 const DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DIR, "mock-db.json");
 
-async function readDb(): Promise<Db> {
+export async function readDb(): Promise<Db> {
   try {
     return JSON.parse(await readFile(DB_FILE, "utf8")) as Db;
   } catch {
@@ -18,7 +25,7 @@ async function readDb(): Promise<Db> {
   }
 }
 
-async function writeDb(db: Db) {
+export async function writeDb(db: Db) {
   await mkdir(DIR, { recursive: true });
   await writeFile(DB_FILE, JSON.stringify(db, null, 2));
 }

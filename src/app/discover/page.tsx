@@ -1,13 +1,56 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { PersonCard, type CardState } from "@/components/discover/person-card";
+import { PLANS } from "@/config/plans";
+import { rankCandidates } from "@/lib/matching/engine";
 import { requireOnboarded } from "@/lib/profile/guard";
+import { effectiveStatus, otherParty, toPublicCard } from "@/lib/social/rules";
+import { getSocialStore } from "@/lib/social/store";
 
-export default async function Page() {
-  await requireOnboarded();
-  const t = await getTranslations();
+export default async function DiscoverPage() {
+  const { user, profile } = await requireOnboarded();
+  const t = await getTranslations("discover");
+  const locale = await getLocale();
+  const social = await getSocialStore();
+  const [candidates, plan, requests] = await Promise.all([
+    social.candidates(user.id),
+    social.planOf(user.id),
+    social.requestsOf(user.id),
+  ]);
+
+  const ranked = rankCandidates(profile, candidates, { limit: PLANS[plan].matchesPerDay });
+  const names = new Intl.DisplayNames([locale], { type: "language" });
+  const stateOf = (id: string): CardState => {
+    const open = requests.find(
+      (r) => otherParty(r, user.id) === id && ["pending", "accepted"].includes(effectiveStatus(r)),
+    );
+    return open ? (open.status as CardState) : "none";
+  };
+
   return (
-    <div className="flex flex-col gap-3">
-      <h1 className="font-display text-3xl font-extrabold">{t("nav.discover")}</h1>
-      <p className="text-muted">{t("placeholder.text")}</p>
+    <div className="flex flex-col gap-5">
+      <header>
+        <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
+        <p className="text-muted">{t("subtitle")}</p>
+      </header>
+      {ranked.length === 0 ? (
+        <div className="bg-surface border-border rounded-2xl border p-6 text-center">
+          <p className="font-semibold">{t("empty")}</p>
+          <p className="text-muted mt-1 text-sm">{t("emptyHint")}</p>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {ranked.map((r) => (
+            <PersonCard
+              key={r.id}
+              card={toPublicCard(r.id, r.profile)}
+              score={r.score}
+              reasons={r.reasons}
+              languageNames={r.commonLanguages.map((c) => names.of(c) ?? c)}
+              initialState={stateOf(r.id)}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -387,9 +387,64 @@
     "notConfirmed": "Not confirmed",
     "missing": "Not added",
     "addPhone": "Add and confirm your phone",
-    "why": "Without a confirmed email and phone you can’t send requests or join events. This keeps the community safe.",
+    "why": "Without a confirmed contact you can’t send requests or join events. This keeps the community safe.",
     "cardNote": "We ask for a card only when you first book an event with a deposit.",
     "ready": "All set. You can send requests and join events.",
     "toSettings": "Open account settings"
+  },
+  "discover": {
+    "title": "Discover",
+    "subtitle": "People in Warsaw who fit you. Only 18+, with a common language.",
+    "empty": "No one matches yet.",
+    "emptyHint": "More people join every day. Add more activities or free time to widen the search.",
+    "match": "{score}% match",
+    "speaks": "You can talk in: {languages}",
+    "why": "Why you match:",
+    "reasons": {
+      "activities": "shared activities",
+      "topics": "shared topics",
+      "availability": "free at the same time",
+      "style": "similar style",
+      "district": "same district",
+      "matters": "similar values",
+      "goals": "same goals"
+    },
+    "sayHi": "Say hi to {name}",
+    "introLabel": "Your message",
+    "introPlaceholder": "Write a short, friendly hello",
+    "send": "Send request",
+    "cancel": "Cancel",
+    "sent": "Request sent. It stays open for 24 hours.",
+    "openChat": "Open chat",
+    "verifyCta": "Verify now",
+    "errors": {
+      "empty": "Write a few words first.",
+      "tooLong": "The message is too long.",
+      "notVerified": "Confirm your contact details first.",
+      "notAllowed": "You can’t send a request to this person.",
+      "limit": "You already have an active request. Wait for an answer (up to 24 hours).",
+      "exists": "You already have an open request with this person.",
+      "self": "That’s you.",
+      "failed": "Could not send. Try again."
+    }
+  },
+  "requests": {
+    "title": "Chats",
+    "none": "No requests yet. Find someone in Discover.",
+    "incoming": "Requests for you",
+    "outgoing": "Your requests",
+    "chats": "Chats",
+    "accept": "Accept",
+    "decline": "Decline",
+    "cancelRequest": "Cancel request",
+    "waiting": "Waiting for an answer",
+    "expiresIn": "expires in {hours} h"
+  },
+  "chat": {
+    "back": "Back to chats",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "empty": "Say something nice to start.",
+    "failed": "Could not send the message."
   }
 }

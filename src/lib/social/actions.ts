@@ -1,0 +1,104 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "@/lib/auth/session";
+import { isEligible } from "@/lib/matching/engine";
+import { requiredStepsDone } from "@/lib/profile/steps";
+import { getStore } from "@/lib/profile/store";
+import { INTRO_MAX, MESSAGE_MAX, canSendRequest } from "./rules";
+import { getSocialStore } from "./store";
+import type { ChatMessage } from "./types";
+import { isVerified } from "./verified";
+
+export type SendRequestResult =
+  | { ok: true; requestId: string }
+  | {
+      ok: false;
+      error:
+        "empty" | "tooLong" | "notVerified" | "notAllowed" | "limit" | "exists" | "self" | "failed";
+    };
+
+async function me() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
+}
+
+export async function sendRequestAction(
+  targetId: string,
+  rawMessage: string,
+): Promise<SendRequestResult> {
+  const user = await me();
+  const message = rawMessage.trim();
+  if (!message) return { ok: false, error: "empty" };
+  if (message.length > INTRO_MAX) return { ok: false, error: "tooLong" };
+  if (!isVerified(user)) return { ok: false, error: "notVerified" };
+
+  const social = await getSocialStore();
+  const [mine, theirs, plan, requests] = await Promise.all([
+    (await getStore()).get(user.id),
+    social.profileOf(targetId),
+    social.planOf(user.id),
+    social.requestsOf(user.id),
+  ]);
+  if (!requiredStepsDone(mine) || !theirs || !isEligible(mine, theirs))
+    return { ok: false, error: "notAllowed" };
+
+  const check = canSendRequest(requests, user.id, targetId, plan);
+  if (check !== "ok") return { ok: false, error: check };
+
+  try {
+    const request = await social.createRequest(user.id, targetId, message);
+    revalidatePath("/requests");
+    return { ok: true, requestId: request.id };
+  } catch (e) {
+    // Тригер і унікальний індекс у базі теж стережуть ліміт і дублікати.
+    const text = e instanceof Error ? e.message : "";
+    if (text.includes("limit")) return { ok: false, error: "limit" };
+    if (text.includes("duplicate") || text.includes("requests_one_open_pair"))
+      return { ok: false, error: "exists" };
+    return { ok: false, error: "failed" };
+  }
+}
+
+export async function answerRequestAction(
+  requestId: string,
+  status: "accepted" | "declined" | "cancelled",
+) {
+  const user = await me();
+  try {
+    await (await getSocialStore()).setRequestStatus(user.id, requestId, status);
+  } catch {
+    // Прострочений чи вже закритий запит: сторінка просто перемалюється з актуальним станом.
+  }
+  revalidatePath("/requests");
+  if (status === "accepted") redirect(`/requests/${requestId}`);
+}
+
+export type MessagesResult = { ok: true; messages: ChatMessage[] } | { ok: false };
+
+export async function fetchMessagesAction(requestId: string): Promise<MessagesResult> {
+  const user = await me();
+  try {
+    return { ok: true, messages: await (await getSocialStore()).messages(user.id, requestId) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function sendMessageAction(
+  requestId: string,
+  rawBody: string,
+): Promise<MessagesResult> {
+  const user = await me();
+  const body = rawBody.trim();
+  if (!body || body.length > MESSAGE_MAX || !isVerified(user)) return { ok: false };
+  try {
+    const social = await getSocialStore();
+    await social.addMessage(user.id, requestId, body);
+    return { ok: true, messages: await social.messages(user.id, requestId) };
+  } catch {
+    return { ok: false };
+  }
+}

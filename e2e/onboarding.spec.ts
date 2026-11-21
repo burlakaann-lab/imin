@@ -92,7 +92,7 @@ test("сторінка верифікації показує стан email і �
   await page.goto("/verification");
   await expect(page.getByRole("heading", { name: "Verification" })).toBeVisible();
   await expect(page.getByText("Not added")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Add and confirm your phone" })).toBeVisible();
+  await expect(page.getByText("All set. You can send requests and join events.")).toBeVisible();
 });
 
 test("фото недоступне без входу", async ({ request }) => {

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
+import { isVerified } from "@/lib/social/verified";
 
 function Row({
   label,
@@ -40,7 +41,7 @@ export default async function VerificationPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/verification");
   const t = await getTranslations("verification");
-  const ready = user.emailConfirmed && user.phoneConfirmed;
+  const ready = isVerified(user);
 
   return (
     <div className="flex flex-col gap-5">

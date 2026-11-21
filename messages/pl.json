@@ -387,9 +387,64 @@
     "notConfirmed": "Niepotwierdzony",
     "missing": "Nie dodano",
     "addPhone": "Dodaj i potwierdź telefon",
-    "why": "Bez potwierdzonego e-maila i telefonu nie możesz wysyłać próśb ani dołączać do wydarzeń. To dbamy o bezpieczeństwo społeczności.",
+    "why": "Bez potwierdzonego kontaktu nie możesz wysyłać próśb ani dołączać do wydarzeń. Tak dbamy o bezpieczeństwo społeczności.",
     "cardNote": "Kartę prosimy dopiero przy pierwszej rezerwacji wydarzenia z kaucją.",
     "ready": "Wszystko gotowe. Możesz wysyłać prośby i dołączać do wydarzeń.",
     "toSettings": "Otwórz ustawienia konta"
+  },
+  "discover": {
+    "title": "Odkrywaj",
+    "subtitle": "Osoby z Warszawy, które do Ciebie pasują. Tylko 18+ i ze wspólnym językiem.",
+    "empty": "Na razie nikt nie pasuje.",
+    "emptyHint": "Codziennie dołączają nowe osoby. Dodaj więcej aktywności lub wolnego czasu, żeby poszerzyć wyszukiwanie.",
+    "match": "Dopasowanie {score}%",
+    "speaks": "Możecie rozmawiać po: {languages}",
+    "why": "Dlaczego pasujecie:",
+    "reasons": {
+      "activities": "wspólne aktywności",
+      "topics": "wspólne tematy",
+      "availability": "wolni w tym samym czasie",
+      "style": "podobny styl",
+      "district": "ta sama dzielnica",
+      "matters": "podobne wartości",
+      "goals": "te same cele"
+    },
+    "sayHi": "Przywitaj się z {name}",
+    "introLabel": "Twoja wiadomość",
+    "introPlaceholder": "Napisz krótkie, miłe powitanie",
+    "send": "Wyślij prośbę",
+    "cancel": "Anuluj",
+    "sent": "Prośba wysłana. Jest ważna przez 24 godziny.",
+    "openChat": "Otwórz czat",
+    "verifyCta": "Zweryfikuj teraz",
+    "errors": {
+      "empty": "Najpierw napisz kilka słów.",
+      "tooLong": "Wiadomość jest za długa.",
+      "notVerified": "Najpierw potwierdź dane kontaktowe.",
+      "notAllowed": "Nie możesz wysłać prośby do tej osoby.",
+      "limit": "Masz już aktywną prośbę. Poczekaj na odpowiedź (do 24 godzin).",
+      "exists": "Masz już otwartą prośbę z tą osobą.",
+      "self": "To Ty.",
+      "failed": "Nie udało się wysłać. Spróbuj ponownie."
+    }
+  },
+  "requests": {
+    "title": "Czaty",
+    "none": "Brak próśb. Znajdź kogoś w Odkrywaj.",
+    "incoming": "Prośby do Ciebie",
+    "outgoing": "Twoje prośby",
+    "chats": "Czaty",
+    "accept": "Przyjmij",
+    "decline": "Odrzuć",
+    "cancelRequest": "Anuluj prośbę",
+    "waiting": "Czeka na odpowiedź",
+    "expiresIn": "wygasa za {hours} godz."
+  },
+  "chat": {
+    "back": "Wróć do czatów",
+    "placeholder": "Napisz wiadomość",
+    "send": "Wyślij",
+    "empty": "Napisz coś miłego na początek.",
+    "failed": "Nie udało się wysłać wiadomości."
   }
 }

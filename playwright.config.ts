@@ -5,6 +5,7 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
+  workers: 1, // мок-база це один JSON-файл, паралельні запуски його б затирали
   use: { baseURL: `http://localhost:${PORT}`, channel: "chrome", locale: "en-US" },
   webServer: {
     command: `npx next dev -p ${PORT}`,

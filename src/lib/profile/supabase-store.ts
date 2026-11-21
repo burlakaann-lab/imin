@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { MAX_PHOTOS } from "@/config/taxonomy";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PhotoFile, ProfileStore } from "./store";
 import { emptyProfile, type ProfileData } from "./types";
@@ -37,37 +39,41 @@ function fail(context: string, error: { message: string } | null) {
   if (error) throw new Error(`${context}: ${error.message}`);
 }
 
+/** Збирає профіль із таблиць. Клієнт визначає, чиї рядки доступні: власні (RLS) чи будь-які (service role). */
+export async function loadProfile(supabase: SupabaseClient, userId: string): Promise<ProfileData> {
+  const [profile, languages, activities, topics, availability, photos] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+    supabase.from("profile_languages").select("code, level").eq("profile_id", userId),
+    supabase.from("profile_activities").select("activity, level").eq("profile_id", userId),
+    supabase.from("profile_topics").select("topic").eq("profile_id", userId),
+    supabase.from("availability").select("day, slot").eq("profile_id", userId),
+    supabase.from("photos").select("id, position").eq("profile_id", userId).order("position"),
+  ]);
+  fail("profiles", profile.error);
+  const row = (profile.data ?? {}) as Row;
+  const base = emptyProfile();
+  const out = { ...base } as Record<string, unknown>;
+  for (const [key, column] of Object.entries(COLUMNS)) {
+    const value = row[column];
+    if (value !== undefined && value !== null) out[key] = value;
+  }
+  return {
+    ...(out as ProfileData),
+    languages: (languages.data ?? []) as ProfileData["languages"],
+    activities: (activities.data ?? []).map((a) => ({
+      key: a.activity,
+      level: a.level,
+    })) as ProfileData["activities"],
+    topics: (topics.data ?? []).map((t) => t.topic) as ProfileData["topics"],
+    availability: (availability.data ?? []) as ProfileData["availability"],
+    photos: (photos.data ?? []) as ProfileData["photos"],
+  };
+}
+
 export function supabaseStore(): ProfileStore {
   return {
     async get(userId) {
-      const supabase = await createSupabaseServerClient();
-      const [profile, languages, activities, topics, availability, photos] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-        supabase.from("profile_languages").select("code, level").eq("profile_id", userId),
-        supabase.from("profile_activities").select("activity, level").eq("profile_id", userId),
-        supabase.from("profile_topics").select("topic").eq("profile_id", userId),
-        supabase.from("availability").select("day, slot").eq("profile_id", userId),
-        supabase.from("photos").select("id, position").eq("profile_id", userId).order("position"),
-      ]);
-      fail("profiles", profile.error);
-      const row = (profile.data ?? {}) as Row;
-      const base = emptyProfile();
-      const out = { ...base } as Record<string, unknown>;
-      for (const [key, column] of Object.entries(COLUMNS)) {
-        const value = row[column];
-        if (value !== undefined && value !== null) out[key] = value;
-      }
-      return {
-        ...(out as ProfileData),
-        languages: (languages.data ?? []) as ProfileData["languages"],
-        activities: (activities.data ?? []).map((a) => ({
-          key: a.activity,
-          level: a.level,
-        })) as ProfileData["activities"],
-        topics: (topics.data ?? []).map((t) => t.topic) as ProfileData["topics"],
-        availability: (availability.data ?? []) as ProfileData["availability"],
-        photos: (photos.data ?? []) as ProfileData["photos"],
-      };
+      return loadProfile(await createSupabaseServerClient(), userId);
     },
 
     async save(userId, patch) {
@@ -167,7 +173,8 @@ export function supabaseStore(): ProfileStore {
     },
 
     async readPhoto(userId, photoId): Promise<PhotoFile | null> {
-      const supabase = await createSupabaseServerClient();
+      // Права перевіряє викликач (власник або людина, яка видима в підборі), тому читаємо через service role.
+      const supabase = createSupabaseAdminClient();
       const { data } = await supabase
         .from("photos")
         .select("storage_path, content_type")
