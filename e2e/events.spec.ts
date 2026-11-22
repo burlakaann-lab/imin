@@ -208,3 +208,26 @@ test("обкладинка події: завантаження, показ, з�
   await host.getByRole("button", { name: "Publish event" }).click();
   await expect(host.getByText("This file isn’t a JPG, PNG or WebP image.")).toBeVisible();
 });
+
+test("гість бачить платні події, але приєднатись може лише з акаунтом", async ({ browser }) => {
+  const host = await loginAs(browser, "guest");
+  const paidUrl = await createEvent(host, "Public paid event", "40", 6);
+  const freeUrl = await createEvent(host, "Hidden free event", "", 6);
+
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto("/events");
+  await expect(guest.getByRole("link", { name: /Public paid event/ })).toBeVisible();
+  await expect(guest.getByRole("link", { name: /Hidden free event/ })).toHaveCount(0);
+
+  await guest.goto(paidUrl);
+  await expect(guest.getByRole("heading", { name: "Public paid event" })).toBeVisible();
+  await expect(guest.getByText("Klub Test")).toHaveCount(0); // адреса лише для учасників
+  await expect(guest.getByText("Create a free account to join this event.")).toBeVisible();
+  await expect(guest.getByRole("link", { name: "Create account" }).first()).toBeVisible();
+
+  // Безкоштовна подія й створення події потребують входу.
+  await guest.goto(freeUrl);
+  await expect(guest).toHaveURL(/\/login\?next=/);
+  await guest.goto("/events/new");
+  await expect(guest).toHaveURL(/\/login/);
+});

@@ -15,7 +15,17 @@ function isActive(pathname: string, href: string) {
 
 function BellLink({ unread }: { unread: number | null }) {
   const t = useTranslations("notifications");
-  if (unread === null) return null;
+  const at = useTranslations("auth");
+  // Гість: замість дзвінка посилання на вхід.
+  if (unread === null)
+    return (
+      <Link
+        href="/login"
+        className="bg-primary text-primary-ink rounded-full px-4 py-1.5 text-sm font-semibold"
+      >
+        {at("signIn")}
+      </Link>
+    );
   return (
     <Link
       href="/notifications"

@@ -675,6 +675,12 @@
       "noCommunity": "Bez społeczności",
       "image": "Zdjęcie wydarzenia (opcjonalnie)",
       "imageHint": "JPG, PNG lub WebP, do 5 MB."
+    },
+    "public": {
+      "note": "Goście widzą wydarzenia płatne. Bezpłatne wydarzenia i adres miejsca są dostępne po rejestracji.",
+      "signUp": "Załóż konto",
+      "logIn": "Zaloguj się",
+      "joinNeedsAccount": "Załóż darmowe konto, aby dołączyć do tego wydarzenia."
     }
   },
   "communities": {

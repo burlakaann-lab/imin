@@ -43,8 +43,11 @@ describe("схеми", () => {
 
 describe("isProtectedPath", () => {
   it("захищає розділи застосунку, але не головну й вхід", () => {
-    expect(isProtectedPath("/events")).toBe(true);
-    expect(isProtectedPath("/events/42")).toBe(true);
+    expect(isProtectedPath("/events/new")).toBe(true);
+    expect(isProtectedPath("/discover")).toBe(true);
+    // Список подій і сторінка події відкриті гостям: що саме видно, вирішує сторінка.
+    expect(isProtectedPath("/events")).toBe(false);
+    expect(isProtectedPath("/events/42")).toBe(false);
     expect(isProtectedPath("/settings")).toBe(true);
     expect(isProtectedPath("/")).toBe(false);
     expect(isProtectedPath("/login")).toBe(false);

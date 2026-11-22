@@ -7,12 +7,15 @@ import { formatWarsaw } from "@/lib/events/time";
 import { isFree, spotsLeft } from "@/lib/events/rules";
 import { getEventsStore } from "@/lib/events/store";
 import { nowMs } from "@/lib/events/clock";
+import { getCurrentUser } from "@/lib/auth/session";
 import { requireOnboarded } from "@/lib/profile/guard";
 
 const select = "border-border bg-surface rounded-xl border px-3 py-2 text-sm";
 
 export default async function EventsPage(props: PageProps<"/events">) {
-  const { profile } = await requireOnboarded();
+  // Гості бачать лише платні події. Безкоштовні потребують акаунта (застава, спільноти).
+  const signedIn = Boolean(await getCurrentUser());
+  const profile = signedIn ? (await requireOnboarded()).profile : null;
   const params = await props.searchParams;
   const pick = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
   const activity = pick("activity");
@@ -26,13 +29,14 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const store = await getEventsStore();
   const now = nowMs();
   const all = (await store.listEvents()).filter(
-    (e) => e.status === "published" && new Date(e.startsAt).getTime() > now,
+    (e) =>
+      e.status === "published" && new Date(e.startsAt).getTime() > now && (signedIn || !isFree(e)),
   );
   const attendeesByEvent = new Map(
     await Promise.all(all.map(async (e) => [e.id, await store.listAttendees(e.id)] as const)),
   );
 
-  const mine = new Set(profile.activities.map((a) => a.key));
+  const mine = new Set((profile?.activities ?? []).map((a) => a.key));
   const events = all
     .filter((e) => !activity || e.activity === activity)
     .filter((e) => !district || e.district === district)
@@ -59,6 +63,18 @@ export default async function EventsPage(props: PageProps<"/events">) {
           {t("create")}
         </Link>
       </header>
+
+      {!signedIn && (
+        <p className="bg-accent-soft text-accent-ink flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-3 text-sm font-medium">
+          {t("public.note")}
+          <Link href="/signup?next=/events" className="font-bold underline">
+            {t("public.signUp")}
+          </Link>
+          <Link href="/login?next=/events" className="font-bold underline">
+            {t("public.logIn")}
+          </Link>
+        </p>
+      )}
 
       <form method="get" className="flex flex-wrap gap-2" aria-label={t("title")}>
         <select

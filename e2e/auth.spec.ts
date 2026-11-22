@@ -16,8 +16,8 @@ test("закритий розділ відправляє на вхід і пов
 
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login/);
-  await page.goto("/events");
-  await expect(page).toHaveURL(/\/login\?next=%2Fevents/);
+  await page.goto("/discover");
+  await expect(page).toHaveURL(/\/login\?next=%2Fdiscover/);
 });
 
 test("вхід за телефоном: код 123456 у мок-режимі, неправильний код відхиляється", async ({

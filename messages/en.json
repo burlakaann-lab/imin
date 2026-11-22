@@ -675,6 +675,12 @@
       "noCommunity": "No community",
       "image": "Cover image (optional)",
       "imageHint": "JPG, PNG or WebP, up to 5 MB."
+    },
+    "public": {
+      "note": "Guests see paid events. Free events and venue details open after you sign up.",
+      "signUp": "Create account",
+      "logIn": "Log in",
+      "joinNeedsAccount": "Create a free account to join this event."
     }
   },
   "communities": {

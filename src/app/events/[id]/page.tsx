@@ -1,7 +1,7 @@
 import { MeetupReminder } from "@/components/safety/meetup-reminder";
 import { ReportBlock } from "@/components/safety/report-block";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, CalendarDays, Clock, Languages, MapPin, Users } from "lucide-react";
 import { ACTIVITY_EMOJI } from "@/config/emoji";
@@ -13,31 +13,36 @@ import { canSeeVenue, checkinOpen, isFree, isLiveAttendee, spotsLeft } from "@/l
 import { getEventsStore } from "@/lib/events/store";
 import { formatWarsaw } from "@/lib/events/time";
 import { nowMs } from "@/lib/events/clock";
+import { getCurrentUser } from "@/lib/auth/session";
 import { requireOnboarded } from "@/lib/profile/guard";
 
 export default async function EventPage(props: PageProps<"/events/[id]">) {
-  const { user } = await requireOnboarded();
   const { id } = await props.params;
+  const signedIn = Boolean(await getCurrentUser());
+  const user = signedIn ? (await requireOnboarded()).user : null;
+  const uid = user?.id ?? "";
   const store = await getEventsStore();
   const event = await store.getEvent(id);
-  if (!event || (event.status === "cancelled" && event.hostId !== user.id)) notFound();
+  if (!event || (event.status === "cancelled" && event.hostId !== uid)) notFound();
+  // Гість бачить лише платні події. Решта потребує входу.
+  if (!signedIn && isFree(event)) redirect(`/login?next=/events/${id}`);
 
   const t = await getTranslations("events");
   const ot = await getTranslations("onboarding");
   const locale = await getLocale();
   const attendees = await store.listAttendees(id);
-  const isHost = event.hostId === user.id;
-  const mine = attendees.find((a) => a.userId === user.id && a.status !== "cancelled");
+  const isHost = event.hostId === uid;
+  const mine = attendees.find((a) => a.userId === uid && a.status !== "cancelled");
   const free = isFree(event);
   const started = new Date(event.startsAt).getTime() <= nowMs();
-  const visibleVenue = canSeeVenue(event, user.id, attendees);
+  const visibleVenue = canSeeVenue(event, uid, attendees);
   const languageName =
     new Intl.DisplayNames([locale], { type: "language" }).of(event.language) ?? event.language;
   const hostName = (await store.firstNames([event.hostId]))[event.hostId];
   const names = isHost ? await store.firstNames(attendees.map((a) => a.userId)) : {};
 
   const row = "text-muted flex items-center gap-2 text-sm";
-  const ledger = isHost ? (await store.ledgerForHost(user.id)).filter((l) => l.eventId === id) : [];
+  const ledger = isHost ? (await store.ledgerForHost(uid)).filter((l) => l.eventId === id) : [];
   const sum = (key: "grossGrosze" | "commissionGrosze" | "hostNetGrosze") =>
     ledger.filter((l) => l.kind !== "deposit_captured").reduce((s, l) => s + l[key], 0);
 
@@ -79,8 +84,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         </span>
       </header>
 
-      {!isHost && <MeetupReminder />}
-      {!isHost && <ReportBlock targetType="event" targetId={id} />}
+      {signedIn && !isHost && <MeetupReminder />}
+      {signedIn && !isHost && <ReportBlock targetType="event" targetId={id} />}
 
       <ul className="flex flex-col gap-1.5">
         <li className={row}>
@@ -113,15 +118,34 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         {free ? t("notes.deposit") : t("notes.paid")}
       </p>
 
-      {!isHost && event.status === "published" && !mine && !started && (
+      {!signedIn && event.status === "published" && !started && (
+        <div className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-4">
+          <p className="font-semibold">{t("public.joinNeedsAccount")}</p>
+          <Link
+            href={`/signup?next=/events/${id}`}
+            className="bg-primary text-primary-ink rounded-xl px-4 py-2.5 text-center text-sm font-semibold"
+          >
+            {t("public.signUp")}
+          </Link>
+          <Link
+            href={`/login?next=/events/${id}`}
+            className="text-primary text-center text-sm font-semibold underline"
+          >
+            {t("public.logIn")}
+          </Link>
+        </div>
+      )}
+      {signedIn && !isHost && event.status === "published" && !mine && !started && (
         <JoinPanel
           eventId={id}
           paid={!free}
           priceLabel={formatPln(event.priceGrosze)}
-          hasCard={Boolean(await store.getCard(user.id))}
+          hasCard={Boolean(await store.getCard(uid))}
         />
       )}
-      {!isHost && started && !mine && <p className="text-muted text-sm">{t("detail.ended")}</p>}
+      {signedIn && !isHost && started && !mine && (
+        <p className="text-muted text-sm">{t("detail.ended")}</p>
+      )}
       {mine && (
         <AttendeePanel
           eventId={id}

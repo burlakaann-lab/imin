@@ -11,7 +11,7 @@ export const MOCK_OTP_CODE = "123456";
 /** Маршрути, які потребують входу. */
 export const PROTECTED_PREFIXES = [
   "/discover",
-  "/events",
+  "/events/new",
   "/requests",
   "/communities",
   "/people",
