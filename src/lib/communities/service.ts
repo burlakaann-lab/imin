@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { parseOutgoing, type OutgoingInput } from "@/lib/chat/rules";
+import type { ChatExtrasStore } from "@/lib/chat/extras-store";
+import type { ThreadSnapshot } from "@/lib/chat/types";
 import {
   canLeave,
   canRemoveMember,
@@ -78,4 +81,78 @@ export async function postMessage(
 export async function readMessages(d: Deps, args: { userId: string; communityId: string }) {
   if (!isMember(await d.store.members(args.communityId), args.userId)) return null;
   return d.store.messages(args.communityId);
+}
+
+/** Повідомлення разом із фото, відповіддю чи опитуванням. Фото кладемо до запису, щоб рядок завжди мав файл. */
+export async function postRichMessage(
+  d: Deps & { extras: ChatExtrasStore },
+  args: { userId: string; communityId: string; input: OutgoingInput },
+) {
+  if (!isMember(await d.store.members(args.communityId), args.userId))
+    return { ok: false as const };
+  const parsed = parseOutgoing(args.input, await d.store.messages(args.communityId));
+  if (!parsed.ok) return { ok: false as const };
+  const id = randomUUID();
+  if (parsed.image) await d.extras.saveImage(id, parsed.image);
+  await d.store.addMessage({
+    id,
+    communityId: args.communityId,
+    senderId: args.userId,
+    body: parsed.body,
+    createdAt: nowIso(d),
+    imageType: parsed.image?.contentType ?? null,
+    replyTo: parsed.replyTo,
+    poll: parsed.poll,
+  });
+  return { ok: true as const, id, body: parsed.body };
+}
+
+export async function readThread(
+  d: Deps & { extras: ChatExtrasStore },
+  args: { userId: string; communityId: string },
+): Promise<ThreadSnapshot | null> {
+  const messages = await readMessages(d, args);
+  if (!messages) return null;
+  const [reads, votes] = await Promise.all([
+    d.extras.reads("community", args.communityId),
+    d.extras.votes(messages.filter((m) => m.poll).map((m) => m.id)),
+  ]);
+  return { messages, reads, votes };
+}
+
+export async function markThreadRead(
+  d: Deps & { extras: ChatExtrasStore },
+  args: { userId: string; communityId: string },
+) {
+  if (!isMember(await d.store.members(args.communityId), args.userId)) return;
+  await d.extras.markRead("community", args.communityId, args.userId, nowIso(d));
+}
+
+export async function votePoll(
+  d: Deps & { extras: ChatExtrasStore },
+  args: { userId: string; communityId: string; messageId: string; option: number },
+) {
+  if (!isMember(await d.store.members(args.communityId), args.userId))
+    return { ok: false as const };
+  const message = await d.store.getMessage(args.messageId);
+  if (!message || message.communityId !== args.communityId || !message.poll)
+    return { ok: false as const };
+  if (
+    !Number.isInteger(args.option) ||
+    args.option < 0 ||
+    args.option >= message.poll.options.length
+  )
+    return { ok: false as const };
+  await d.extras.setVote(args.messageId, args.userId, args.option);
+  return { ok: true as const };
+}
+
+/** Чи є в двох людей спільна спільнота. Лише тоді вони бачать профілі одне одного. */
+export async function sharesCommunity(d: Deps, a: string, b: string) {
+  const [mine, theirs] = await Promise.all([
+    d.store.userMemberships(a),
+    d.store.userMemberships(b),
+  ]);
+  const ids = new Set(mine.map((m) => m.communityId));
+  return theirs.some((m) => ids.has(m.communityId));
 }

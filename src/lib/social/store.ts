@@ -1,5 +1,6 @@
 import { mockAuthEnabled, supabaseConfigured } from "@/lib/auth/mode";
 import type { ProfileData } from "@/lib/profile/types";
+import type { MessageExtras } from "@/lib/chat/types";
 import type { ChatMessage, ChatRequest } from "./types";
 
 export interface SocialStore {
@@ -15,7 +16,14 @@ export interface SocialStore {
     status: "accepted" | "declined" | "cancelled",
   ): Promise<void>;
   messages(userId: string, requestId: string): Promise<ChatMessage[]>;
-  addMessage(userId: string, requestId: string, body: string): Promise<ChatMessage>;
+  addMessage(
+    userId: string,
+    requestId: string,
+    body: string,
+    extras?: MessageExtras & { id?: string },
+  ): Promise<ChatMessage>;
+  /** Повідомлення за id без прив'язки до людини: права перевіряє викликач. */
+  messageById(id: string): Promise<ChatMessage | null>;
   /** Власник фото, щоб вирішити, чи можна його показати. */
   photoOwner(photoId: string): Promise<string | null>;
 }

@@ -1,4 +1,6 @@
 import { getCurrentUser } from "@/lib/auth/session";
+import { getCommunitiesStore } from "@/lib/communities/store";
+import { sharesCommunity } from "@/lib/communities/service";
 import { isVisibleInMatching } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
 import { getSocialStore } from "@/lib/social/store";
@@ -13,7 +15,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/photos/[id]
   if (!owner) return new Response("Not found", { status: 404 });
   if (owner !== user.id) {
     const profile = await social.profileOf(owner);
-    if (!profile || !isVisibleInMatching(profile))
+    const shared = await sharesCommunity({ store: await getCommunitiesStore() }, user.id, owner);
+    if (!profile || (!isVisibleInMatching(profile) && !shared))
       return new Response("Not found", { status: 404 });
   }
   const photo = await (await getStore()).readPhoto(owner, id);

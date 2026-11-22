@@ -59,6 +59,7 @@ export function toPublicCard(id: string, p: ProfileData, today: Date = new Date(
     about: p.about,
     photoId: p.photos[0]?.id ?? null,
     activities: p.activities.map((a) => a.key),
+    topics: p.topics,
     languages: p.languages.map((l) => l.code),
   };
 }

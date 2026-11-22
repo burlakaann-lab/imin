@@ -1,0 +1,447 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { CornerUpLeft, ImagePlus, BarChart3, Smile, X } from "lucide-react";
+import {
+  MESSAGE_MAX,
+  POLL_MAX_OPTIONS,
+  POLL_OPTION_MAX,
+  POLL_QUESTION_MAX,
+  previewOf,
+  readers,
+} from "@/lib/chat/rules";
+import type { ThreadMessage, ThreadResult, ThreadSnapshot } from "@/lib/chat/types";
+import { useRealtimeInserts } from "@/lib/supabase/use-realtime-inserts";
+
+const EMOJIS = [
+  "😀",
+  "😂",
+  "🥹",
+  "😍",
+  "😎",
+  "🤗",
+  "🤔",
+  "😅",
+  "🙃",
+  "😉",
+  "🥳",
+  "😴",
+  "👍",
+  "👎",
+  "👏",
+  "🙌",
+  "🙏",
+  "💪",
+  "👋",
+  "🤝",
+  "❤️",
+  "🔥",
+  "✨",
+  "🎉",
+  "☕",
+  "🍕",
+  "🍻",
+  "🎾",
+  "⚽",
+  "🏃",
+  "🎲",
+  "🎶",
+  "📷",
+  "🌞",
+  "🌧️",
+  "✅",
+];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export type ThreadLabels = { placeholder: string; send: string; empty: string; failed: string };
+
+export type ThreadProps = {
+  meId: string;
+  names: Record<string, string>;
+  /** Усі учасники чату, щоб показати, хто прочитав. */
+  participantIds: string[];
+  initial: ThreadSnapshot;
+  labels: ThreadLabels;
+  imageUrl: (messageId: string) => string;
+  fetchThread: () => Promise<ThreadResult>;
+  send: (formData: FormData) => Promise<ThreadResult>;
+  vote: (messageId: string, option: number) => Promise<ThreadResult>;
+  markRead: () => Promise<void>;
+  realtime: { messagesTable: string; messagesColumn: string; scopeId: string };
+  /** Додатковий вміст під чужим повідомленням, наприклад скарга. */
+  extra?: (message: ThreadMessage) => ReactNode;
+};
+
+const same = (a: ThreadSnapshot, b: ThreadSnapshot) => JSON.stringify(a) === JSON.stringify(b);
+
+export function Thread(props: ThreadProps) {
+  const { meId, names, participantIds, labels, imageUrl } = props;
+  const t = useTranslations("thread");
+  const [snap, setSnap] = useState(props.initial);
+  const [text, setText] = useState("");
+  const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [pollOpen, setPollOpen] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [options, setOptions] = useState(["", ""]);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const end = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const textInput = useRef<HTMLInputElement>(null);
+
+  const apply = (result: ThreadResult) => {
+    if (result.ok) setSnap((prev) => (same(prev, result) ? prev : result));
+    return result.ok;
+  };
+  const refresh = async () => void apply(await props.fetchThread());
+  const { messagesTable, messagesColumn, scopeId } = props.realtime;
+  // Нові повідомлення й статуси прочитання приходять через Realtime, а без нього опитуванням.
+  useRealtimeInserts(messagesTable, messagesColumn, scopeId, refresh);
+  useRealtimeInserts("chat_reads", "scope_id", scopeId, refresh, { event: "*", poll: false });
+
+  const last = snap.messages.at(-1)?.id;
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [last]);
+
+  // Позначаємо чат прочитаним, коли його справді видно.
+  const { markRead } = props;
+  useEffect(() => {
+    const mark = () => {
+      if (!document.hidden) void markRead();
+    };
+    mark();
+    document.addEventListener("visibilitychange", mark);
+    return () => document.removeEventListener("visibilitychange", mark);
+  }, [markRead, last]);
+
+  const byId = useMemo(() => new Map(snap.messages.map((m) => [m.id, m])), [snap.messages]);
+  const pollOptions = options.map((o) => o.trim()).filter(Boolean);
+  const pollReady = pollOpen && question.trim().length >= 3 && pollOptions.length >= 2;
+  const canSend = pollOpen ? pollReady : Boolean(text.trim() || file);
+
+  function pickFile(f: File | null) {
+    setError(null);
+    if (f && f.size > MAX_IMAGE_BYTES) {
+      setError(t("tooBig"));
+      return;
+    }
+    setFile(f);
+  }
+
+  function send() {
+    if (!canSend) return;
+    setError(null);
+    const form = new FormData();
+    if (pollOpen)
+      form.set("poll", JSON.stringify({ question: question.trim(), options: pollOptions }));
+    else {
+      form.set("body", text.trim());
+      if (file) form.set("image", file);
+    }
+    if (replyTo) form.set("replyTo", replyTo.id);
+    start(async () => {
+      if (apply(await props.send(form))) {
+        setText("");
+        setFile(null);
+        setReplyTo(null);
+        setPollOpen(false);
+        setQuestion("");
+        setOptions(["", ""]);
+        setEmojiOpen(false);
+        if (fileInput.current) fileInput.current.value = "";
+      } else setError(labels.failed);
+    });
+  }
+
+  function castVote(messageId: string, option: number) {
+    start(async () => void apply(await props.vote(messageId, option)));
+  }
+
+  function status(m: ThreadMessage) {
+    const who = readers(snap, m, participantIds);
+    const others = participantIds.filter((id) => id !== m.senderId).length;
+    if (who.length === 0) return t("delivered");
+    if (others <= 1 || who.length === others) return t("readAll");
+    const shown = who.slice(0, 3).map((id) => names[id] ?? "?");
+    return t("readBy", {
+      names: shown.join(", ") + (who.length > 3 ? ` +${who.length - 3}` : ""),
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ul
+        className="flex max-h-[55dvh] min-h-48 flex-col gap-2 overflow-y-auto pr-1"
+        aria-live="polite"
+      >
+        {snap.messages.length === 0 && (
+          <li className="text-muted py-8 text-center text-sm">{labels.empty}</li>
+        )}
+        {snap.messages.map((m) => {
+          const mine = m.senderId === meId;
+          const quoted = m.replyTo ? byId.get(m.replyTo) : null;
+          const votes = snap.votes[m.id] ?? {};
+          const total = Object.keys(votes).length;
+          return (
+            <li
+              key={m.id}
+              className={`flex max-w-[88%] flex-col gap-1 ${mine ? "self-end" : "self-start"}`}
+            >
+              <div
+                className={`rounded-2xl px-4 py-2 text-sm ${
+                  mine ? "bg-primary text-primary-ink" : "bg-surface border-border border"
+                }`}
+              >
+                {!mine && participantIds.length > 2 && (
+                  <span className="mb-0.5 block text-xs font-bold">{names[m.senderId] ?? "?"}</span>
+                )}
+                {m.replyTo && (
+                  <p
+                    className={`mb-1.5 rounded-lg border-l-4 px-2 py-1 text-xs ${
+                      mine ? "border-white/60 bg-white/15" : "border-primary bg-bg"
+                    }`}
+                  >
+                    {quoted ? (
+                      <>
+                        <span className="block font-bold">{names[quoted.senderId] ?? "?"}</span>
+                        <span className="line-clamp-2">{previewOf(quoted)}</span>
+                      </>
+                    ) : (
+                      <span className="italic">{t("replyGone")}</span>
+                    )}
+                  </p>
+                )}
+                {m.imageType && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imageUrl(m.id)}
+                    alt={t("photoAlt")}
+                    loading="lazy"
+                    className="mb-1 max-h-72 w-full rounded-xl object-cover"
+                  />
+                )}
+                {m.poll ? (
+                  <div className="flex flex-col gap-2" role="group" aria-label={m.poll.question}>
+                    <span className="font-bold">📊 {m.poll.question}</span>
+                    {m.poll.options.map((option, i) => {
+                      const count = Object.values(votes).filter((v) => v === i).length;
+                      const pct = total ? Math.round((count / total) * 100) : 0;
+                      const chosen = votes[meId] === i;
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          disabled={pending}
+                          aria-pressed={chosen}
+                          onClick={() => castVote(m.id, i)}
+                          className={`relative overflow-hidden rounded-xl border px-3 py-2 text-left ${
+                            mine ? "border-white/50" : "border-border"
+                          } ${chosen ? "font-bold" : ""}`}
+                        >
+                          <span
+                            aria-hidden
+                            className={`absolute inset-y-0 left-0 ${mine ? "bg-white/25" : "bg-primary/15"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                          <span className="relative flex justify-between gap-3">
+                            <span>
+                              {chosen ? "✓ " : ""}
+                              {option}
+                            </span>
+                            <span>{count}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                    <span className="text-xs opacity-80">{t("votes", { count: total })}</span>
+                  </div>
+                ) : (
+                  m.body && <span className="whitespace-pre-wrap">{m.body}</span>
+                )}
+              </div>
+              <div
+                className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${mine ? "justify-end" : ""}`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplyTo(m);
+                    textInput.current?.focus();
+                  }}
+                  className="text-muted inline-flex items-center gap-1 font-medium"
+                >
+                  <CornerUpLeft className="size-3.5" aria-hidden />
+                  {t("reply")}
+                </button>
+                {mine && <span className="text-muted">{status(m)}</span>}
+                {!mine && props.extra?.(m)}
+              </div>
+            </li>
+          );
+        })}
+        <div ref={end} />
+      </ul>
+
+      {error && (
+        <p role="alert" className="bg-amber text-amber-ink rounded-xl px-3 py-2 text-sm">
+          {error}
+        </p>
+      )}
+
+      {replyTo && (
+        <div className="bg-surface border-border flex items-start justify-between gap-2 rounded-xl border px-3 py-2 text-xs">
+          <p className="min-w-0">
+            <span className="block font-bold">
+              {t("replyingTo", { name: names[replyTo.senderId] ?? "?" })}
+            </span>
+            <span className="text-muted line-clamp-1">{previewOf(replyTo)}</span>
+          </p>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label={t("cancel")}>
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
+
+      {pollOpen && (
+        <div className="bg-surface border-border flex flex-col gap-2 rounded-xl border p-3">
+          <label className="flex flex-col gap-1 text-sm font-semibold">
+            {t("pollQuestion")}
+            <input
+              value={question}
+              maxLength={POLL_QUESTION_MAX}
+              onChange={(e) => setQuestion(e.target.value)}
+              className="border-border bg-bg rounded-lg border px-3 py-2 text-base font-normal"
+            />
+          </label>
+          {options.map((o, i) => (
+            <input
+              key={i}
+              value={o}
+              maxLength={POLL_OPTION_MAX}
+              onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
+              aria-label={t("pollOption", { n: i + 1 })}
+              placeholder={t("pollOption", { n: i + 1 })}
+              className="border-border bg-bg rounded-lg border px-3 py-2 text-base"
+            />
+          ))}
+          <div className="flex items-center justify-between gap-2">
+            {options.length < POLL_MAX_OPTIONS ? (
+              <button
+                type="button"
+                onClick={() => setOptions([...options, ""])}
+                className="text-primary text-sm font-semibold"
+              >
+                {t("addOption")}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              onClick={() => setPollOpen(false)}
+              className="text-muted text-sm font-semibold"
+            >
+              {t("cancel")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {emojiOpen && (
+        <div
+          className="bg-surface border-border grid grid-cols-12 gap-1 rounded-xl border p-2"
+          role="group"
+          aria-label={t("emoji")}
+        >
+          {EMOJIS.map((e) => (
+            <button
+              key={e}
+              type="button"
+              onClick={() => {
+                setText((v) => v + e);
+                textInput.current?.focus();
+              }}
+              className="rounded-lg p-1 text-xl hover:bg-black/5"
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {file && (
+        <p className="bg-surface border-border flex items-center justify-between rounded-xl border px-3 py-2 text-xs">
+          <span className="truncate">📷 {file.name}</span>
+          <button type="button" onClick={() => pickFile(null)} aria-label={t("cancel")}>
+            <X className="size-4" aria-hidden />
+          </button>
+        </p>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+        className="flex items-center gap-1.5"
+      >
+        <button
+          type="button"
+          onClick={() => setEmojiOpen((v) => !v)}
+          aria-label={t("emoji")}
+          aria-pressed={emojiOpen}
+          className="text-muted hover:text-primary rounded-full p-2"
+        >
+          <Smile className="size-5" aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => fileInput.current?.click()}
+          aria-label={t("photo")}
+          className="text-muted hover:text-primary rounded-full p-2"
+        >
+          <ImagePlus className="size-5" aria-hidden />
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label={t("photoFile")}
+          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+        />
+        <button
+          type="button"
+          onClick={() => setPollOpen((v) => !v)}
+          aria-label={t("poll")}
+          aria-pressed={pollOpen}
+          className="text-muted hover:text-primary rounded-full p-2"
+        >
+          <BarChart3 className="size-5" aria-hidden />
+        </button>
+        <input
+          ref={textInput}
+          value={text}
+          maxLength={MESSAGE_MAX}
+          disabled={pollOpen}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={labels.placeholder}
+          aria-label={labels.placeholder}
+          className="border-border bg-surface min-w-0 flex-1 rounded-xl border px-4 py-3 text-base disabled:opacity-50"
+        />
+        <button
+          type="submit"
+          disabled={pending || !canSend}
+          className="bg-primary text-primary-ink rounded-xl px-5 py-3 font-semibold disabled:opacity-50"
+        >
+          {labels.send}
+        </button>
+      </form>
+    </div>
+  );
+}

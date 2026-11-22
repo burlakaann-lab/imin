@@ -16,7 +16,9 @@ export function useRealtimeInserts(
   column: string,
   value: string,
   refresh: () => void | Promise<void>,
+  options: { event?: "INSERT" | "*"; poll?: boolean } = {},
 ) {
+  const { event = "INSERT", poll = true } = options;
   const [live, setLive] = useState(false);
   const latest = useRef(refresh);
   useEffect(() => {
@@ -30,7 +32,7 @@ export function useRealtimeInserts(
       .channel(`${table}:${value}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table, filter: `${column}=eq.${value}` },
+        { event, schema: "public", table, filter: `${column}=eq.${value}` },
         () => void latest.current(),
       )
       .subscribe((status) => {
@@ -41,9 +43,10 @@ export function useRealtimeInserts(
       setLive(false);
       void supabase.removeChannel(channel);
     };
-  }, [table, column, value]);
+  }, [table, column, value, event]);
 
   useEffect(() => {
+    if (!poll) return;
     const timer = setInterval(
       () => {
         if (!document.hidden) void latest.current();
@@ -51,7 +54,7 @@ export function useRealtimeInserts(
       live ? SAFETY_POLL_MS : FAST_POLL_MS,
     );
     return () => clearInterval(timer);
-  }, [live]);
+  }, [live, poll]);
 
   return live;
 }

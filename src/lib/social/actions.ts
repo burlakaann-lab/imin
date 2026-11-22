@@ -2,7 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getChatExtrasStore } from "@/lib/chat/extras-store";
+import { parseOutgoing, previewOf } from "@/lib/chat/rules";
+import type { Poll, ThreadResult } from "@/lib/chat/types";
+import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { requireActive } from "@/lib/safety/guard";
 import { isEligible } from "@/lib/matching/engine";
 import { eitherBlocked, messageRateExceeded } from "@/lib/safety/rules";
@@ -13,7 +18,6 @@ import { requiredStepsDone } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
 import { INTRO_MAX, MESSAGE_MAX, canSendRequest } from "./rules";
 import { getSocialStore } from "./store";
-import type { ChatMessage } from "./types";
 import { isVerified } from "./verified";
 
 export type SendRequestResult =
@@ -110,47 +114,129 @@ export async function answerRequestAction(
   if (status === "accepted") redirect(`/requests/${requestId}`);
 }
 
-export type MessagesResult = { ok: true; messages: ChatMessage[] } | { ok: false };
+/** Відкритий чат, у якому людина бере участь, і друга сторона. */
+async function openChat(userId: string, requestId: string) {
+  const social = await getSocialStore();
+  const request = (await social.requestsOf(userId)).find((r) => r.id === requestId);
+  if (!request || request.status !== "accepted") return null;
+  return { social, request, other: request.fromId === userId ? request.toId : request.fromId };
+}
 
-export async function fetchMessagesAction(requestId: string): Promise<MessagesResult> {
+async function threadOf(userId: string, requestId: string): Promise<ThreadResult> {
+  const chat = await openChat(userId, requestId);
+  if (!chat) return { ok: false };
+  const extras = await getChatExtrasStore();
+  const messages = await chat.social.messages(userId, requestId);
+  const [reads, votes] = await Promise.all([
+    extras.reads("request", requestId),
+    extras.votes(messages.filter((m) => m.poll).map((m) => m.id)),
+  ]);
+  return { ok: true, messages, reads, votes };
+}
+
+export async function fetchThreadAction(requestId: string): Promise<ThreadResult> {
   const user = await me();
   try {
-    return { ok: true, messages: await (await getSocialStore()).messages(user.id, requestId) };
+    return await threadOf(user.id, requestId);
   } catch {
     return { ok: false };
   }
 }
 
+export async function markRequestReadAction(requestId: string): Promise<void> {
+  const user = await me();
+  if (!(await openChat(user.id, requestId))) return;
+  await (
+    await getChatExtrasStore()
+  ).markRead("request", requestId, user.id, new Date().toISOString());
+}
+
+/** Текст, фото, відповідь на повідомлення чи опитування приходять однією формою. */
 export async function sendMessageAction(
   requestId: string,
-  rawBody: string,
-): Promise<MessagesResult> {
+  formData: FormData,
+): Promise<ThreadResult> {
   const user = await me();
-  const body = rawBody.trim();
-  if (!body || body.length > MESSAGE_MAX || !isVerified(user)) return { ok: false };
+  if (!isVerified(user)) return { ok: false };
   try {
-    const social = await getSocialStore();
-    const request = (await social.requestsOf(user.id)).find((r) => r.id === requestId);
-    if (!request) return { ok: false };
-    const other = request.fromId === user.id ? request.toId : request.fromId;
+    const chat = await openChat(user.id, requestId);
+    if (!chat) return { ok: false };
+    const { social, other } = chat;
     const safety = await getSafetyStore();
     if (eitherBlocked(await safety.blocksOf(user.id), user.id, other)) return { ok: false };
-    const sent = (await social.messages(user.id, requestId))
-      .filter((m) => m.senderId === user.id)
-      .map((m) => m.createdAt);
+
+    const file = formData.get("image");
+    let image = null;
+    if (file instanceof File && file.size > 0) {
+      if (file.size > MAX_PHOTO_BYTES) return { ok: false };
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const contentType = sniffImageType(bytes);
+      if (!contentType) return { ok: false };
+      image = { bytes, contentType };
+    }
+    let poll: Poll | null = null;
+    const rawPoll = formData.get("poll");
+    if (typeof rawPoll === "string" && rawPoll) poll = JSON.parse(rawPoll) as Poll;
+
+    const history = await social.messages(user.id, requestId);
+    const parsed = parseOutgoing(
+      {
+        body: String(formData.get("body") ?? "").slice(0, MESSAGE_MAX + 1),
+        replyTo: String(formData.get("replyTo") ?? "") || null,
+        poll,
+        image,
+      },
+      history,
+    );
+    if (!parsed.ok) return { ok: false };
+    const sent = history.filter((m) => m.senderId === user.id).map((m) => m.createdAt);
     if (messageRateExceeded(sent)) return { ok: false };
-    await social.addMessage(user.id, requestId, body);
+
+    const id = randomUUID();
+    if (parsed.image) await (await getChatExtrasStore()).saveImage(id, parsed.image);
+    const message = await social.addMessage(user.id, requestId, parsed.body, {
+      id,
+      imageType: parsed.image?.contentType ?? null,
+      replyTo: parsed.replyTo,
+      poll: parsed.poll,
+    });
     const mine = await (await getStore()).get(user.id);
     // Одне непрочитане сповіщення на чат, щоб кожне повідомлення не дублювало push.
     await notify({
       userId: other,
       type: "chat_message",
-      params: { name: mine.firstName ?? "", message: body.slice(0, 120) },
+      params: { name: mine.firstName ?? "", message: previewOf(message).slice(0, 120) },
       url: `/requests/${requestId}`,
       dedupeKey: `chat:${requestId}:${user.id}`,
       coalesceWhileUnread: true,
     });
-    return { ok: true, messages: await social.messages(user.id, requestId) };
+    return await threadOf(user.id, requestId);
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function voteRequestPollAction(
+  requestId: string,
+  messageId: string,
+  option: number,
+): Promise<ThreadResult> {
+  const user = await me();
+  try {
+    const chat = await openChat(user.id, requestId);
+    const message = chat ? await chat.social.messageById(messageId) : null;
+    if (
+      !chat ||
+      !message ||
+      message.requestId !== requestId ||
+      !message.poll ||
+      !Number.isInteger(option) ||
+      option < 0 ||
+      option >= message.poll.options.length
+    )
+      return { ok: false };
+    await (await getChatExtrasStore()).setVote(messageId, user.id, option);
+    return await threadOf(user.id, requestId);
   } catch {
     return { ok: false };
   }

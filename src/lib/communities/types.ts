@@ -1,4 +1,5 @@
 import type { Activity } from "@/config/taxonomy";
+import type { MessageExtras } from "@/lib/chat/types";
 
 export type Community = {
   id: string;
@@ -21,4 +22,4 @@ export type CommunityMessage = {
   senderId: string;
   body: string;
   createdAt: string;
-};
+} & MessageExtras;

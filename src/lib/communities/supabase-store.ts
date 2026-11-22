@@ -27,6 +27,17 @@ const toMember = (r: Row): Member => ({
   joinedAt: new Date(r.joined_at as string).toISOString(),
 });
 
+const toMessage = (r: Row): CommunityMessage => ({
+  id: r.id as string,
+  communityId: r.community_id as string,
+  senderId: r.sender_id as string,
+  body: r.body as string,
+  createdAt: new Date(r.created_at as string).toISOString(),
+  imageType: (r.image_type as string) ?? null,
+  replyTo: (r.reply_to as string) ?? null,
+  poll: (r.poll as CommunityMessage["poll"]) ?? null,
+});
+
 export function supabaseCommunitiesStore(): CommunitiesStore {
   const db = () => createSupabaseAdminClient();
   return {
@@ -113,21 +124,24 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
         .eq("community_id", communityId)
         .order("created_at");
       fail("messages", error);
-      return (data ?? []).map((r): CommunityMessage => ({
-        id: r.id as string,
-        communityId: r.community_id as string,
-        senderId: r.sender_id as string,
-        body: r.body as string,
-        createdAt: new Date(r.created_at as string).toISOString(),
-      }));
+      return (data ?? []).map(toMessage);
+    },
+    async getMessage(id) {
+      const { data } = await db().from("community_messages").select("*").eq("id", id).maybeSingle();
+      return data ? toMessage(data) : null;
     },
     async addMessage(m) {
-      const { error } = await db().from("community_messages").insert({
-        id: m.id,
-        community_id: m.communityId,
-        sender_id: m.senderId,
-        body: m.body,
-      });
+      const { error } = await db()
+        .from("community_messages")
+        .insert({
+          id: m.id,
+          community_id: m.communityId,
+          sender_id: m.senderId,
+          body: m.body,
+          image_type: m.imageType ?? null,
+          reply_to: m.replyTo ?? null,
+          poll: m.poll ?? null,
+        });
       fail("add message", error);
     },
     async firstNames(ids) {

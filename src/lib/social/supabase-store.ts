@@ -18,6 +18,9 @@ type MessageRow = {
   sender_id: string;
   body: string;
   created_at: string;
+  image_type?: string | null;
+  reply_to?: string | null;
+  poll?: ChatMessage["poll"];
 };
 
 const toRequest = (r: RequestRow): ChatRequest => ({
@@ -34,6 +37,9 @@ const toMessage = (m: MessageRow): ChatMessage => ({
   senderId: m.sender_id,
   body: m.body,
   createdAt: m.created_at,
+  imageType: m.image_type ?? null,
+  replyTo: m.reply_to ?? null,
+  poll: m.poll ?? null,
 });
 
 function fail(context: string, error: { message: string } | null) {
@@ -110,11 +116,27 @@ export function supabaseSocialStore(): SocialStore {
       fail("messages", error);
       return (data as MessageRow[]).map(toMessage);
     },
-    async addMessage(userId, requestId, body) {
+    async messageById(id) {
+      const { data } = await createSupabaseAdminClient()
+        .from("messages")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      return data ? toMessage(data as MessageRow) : null;
+    },
+    async addMessage(userId, requestId, body, extras) {
       const supabase = await createSupabaseServerClient();
       const { data, error } = await supabase
         .from("messages")
-        .insert({ request_id: requestId, sender_id: userId, body })
+        .insert({
+          ...(extras?.id ? { id: extras.id } : {}),
+          request_id: requestId,
+          sender_id: userId,
+          body,
+          image_type: extras?.imageType ?? null,
+          reply_to: extras?.replyTo ?? null,
+          poll: extras?.poll ?? null,
+        })
         .select("*")
         .single();
       fail("send message", error);

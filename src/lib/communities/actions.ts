@@ -3,18 +3,23 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getChatExtrasStore } from "@/lib/chat/extras-store";
+import { MESSAGE_MAX } from "@/lib/chat/rules";
+import type { Poll, ThreadResult } from "@/lib/chat/types";
+import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { requireActive } from "@/lib/safety/guard";
 import { isVerified } from "@/lib/social/verified";
 import {
   createCommunity,
   joinCommunity,
   leaveCommunity,
-  postMessage,
-  readMessages,
+  markThreadRead,
+  postRichMessage,
+  readThread,
   removeMember,
+  votePoll,
 } from "./service";
 import { getCommunitiesStore } from "./store";
-import type { CommunityMessage } from "./types";
 
 async function me() {
   const user = await getCurrentUser();
@@ -75,23 +80,73 @@ export async function removeMemberAction(communityId: string, targetId: string) 
   revalidatePath(`/communities/${communityId}`);
 }
 
-export type GroupMessagesResult = { ok: true; messages: CommunityMessage[] } | { ok: false };
+const threadDeps = async () => ({
+  store: await getCommunitiesStore(),
+  extras: await getChatExtrasStore(),
+});
 
-export async function fetchGroupMessagesAction(communityId: string): Promise<GroupMessagesResult> {
-  const user = await me();
-  const messages = await readMessages(await deps(), { userId: user.id, communityId });
-  return messages ? { ok: true, messages } : { ok: false };
+async function snapshot(userId: string, communityId: string): Promise<ThreadResult> {
+  const result = await readThread(await threadDeps(), { userId, communityId });
+  return result ? { ok: true, ...result } : { ok: false };
 }
 
+export async function fetchGroupThreadAction(communityId: string): Promise<ThreadResult> {
+  const user = await me();
+  return snapshot(user.id, communityId);
+}
+
+export async function markGroupReadAction(communityId: string): Promise<void> {
+  const user = await me();
+  await markThreadRead(await threadDeps(), { userId: user.id, communityId });
+}
+
+/** Текст, фото, відповідь на повідомлення чи опитування приходять однією формою. */
 export async function sendGroupMessageAction(
   communityId: string,
-  body: string,
-): Promise<GroupMessagesResult> {
+  formData: FormData,
+): Promise<ThreadResult> {
   const user = await me();
   if (!isVerified(user)) return { ok: false };
-  const d = await deps();
-  const posted = await postMessage(d, { userId: user.id, communityId, body });
+  const file = formData.get("image");
+  let image = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_PHOTO_BYTES) return { ok: false };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const contentType = sniffImageType(bytes);
+    if (!contentType) return { ok: false };
+    image = { bytes, contentType };
+  }
+  let poll: Poll | null = null;
+  const rawPoll = formData.get("poll");
+  if (typeof rawPoll === "string" && rawPoll) {
+    try {
+      poll = JSON.parse(rawPoll) as Poll;
+    } catch {
+      return { ok: false };
+    }
+  }
+  const body = String(formData.get("body") ?? "").slice(0, MESSAGE_MAX + 1);
+  const posted = await postRichMessage(await threadDeps(), {
+    userId: user.id,
+    communityId,
+    input: { body, replyTo: String(formData.get("replyTo") ?? "") || null, poll, image },
+  });
   if (!posted.ok) return { ok: false };
-  const messages = await readMessages(d, { userId: user.id, communityId });
-  return messages ? { ok: true, messages } : { ok: false };
+  return snapshot(user.id, communityId);
+}
+
+export async function voteGroupPollAction(
+  communityId: string,
+  messageId: string,
+  option: number,
+): Promise<ThreadResult> {
+  const user = await me();
+  const voted = await votePoll(await threadDeps(), {
+    userId: user.id,
+    communityId,
+    messageId,
+    option,
+  });
+  if (!voted.ok) return { ok: false };
+  return snapshot(user.id, communityId);
 }

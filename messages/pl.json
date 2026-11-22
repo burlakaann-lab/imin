@@ -511,7 +511,8 @@
       "exists": "Masz już otwartą prośbę z tą osobą.",
       "self": "To Ty.",
       "failed": "Nie udało się wysłać. Spróbuj ponownie."
-    }
+    },
+    "topics": "Tematy"
   },
   "requests": {
     "title": "Czaty",
@@ -714,7 +715,12 @@
         "notVerified": "Najpierw potwierdź dane kontaktowe.",
         "failed": "Nie udało się utworzyć. Spróbuj ponownie."
       }
-    }
+    },
+    "you": "ty",
+    "tapForProfile": "Kliknij imię, aby zobaczyć profil.",
+    "meetupsTab": "Spotkania ({count})",
+    "aboutTab": "O społeczności",
+    "backToCommunities": "Wróć do społeczności"
   },
   "premium": {
     "title": "Imin Premium",
@@ -1051,5 +1057,24 @@
   "offline": {
     "title": "Brak połączenia",
     "body": "Sprawdź internet. Strony wrócą do działania, gdy znów będziesz online."
+  },
+  "thread": {
+    "reply": "Odpowiedz",
+    "replyingTo": "Odpowiedź dla: {name}",
+    "replyGone": "Oryginalna wiadomość niedostępna",
+    "cancel": "Anuluj",
+    "photo": "Dodaj zdjęcie",
+    "photoFile": "Plik zdjęcia",
+    "photoAlt": "Zdjęcie w czacie",
+    "tooBig": "Zdjęcie jest większe niż 5 MB.",
+    "poll": "Utwórz ankietę",
+    "pollQuestion": "Pytanie",
+    "pollOption": "Opcja {n}",
+    "addOption": "+ Dodaj opcję",
+    "votes": "{count, plural, one {# głos} few {# głosy} many {# głosów} other {# głosu}}",
+    "emoji": "Emoji",
+    "delivered": "✓ Dostarczono",
+    "readAll": "✓✓ Przeczytano",
+    "readBy": "✓✓ Przeczytali: {names}"
   }
 }

@@ -10,14 +10,21 @@ import { ChatView } from "@/components/chat/chat-view";
 import { requireOnboarded } from "@/lib/profile/guard";
 import { otherParty } from "@/lib/social/rules";
 import { getSocialStore } from "@/lib/social/store";
+import { fetchThreadAction } from "@/lib/social/actions";
 
 export default async function ChatPage(props: PageProps<"/requests/[id]">) {
-  const { user } = await requireOnboarded();
+  const { user, profile } = await requireOnboarded();
   const { id } = await props.params;
   const social = await getSocialStore();
   const request = await social.getRequest(user.id, id);
   if (!request || request.status !== "accepted") notFound();
   const t = await getTranslations("chat");
+  const initialThread = async (requestId: string) => {
+    const result = await fetchThreadAction(requestId);
+    return result.ok
+      ? { messages: result.messages, reads: result.reads, votes: result.votes }
+      : { messages: [], reads: {}, votes: {} };
+  };
   const otherId = otherParty(request, user.id);
   const other = await social.profileOf(otherId);
   const blocks = await (await getSafetyStore()).blocksOf(user.id);
@@ -44,7 +51,14 @@ export default async function ChatPage(props: PageProps<"/requests/[id]">) {
       ) : (
         <>
           <MeetupReminder />
-          <ChatView requestId={id} meId={user.id} initial={await social.messages(user.id, id)} />
+          <ChatView
+            requestId={id}
+            meId={user.id}
+            otherId={otherId}
+            otherName={other?.firstName ?? "?"}
+            myName={profile.firstName ?? "?"}
+            initial={await initialThread(id)}
+          />
           <ReportBlock targetType="user" targetId={otherId} blockUserId={otherId} context={id} />
         </>
       )}

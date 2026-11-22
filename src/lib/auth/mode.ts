@@ -14,6 +14,7 @@ export const PROTECTED_PREFIXES = [
   "/events",
   "/requests",
   "/communities",
+  "/people",
   "/me",
   "/settings",
   "/onboarding",

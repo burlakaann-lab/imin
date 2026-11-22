@@ -80,6 +80,7 @@ test("створення, вступ, груповий чат, подія спі
   await admin.getByRole("button", { name: "Create community" }).click();
   await expect(admin).toHaveURL(/\/communities\/[0-9a-f-]{36}$/);
   const url = admin.url();
+  await admin.getByRole("button", { name: /members/ }).click();
   await expect(admin.getByText("Admin", { exact: true })).toBeVisible();
   // Адмін не бачить кнопки виходу.
   await expect(admin.getByRole("button", { name: "Leave community" })).toHaveCount(0);
@@ -99,10 +100,49 @@ test("створення, вступ, груповий чат, подія спі
   await member.getByLabel("Write to the group").fill("Hello quizzers");
   await member.getByRole("button", { name: "Send" }).click();
   await expect(member.getByText("Hello quizzers")).toBeVisible();
+  await expect(member.getByText("✓ Delivered")).toBeVisible();
 
-  // Адмін бачить повідомлення з імʼям автора.
+  // Адмін бачить повідомлення, відповідає на нього й створює опитування.
   await admin.reload();
   await expect(admin.getByText("Hello quizzers")).toBeVisible();
+  await admin.getByRole("button", { name: "Reply" }).first().click();
+  await admin.getByLabel("Write to the group").fill("Welcome!");
+  await admin.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(admin.getByText("Replying to")).toHaveCount(0);
+  await admin.getByRole("button", { name: "Create poll" }).click();
+  await admin.getByLabel("Question").fill("Which day?");
+  await admin.getByLabel("Option 1").fill("Friday");
+  await admin.getByLabel("Option 2").fill("Saturday");
+  await admin.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(admin.getByText("Which day?").first()).toBeVisible();
+
+  // Учасник бачить відповідь із цитатою, голосує й бачить, що адмін прочитав його повідомлення.
+  await member.reload();
+  await expect(member.getByText("Welcome!")).toBeVisible();
+  await member.getByRole("button", { name: /Friday/ }).click();
+  await expect(member.getByText("1 vote")).toBeVisible();
+  await expect(member.getByText("✓✓ Read").first()).toBeVisible();
+
+  // Фото в чаті: учасник бачить, сторонній ні.
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await member
+    .getByLabel("Photo file")
+    .setInputFiles({ name: "p.png", mimeType: "image/png", buffer: png });
+  await member.getByRole("button", { name: "Send", exact: true }).click();
+  const chatImg = member.getByAltText("Photo in chat");
+  await expect(chatImg).toBeVisible();
+  const src = await chatImg.getAttribute("src");
+  expect((await member.request.get(src!)).status()).toBe(200);
+  expect((await outsider.request.get(src!)).status()).toBe(404);
+
+  // Із списку учасників можна відкрити профіль іншого учасника.
+  await member.getByRole("button", { name: /members/ }).click();
+  await member.getByRole("link", { name: /Admy/ }).first().click();
+  await expect(member).toHaveURL(/\/people\//);
+  await member.goBack();
 
   // Подія в спільноті зʼявляється на її сторінці.
   await member.goto(`/events/new?community=${url.split("/").pop()}`);
@@ -118,9 +158,11 @@ test("створення, вступ, груповий чат, подія спі
   await member.getByRole("button", { name: "Publish event" }).click();
   await expect(member).toHaveURL(/\/events\/[0-9a-f-]{36}$/);
   await admin.reload();
+  await admin.getByRole("button", { name: /Meetups/ }).click();
   await expect(admin.getByRole("link", { name: /Quiz #1/ })).toBeVisible();
 
   // Адмін видаляє учасника, і той більше не бачить чат.
+  await admin.getByRole("button", { name: /members/ }).click();
   await admin.getByRole("button", { name: "Remove" }).click();
   await expect(admin.getByText("Memby")).toHaveCount(0);
   await member.goto(url);

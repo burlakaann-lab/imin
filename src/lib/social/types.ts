@@ -1,3 +1,5 @@
+import type { MessageExtras } from "@/lib/chat/types";
+
 export type RequestStatus = "pending" | "accepted" | "declined" | "cancelled";
 
 export type ChatRequest = {
@@ -15,7 +17,7 @@ export type ChatMessage = {
   senderId: string;
   body: string;
   createdAt: string; // ISO
-};
+} & MessageExtras;
 
 /** Те, що інші бачать про людину. Ніколи не містить дати народження, адреси чи контактів. */
 export type PublicCard = {
@@ -26,5 +28,6 @@ export type PublicCard = {
   about: string | null;
   photoId: string | null;
   activities: string[];
+  topics: string[];
   languages: string[];
 };

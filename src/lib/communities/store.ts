@@ -15,6 +15,7 @@ export interface CommunitiesStore {
   removeMember(communityId: string, userId: string): Promise<void>;
   messages(communityId: string): Promise<CommunityMessage[]>;
   addMessage(message: CommunityMessage): Promise<void>;
+  getMessage(id: string): Promise<CommunityMessage | null>;
   firstNames(ids: string[]): Promise<Record<string, string>>;
 }
 

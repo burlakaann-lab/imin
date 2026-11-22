@@ -511,7 +511,8 @@
       "exists": "You already have an open request with this person.",
       "self": "That’s you.",
       "failed": "Could not send. Try again."
-    }
+    },
+    "topics": "Topics"
   },
   "requests": {
     "title": "Chats",
@@ -714,7 +715,12 @@
         "notVerified": "Confirm your contact details first.",
         "failed": "Could not create. Try again."
       }
-    }
+    },
+    "you": "you",
+    "tapForProfile": "Tap a name to see their profile.",
+    "meetupsTab": "Meetups ({count})",
+    "aboutTab": "About",
+    "backToCommunities": "Back to communities"
   },
   "premium": {
     "title": "Imin Premium",
@@ -1051,5 +1057,24 @@
   "offline": {
     "title": "You’re offline",
     "body": "Check your connection. Pages you’ve opened will work again once you’re back online."
+  },
+  "thread": {
+    "reply": "Reply",
+    "replyingTo": "Replying to {name}",
+    "replyGone": "Original message unavailable",
+    "cancel": "Cancel",
+    "photo": "Add photo",
+    "photoFile": "Photo file",
+    "photoAlt": "Photo in chat",
+    "tooBig": "The photo is larger than 5 MB.",
+    "poll": "Create poll",
+    "pollQuestion": "Question",
+    "pollOption": "Option {n}",
+    "addOption": "+ Add option",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "emoji": "Emoji",
+    "delivered": "✓ Delivered",
+    "readAll": "✓✓ Read",
+    "readBy": "✓✓ Read by {names}"
   }
 }

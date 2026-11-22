@@ -58,18 +58,24 @@ export function mockSocialStore(): SocialStore {
       if (!request || !involves(request, userId) || request.status !== "accepted") return [];
       return (db.messages ?? []).filter((m) => m.requestId === requestId);
     },
-    async addMessage(userId, requestId, body) {
+    async messageById(id) {
+      return ((await readDb()).messages ?? []).find((m) => m.id === id) ?? null;
+    },
+    async addMessage(userId, requestId, body, extras) {
       const db = await readDb();
       const request = (db.requests ?? []).find((r) => r.id === requestId);
       if (!request || !involves(request, userId) || request.status !== "accepted") {
         throw new Error("Чат недоступний");
       }
       const message = {
-        id: randomUUID(),
+        id: extras?.id ?? randomUUID(),
         requestId,
         senderId: userId,
         body,
         createdAt: new Date().toISOString(),
+        imageType: extras?.imageType ?? null,
+        replyTo: extras?.replyTo ?? null,
+        poll: extras?.poll ?? null,
       };
       db.messages = [...(db.messages ?? []), message];
       await writeDb(db);

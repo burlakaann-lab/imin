@@ -44,6 +44,7 @@ export function mockCommunitiesStore(): CommunitiesStore {
     removeMember: (c, u) => run((s) => s.removeMember(c, u)),
     messages: (id) => run((s) => s.messages(id)),
     addMessage: (m) => run((s) => s.addMessage(m)),
+    getMessage: (id) => run((s) => s.getMessage(id)),
     async firstNames(ids) {
       const db = await readDb();
       return Object.fromEntries(ids.map((id) => [id, db.profiles[id]?.firstName ?? "?"]));

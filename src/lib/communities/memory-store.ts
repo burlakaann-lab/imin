@@ -72,6 +72,9 @@ export function memoryCommunitiesStore(
     async messages(communityId) {
       return data.messages.filter((m) => m.communityId === communityId);
     },
+    async getMessage(id) {
+      return data.messages.find((m) => m.id === id) ?? null;
+    },
     async addMessage(message) {
       data.messages.push(message);
       await onChange();

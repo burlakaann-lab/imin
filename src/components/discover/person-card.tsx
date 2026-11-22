@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { ACTIVITY_EMOJI } from "@/config/emoji";
+import { ACTIVITY_EMOJI, TOPIC_EMOJI } from "@/config/emoji";
 import { MapPin } from "lucide-react";
 import { ReportBlock } from "@/components/safety/report-block";
 import { INTRO_MAX } from "@/lib/social/rules";
@@ -21,7 +21,7 @@ export function PersonCard({
   initialState,
 }: {
   card: PublicCard;
-  score: number;
+  score: number | null;
   reasons: MatchReason[];
   languageNames: string[];
   initialState: CardState;
@@ -65,9 +65,11 @@ export function PersonCard({
             <h2 className="font-display truncate text-xl font-extrabold">
               {card.firstName}, {card.age}
             </h2>
-            <span className="bg-mint text-mint-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold">
-              {t("match", { score })}
-            </span>
+            {score !== null && (
+              <span className="bg-mint text-mint-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                {t("match", { score })}
+              </span>
+            )}
           </div>
           {card.district && (
             <p className="text-muted flex items-center gap-1 text-sm">
@@ -93,6 +95,20 @@ export function PersonCard({
           </li>
         ))}
       </ul>
+
+      {card.topics.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label={t("topics")}>
+          {card.topics.slice(0, 8).map((k) => (
+            <li
+              key={k}
+              className="bg-accent-soft text-accent-ink rounded-full px-2.5 py-1 text-xs font-medium"
+            >
+              <span aria-hidden>{TOPIC_EMOJI[k as keyof typeof TOPIC_EMOJI]} </span>
+              {ot(`options.topic.${k}`)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {reasons.length > 0 && (
         <p className="text-muted text-xs">
