@@ -149,6 +149,14 @@ test("створення, вступ, груповий чат, подія спі
   expect((await member.request.get(src!)).status()).toBe(200);
   expect((await outsider.request.get(src!)).status()).toBe(404);
 
+  // Велике фото (понад 1 МБ) теж проходить: браузер стискає його перед надсиланням.
+  const big = Buffer.concat([png, Buffer.alloc(1_500_000, 1)]);
+  await member
+    .getByLabel("Photo file")
+    .setInputFiles({ name: "big.png", mimeType: "image/png", buffer: big });
+  await member.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(member.getByAltText("Photo in chat")).toHaveCount(2);
+
   // Із списку учасників можна відкрити профіль іншого учасника.
   await member.getByRole("button", { name: /members/ }).click();
   await member.getByRole("link", { name: /Admy/ }).first().click();

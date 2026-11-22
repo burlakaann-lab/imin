@@ -34,6 +34,7 @@ import {
   type ActivityGroup,
 } from "@/config/taxonomy";
 import { ACTIVITY_EMOJI, GROUP_EMOJI, TOPIC_EMOJI } from "@/config/emoji";
+import { compressImage } from "@/lib/chat/compress-image";
 import { deletePhotoAction, uploadPhotoAction } from "@/lib/profile/actions";
 import type { ProfileData } from "@/lib/profile/types";
 import {
@@ -62,10 +63,10 @@ function PhotoUploader({ draft, update }: StepProps) {
   const input = useRef<HTMLInputElement>(null);
 
   function upload(file: File) {
-    const form = new FormData();
-    form.set("photo", file);
     setError(null);
     startTransition(async () => {
+      const form = new FormData();
+      form.set("photo", await compressImage(file));
       const result = await uploadPhotoAction(form);
       if (result.ok) update({ photos: result.photos });
       else setError(result.error);

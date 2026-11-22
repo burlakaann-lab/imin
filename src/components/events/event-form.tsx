@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { ACTIVITIES, DISTRICTS, LANGUAGE_CODES } from "@/config/taxonomy";
+import { compressImage } from "@/lib/chat/compress-image";
 import { createEventAction, type CreateEventState } from "@/lib/events/actions";
 
 const input = "border-border bg-surface w-full rounded-xl border px-4 py-3 text-base";
@@ -67,6 +68,16 @@ export function EventForm({
           name="image"
           type="file"
           accept="image/jpeg,image/png,image/webp"
+          onChange={async (e) => {
+            const input = e.currentTarget;
+            const picked = input.files?.[0];
+            if (!picked) return;
+            const small = await compressImage(picked);
+            if (small === picked) return;
+            const transfer = new DataTransfer();
+            transfer.items.add(small);
+            input.files = transfer.files;
+          }}
           className={`${input} file:bg-accent-soft file:text-accent-ink file:mr-3 file:rounded-full file:border-0 file:px-3 file:py-1 file:text-sm file:font-semibold`}
         />
         <span className="text-muted text-xs font-normal">{t("imageHint")}</span>

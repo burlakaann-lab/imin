@@ -13,6 +13,7 @@ import {
   REACTIONS,
 } from "@/lib/chat/rules";
 import type { ThreadMessage, ThreadResult, ThreadSnapshot } from "@/lib/chat/types";
+import { compressImage } from "@/lib/chat/compress-image";
 import { useRealtimeInserts } from "@/lib/supabase/use-realtime-inserts";
 
 const EMOJIS = [
@@ -126,8 +127,9 @@ export function Thread(props: ThreadProps) {
   const pollReady = pollOpen && question.trim().length >= 3 && pollOptions.length >= 2;
   const canSend = pollOpen ? pollReady : Boolean(text.trim() || file);
 
-  function pickFile(f: File | null) {
+  async function pickFile(picked: File | null) {
     setError(null);
+    const f = picked ? await compressImage(picked) : null;
     if (f && f.size > MAX_IMAGE_BYTES) {
       setError(t("tooBig"));
       return;
@@ -147,7 +149,13 @@ export function Thread(props: ThreadProps) {
     }
     if (replyTo) form.set("replyTo", replyTo.id);
     start(async () => {
-      if (apply(await props.send(form))) {
+      let sent = false;
+      try {
+        sent = apply(await props.send(form));
+      } catch {
+        sent = false;
+      }
+      if (sent) {
         setText("");
         setFile(null);
         setReplyTo(null);
@@ -161,12 +169,24 @@ export function Thread(props: ThreadProps) {
   }
 
   function castVote(messageId: string, option: number) {
-    start(async () => void apply(await props.vote(messageId, option)));
+    start(async () => {
+      try {
+        apply(await props.vote(messageId, option));
+      } catch {
+        setError(labels.failed);
+      }
+    });
   }
 
   function react(messageId: string, emoji: string) {
     setReactingTo(null);
-    start(async () => void apply(await props.react(messageId, emoji)));
+    start(async () => {
+      try {
+        apply(await props.react(messageId, emoji));
+      } catch {
+        setError(labels.failed);
+      }
+    });
   }
 
   function status(m: ThreadMessage) {
