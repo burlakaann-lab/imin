@@ -157,14 +157,14 @@ export function AppShell({
             <BellLink unread={unread} />
           </div>
         </header>
-        <main id="content" className="flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-10">
+        <main id="content" className="flex-1 px-4 pt-6 pb-36 md:px-10 md:pt-10 md:pb-10">
           <div className="mx-auto w-full max-w-2xl">{children}</div>
         </main>
       </div>
 
       <nav
         aria-label={t("nav.main")}
-        className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-40 flex border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-40 flex border-t pt-1 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur md:hidden"
       >
         {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
           const active = isActive(pathname, href);
