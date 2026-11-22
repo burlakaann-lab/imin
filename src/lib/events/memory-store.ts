@@ -1,5 +1,5 @@
 import type { CardOnFile } from "@/lib/payments/provider";
-import type { EventsStore } from "./store";
+import type { EventImage, EventsStore } from "./store";
 import type { Attendee, EventItem, LedgerEntry } from "./types";
 
 export type EventsData = {
@@ -25,6 +25,7 @@ export function memoryEventsStore(
   data: EventsData,
   onChange: () => Promise<void> | void = () => {},
 ): EventsStore {
+  const images = new Map<string, EventImage>();
   const done = async <T>(value: T) => {
     await onChange();
     return value;
@@ -92,6 +93,15 @@ export function memoryEventsStore(
     async saveCard(userId, card) {
       data.cards[userId] = card;
       await done(null);
+    },
+    async saveImage(eventId, image) {
+      images.set(eventId, image);
+      const e = data.events.find((x) => x.id === eventId);
+      if (e) e.imageType = image.contentType;
+      await done(null);
+    },
+    async readImage(eventId) {
+      return images.get(eventId) ?? null;
     },
     async firstNames(ids) {
       return Object.fromEntries(ids.map((id) => [id, data.names[id] ?? "?"]));

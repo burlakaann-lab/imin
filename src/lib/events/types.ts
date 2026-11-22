@@ -19,6 +19,7 @@ export type EventItem = {
   status: EventStatus;
   communityId?: string | null;
   checkinCode: string; // 6 цифр, показує організатор
+  imageType?: string | null; // тип обкладинки, якщо вона є
   createdAt: string;
 };
 

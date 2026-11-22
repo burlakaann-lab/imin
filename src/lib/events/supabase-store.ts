@@ -1,6 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CardOnFile } from "@/lib/payments/provider";
-import type { EventsStore } from "./store";
+import type { EventImage, EventsStore } from "./store";
 import type { Attendee, EventItem, LedgerEntry } from "./types";
 
 // Події, записи, застави й ledger читаються й змінюються через service role.
@@ -41,6 +41,7 @@ const toEvent = (r: Row, venue?: Row, code?: Row): EventItem => ({
   status: r.status as EventItem["status"],
   communityId: (r.community_id as string) ?? null,
   checkinCode: (code?.checkin_code as string) ?? "",
+  imageType: (r.image_type as string) ?? null,
   createdAt: r.created_at as string,
 });
 
@@ -131,6 +132,33 @@ export function supabaseEventsStore(): EventsStore {
         const { error } = await db().from("events").update(scalars).eq("id", id);
         fail("update event", error);
       }
+    },
+    async saveImage(eventId, image) {
+      const admin = db();
+      const up = await admin.storage
+        .from("event-images")
+        .upload(eventId, image.bytes, { contentType: image.contentType, upsert: true });
+      fail("upload event image", up.error);
+      const { error } = await admin
+        .from("events")
+        .update({ image_type: image.contentType })
+        .eq("id", eventId);
+      fail("event image type", error);
+    },
+    async readImage(eventId): Promise<EventImage | null> {
+      const admin = db();
+      const { data } = await admin
+        .from("events")
+        .select("image_type")
+        .eq("id", eventId)
+        .maybeSingle();
+      if (!data?.image_type) return null;
+      const file = await admin.storage.from("event-images").download(eventId);
+      if (file.error || !file.data) return null;
+      return {
+        bytes: new Uint8Array(await file.data.arrayBuffer()),
+        contentType: data.image_type as string,
+      };
     },
     async listAttendees(eventId) {
       const { data, error } = await db()

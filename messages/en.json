@@ -600,10 +600,14 @@
         "notReady": "Finish your profile first.",
         "rateLimit": "You’ve created too many events today.",
         "failed": "Could not publish. Try again.",
-        "notMember": "You can only host events in communities you’ve joined."
+        "notMember": "You can only host events in communities you’ve joined.",
+        "invalidImage": "This file isn’t a JPG, PNG or WebP image.",
+        "tooLarge": "The image is larger than 5 MB."
       },
       "community": "Community (optional)",
-      "noCommunity": "No community"
+      "noCommunity": "No community",
+      "image": "Cover image (optional)",
+      "imageHint": "JPG, PNG or WebP, up to 5 MB."
     }
   },
   "communities": {

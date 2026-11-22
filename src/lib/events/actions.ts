@@ -11,6 +11,7 @@ import { isVisibleInMatching } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
 import { getPayments } from "@/lib/payments/provider";
 import { getPlan } from "@/lib/plans";
+import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { isVerified } from "@/lib/social/verified";
 import { MAX_EVENTS_PER_DAY, parseEventInput, type ParseError } from "./schema";
 import {
@@ -36,7 +37,15 @@ async function deps() {
 }
 
 export type CreateEventState = {
-  error?: ParseError | "notVerified" | "notReady" | "rateLimit" | "notMember" | "failed";
+  error?:
+    | ParseError
+    | "notVerified"
+    | "notReady"
+    | "rateLimit"
+    | "notMember"
+    | "invalidImage"
+    | "tooLarge"
+    | "failed";
   values?: Record<string, string>;
 };
 
@@ -54,6 +63,17 @@ export async function createEventAction(
 
   const parsed = parseEventInput(values);
   if (!parsed.ok) return { error: parsed.error, values };
+
+  // Обкладинка необовʼязкова. Тип визначаємо за байтами, а не за іменем файлу.
+  const file = formData.get("image");
+  let image: { bytes: Uint8Array; contentType: string } | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_PHOTO_BYTES) return { error: "tooLarge", values };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const contentType = sniffImageType(bytes);
+    if (!contentType) return { error: "invalidImage", values };
+    image = { bytes, contentType };
+  }
 
   const store = await getEventsStore();
   const dayAgo = Date.now() - 24 * 3600_000;
@@ -93,6 +113,14 @@ export async function createEventAction(
     await store.insertEvent(event);
   } catch {
     return { error: "failed", values };
+  }
+  if (image) {
+    try {
+      await store.saveImage(event.id, image);
+    } catch (error) {
+      // Подія вже створена: без картинки вона все одно працює.
+      console.error("event image failed", error);
+    }
   }
   revalidatePath("/events");
   redirect(`/events/${event.id}`);

@@ -162,3 +162,49 @@ test("планувальник захищений секретом", async ({ re
     ).status(),
   ).toBe(401);
 });
+
+test("обкладинка події: завантаження, показ, закрита без входу, чужий тип файлу відхиляється", async ({
+  browser,
+}) => {
+  const host = await loginAs(browser, "host");
+  // Найменший справжній PNG 1x1.
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await host.goto("/events/new");
+  await host.getByLabel("Title").fill("Event with cover");
+  await host.getByLabel("Venue name").fill("Klub Test");
+  await host.getByLabel("Venue address").fill("ul. Testowa 1");
+  await host.getByLabel("Start (Warsaw time)").fill(startIn(5));
+  await host.getByLabel("Cover image (optional)").setInputFiles({
+    name: "cover.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await host.getByRole("button", { name: "Publish event" }).click();
+  await expect(host).toHaveURL(/\/events\/[0-9a-f-]{36}$/);
+  const id = host.url().split("/").pop();
+  await expect(host.locator(`img[src="/api/event-images/${id}"]`)).toBeVisible();
+  const ok = await host.request.get(`/api/event-images/${id}`);
+  expect(ok.status()).toBe(200);
+  expect(ok.headers()["content-type"]).toBe("image/png");
+
+  // Без входу картинка закрита.
+  const anon = await (await browser.newContext()).request.get(`/api/event-images/${id}`);
+  expect(anon.status()).toBe(401);
+
+  // Текстовий файл під виглядом картинки не проходить.
+  await host.goto("/events/new");
+  await host.getByLabel("Title").fill("Bad cover");
+  await host.getByLabel("Venue name").fill("Klub Test");
+  await host.getByLabel("Venue address").fill("ul. Testowa 1");
+  await host.getByLabel("Start (Warsaw time)").fill(startIn(5));
+  await host.getByLabel("Cover image (optional)").setInputFiles({
+    name: "cover.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("not an image at all"),
+  });
+  await host.getByRole("button", { name: "Publish event" }).click();
+  await expect(host.getByText("This file isn’t a JPG, PNG or WebP image.")).toBeVisible();
+});

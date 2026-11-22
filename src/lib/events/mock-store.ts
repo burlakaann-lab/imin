@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readDb } from "@/lib/profile/mock-store";
 import { emptyEventsData, memoryEventsStore, type EventsData } from "./memory-store";
-import type { EventsStore } from "./store";
+import type { EventImage, EventsStore } from "./store";
 
 const DIR = path.join(process.cwd(), ".data");
 const FILE = path.join(DIR, "mock-events.json");
@@ -44,6 +44,21 @@ export function mockEventsStore(): EventsStore {
     ledgerForHost: (id) => run((s) => s.ledgerForHost(id)),
     getCard: (id) => run((s) => s.getCard(id)),
     saveCard: (id, c) => run((s) => s.saveCard(id, c)),
+    async saveImage(eventId, image) {
+      await mkdir(path.join(DIR, "event-images"), { recursive: true });
+      await writeFile(path.join(DIR, "event-images", eventId), image.bytes);
+      await run((s) => s.updateEvent(eventId, { imageType: image.contentType }));
+    },
+    async readImage(eventId): Promise<EventImage | null> {
+      const event = await run((s) => s.getEvent(eventId));
+      if (!event?.imageType) return null;
+      try {
+        const bytes = new Uint8Array(await readFile(path.join(DIR, "event-images", eventId)));
+        return { bytes, contentType: event.imageType };
+      } catch {
+        return null;
+      }
+    },
     async firstNames(ids) {
       const db = await readDb();
       return Object.fromEntries(ids.map((id) => [id, db.profiles[id]?.firstName ?? "?"]));

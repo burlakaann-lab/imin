@@ -56,6 +56,15 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         </p>
       )}
 
+      {event.imageType && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/api/event-images/${event.id}`}
+          alt=""
+          className="aspect-[16/9] w-full rounded-2xl object-cover"
+        />
+      )}
+
       <header className="flex flex-col gap-2">
         <p className="text-muted text-sm font-semibold">
           {ot(`options.activity.${event.activity}`)}

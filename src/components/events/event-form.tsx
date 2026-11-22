@@ -62,6 +62,16 @@ export function EventForm({
         </label>
       )}
       <label className={label}>
+        {t("image")}
+        <input
+          name="image"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className={`${input} file:bg-accent-soft file:text-accent-ink file:mr-3 file:rounded-full file:border-0 file:px-3 file:py-1 file:text-sm file:font-semibold`}
+        />
+        <span className="text-muted text-xs font-normal">{t("imageHint")}</span>
+      </label>
+      <label className={label}>
         {t("description")}
         <textarea
           name="description"

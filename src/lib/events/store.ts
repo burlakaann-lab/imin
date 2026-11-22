@@ -2,6 +2,8 @@ import { mockAuthEnabled, supabaseConfigured } from "@/lib/auth/mode";
 import type { CardOnFile } from "@/lib/payments/provider";
 import type { Attendee, EventItem, LedgerEntry } from "./types";
 
+export type EventImage = { bytes: Uint8Array; contentType: string };
+
 export type Venue = { name: string; address: string };
 
 /** Прості операції з даними. Уся логіка живе в service.ts, тож її можна тестувати на сховищі в памʼяті. */
@@ -22,6 +24,8 @@ export interface EventsStore {
   ledgerAll(): Promise<LedgerEntry[]>;
   getCard(userId: string): Promise<CardOnFile | null>;
   saveCard(userId: string, card: CardOnFile): Promise<void>;
+  saveImage(eventId: string, image: EventImage): Promise<void>;
+  readImage(eventId: string): Promise<EventImage | null>;
   /** Імена людей за id для списку учасників. */
   firstNames(ids: string[]): Promise<Record<string, string>>;
 }
