@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { CalendarDays, MapPin, Users } from "lucide-react";
+import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { formatPln } from "@/lib/events/format";
 import type { EventItem } from "@/lib/events/types";
 
@@ -43,6 +44,7 @@ export function EventCard({
             </span>
           </div>
           <p className="text-muted text-sm font-medium">
+            <span aria-hidden>{ACTIVITY_EMOJI[event.activity]} </span>
             {ot(`options.activity.${event.activity}`)}
           </p>
           <div className="text-muted flex flex-wrap gap-x-4 gap-y-1 text-sm">

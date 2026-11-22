@@ -11,11 +11,13 @@ export function Chip({
   onClick,
   children,
   disabled,
+  emoji,
 }: {
   selected: boolean;
   onClick: () => void;
   children: ReactNode;
   disabled?: boolean;
+  emoji?: string;
 }) {
   return (
     <button
@@ -29,6 +31,11 @@ export function Chip({
           : "border-border bg-surface text-ink"
       }`}
     >
+      {emoji && (
+        <span aria-hidden className="mr-1.5">
+          {emoji}
+        </span>
+      )}
       {children}
     </button>
   );

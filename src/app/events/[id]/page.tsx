@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, CalendarDays, Clock, Languages, MapPin, Users } from "lucide-react";
+import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { AttendeePanel, JoinPanel } from "@/components/events/join-panel";
 import { cancelEventAction, markAttendanceAction } from "@/lib/events/actions";
 import { endsAtMs } from "@/lib/events/deposit";
@@ -67,6 +68,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
 
       <header className="flex flex-col gap-2">
         <p className="text-muted text-sm font-semibold">
+          <span aria-hidden>{ACTIVITY_EMOJI[event.activity]} </span>
           {ot(`options.activity.${event.activity}`)}
         </p>
         <h1 className="font-display text-3xl leading-tight font-extrabold">{event.title}</h1>

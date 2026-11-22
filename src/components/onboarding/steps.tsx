@@ -24,12 +24,16 @@ import {
   REASONS,
   SKILL_LEVELS,
   SLOTS,
+  POPULAR_ACTIVITIES,
+  type Topic,
+  POPULAR_TOPICS,
   SPORT_ACTIVITIES,
   TIME_IN_CITY,
   TOPICS,
   type Activity,
   type ActivityGroup,
 } from "@/config/taxonomy";
+import { ACTIVITY_EMOJI, GROUP_EMOJI, TOPIC_EMOJI } from "@/config/emoji";
 import { deletePhotoAction, uploadPhotoAction } from "@/lib/profile/actions";
 import type { ProfileData } from "@/lib/profile/types";
 import {
@@ -338,9 +342,28 @@ export function StepLookingFor({ draft, update }: StepProps) {
   );
 }
 
+function SearchField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const t = useTranslations("onboarding");
+  return (
+    <input
+      type="search"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={t("fields.tagSearch")}
+      placeholder={t("fields.tagSearch")}
+      className={inputBase}
+    />
+  );
+}
+
+const matches = (label: string, query: string) =>
+  label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+
 export function StepActivities({ draft, update }: StepProps) {
   const t = useTranslations("onboarding");
   const selected = new Map(draft.activities.map((a) => [a.key, a.level]));
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
 
   function toggle(key: Activity) {
     update({
@@ -350,19 +373,38 @@ export function StepActivities({ draft, update }: StepProps) {
     });
   }
 
+  // Без пошуку: популярні й уже вибрані. З пошуком: усе, що підходить.
+  const shown = (key: Activity) =>
+    searching
+      ? matches(t(`options.activity.${key}`), query)
+      : POPULAR_ACTIVITIES.includes(key) || selected.has(key);
+  const groups = (Object.keys(ACTIVITY_GROUPS) as ActivityGroup[])
+    .map((group) => ({ group, keys: ACTIVITY_GROUPS[group].filter(shown) }))
+    .filter((g) => g.keys.length > 0);
+
   return (
     <div className="flex flex-col gap-5">
-      {(Object.keys(ACTIVITY_GROUPS) as ActivityGroup[]).map((group) => (
-        <Section key={group} title={t(`options.activityGroup.${group}`)}>
+      <SearchField value={query} onChange={setQuery} />
+      {groups.map(({ group, keys }) => (
+        <Section key={group} title={`${GROUP_EMOJI[group]} ${t(`options.activityGroup.${group}`)}`}>
           <div className="flex flex-wrap gap-2">
-            {ACTIVITY_GROUPS[group].map((key) => (
-              <Chip key={key} selected={selected.has(key)} onClick={() => toggle(key)}>
+            {keys.map((key) => (
+              <Chip
+                key={key}
+                emoji={ACTIVITY_EMOJI[key]}
+                selected={selected.has(key)}
+                onClick={() => toggle(key)}
+              >
                 {t(`options.activity.${key}`)}
               </Chip>
             ))}
           </div>
         </Section>
       ))}
+      {searching && groups.length === 0 && (
+        <p className="text-muted text-sm">{t("fields.tagNoResults")}</p>
+      )}
+      {!searching && <p className="text-muted text-xs">{t("fields.tagSearchHint")}</p>}
       {draft.activities.some((a) => SPORT_ACTIVITIES.includes(a.key)) && (
         <Section title={t("fields.skillLevel")}>
           <ul className="flex flex-col gap-3">
@@ -394,17 +436,46 @@ export function StepActivities({ draft, update }: StepProps) {
 
 export function StepTopics({ draft, update }: StepProps) {
   const t = useTranslations("onboarding");
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const full = draft.topics.length >= MAX_TOPICS;
+  const keys = TOPICS.filter((key) =>
+    searching
+      ? matches(t(`options.topic.${key}`), query)
+      : POPULAR_TOPICS.includes(key) || draft.topics.includes(key),
+  );
+  const toggle = (key: Topic) =>
+    update({
+      topics: draft.topics.includes(key)
+        ? draft.topics.filter((x) => x !== key)
+        : [...draft.topics, key],
+    });
+
   return (
     <div className="flex flex-col gap-3">
-      <MultiChoice
-        options={TOPICS}
-        value={draft.topics}
-        onChange={(topics) => update({ topics })}
-        label={(o) => t(`options.topic.${o}`)}
-        max={MAX_TOPICS}
-      />
+      <SearchField value={query} onChange={setQuery} />
+      <div className="flex flex-wrap gap-2">
+        {keys.map((key) => {
+          const on = draft.topics.includes(key);
+          return (
+            <Chip
+              key={key}
+              emoji={TOPIC_EMOJI[key]}
+              selected={on}
+              disabled={!on && full}
+              onClick={() => toggle(key)}
+            >
+              {t(`options.topic.${key}`)}
+            </Chip>
+          );
+        })}
+      </div>
+      {searching && keys.length === 0 && (
+        <p className="text-muted text-sm">{t("fields.tagNoResults")}</p>
+      )}
       <p className="text-muted text-xs">
         {t("fields.topicsCount", { count: draft.topics.length, max: MAX_TOPICS })}
+        {!searching && ` · ${t("fields.tagSearchHint")}`}
       </p>
     </div>
   );

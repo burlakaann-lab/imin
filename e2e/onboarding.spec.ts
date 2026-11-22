@@ -64,6 +64,15 @@ test("нова людина проходить обовʼязкові кроки
   // Крок 6: заняття й рівень у спорті
   await expect(page.getByRole("heading", { name: "Activities" })).toBeVisible();
   await page.getByRole("button", { name: "Padel" }).click();
+  // Менш популярні теги не займають екран, їх знаходять пошуком.
+  await expect(page.getByRole("button", { name: "Pottery" })).toHaveCount(0);
+  await page.getByLabel("Search tags").fill("pott");
+  await page.getByRole("button", { name: "Pottery" }).click();
+  await page.getByLabel("Search tags").fill("");
+  await expect(page.getByRole("button", { name: "Pottery" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(page.getByText("Your level in sports")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
 

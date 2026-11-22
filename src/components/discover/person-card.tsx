@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { MapPin } from "lucide-react";
 import { ReportBlock } from "@/components/safety/report-block";
 import { INTRO_MAX } from "@/lib/social/rules";
@@ -87,6 +88,7 @@ export function PersonCard({
       <ul className="flex flex-wrap gap-1.5">
         {card.activities.slice(0, 5).map((a) => (
           <li key={a} className="border-border rounded-full border px-2.5 py-1 text-xs font-medium">
+            <span aria-hidden>{ACTIVITY_EMOJI[a as keyof typeof ACTIVITY_EMOJI]} </span>
             {ot(`options.activity.${a}`)}
           </li>
         ))}
