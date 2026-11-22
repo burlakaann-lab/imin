@@ -10,7 +10,7 @@ import {
   isMember,
 } from "./rules";
 import type { CommunitiesStore } from "./store";
-import type { Community, CommunityMessage } from "./types";
+import type { Community, CommunityMessage, Member } from "./types";
 
 type Deps = { store: CommunitiesStore; now?: () => Date };
 const nowIso = (d: Deps) => (d.now ? d.now() : new Date()).toISOString();
@@ -109,12 +109,15 @@ export async function postRichMessage(
 
 export async function readThread(
   d: Deps & { extras: ChatExtrasStore },
-  args: { userId: string; communityId: string },
+  args: { userId: string; communityId: string; members?: Member[] },
 ): Promise<ThreadSnapshot | null> {
-  const messages = await readMessages(d, args);
-  if (!messages) return null;
-  const [reads, votes, reactions] = await Promise.all([
+  const members = args.members ?? (await d.store.members(args.communityId));
+  if (!isMember(members, args.userId)) return null;
+  const [messages, reads] = await Promise.all([
+    d.store.messages(args.communityId),
     d.extras.reads("community", args.communityId),
+  ]);
+  const [votes, reactions] = await Promise.all([
     d.extras.votes(messages.filter((m) => m.poll).map((m) => m.id)),
     d.extras.reactions(messages.map((m) => m.id)),
   ]);

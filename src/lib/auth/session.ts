@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MOCK_COOKIE, mockAuthEnabled, supabaseConfigured } from "./mode";
@@ -20,7 +21,8 @@ function mockId(user: MockUser) {
   return `mock-${(user.email ?? user.phone ?? "user").replace(/[^a-z0-9]/gi, "_")}`;
 }
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/** Один запит до бази автентифікації на один HTTP-запит, хоч її питають і layout, і сторінка. */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (supabaseConfigured) {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase.auth.getUser();
@@ -48,4 +50,4 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     };
   }
   return null;
-}
+});

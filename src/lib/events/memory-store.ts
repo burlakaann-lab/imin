@@ -46,6 +46,12 @@ export function memoryEventsStore(
       if (e) Object.assign(e, patch);
       await done(null);
     },
+    async listEventsByCommunity(communityId) {
+      return data.events.filter((e) => e.communityId === communityId);
+    },
+    async listAttendeesForEvents(eventIds) {
+      return data.attendees.filter((a) => eventIds.includes(a.eventId));
+    },
     async listAttendees(eventId) {
       return data.attendees.filter((a) => a.eventId === eventId);
     },

@@ -8,8 +8,8 @@ import { getStore } from "./store";
 export async function requireOnboarded() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  await requireActive(user);
-  const profile = await (await getStore()).get(user.id);
+  // Перевірка призупинення й завантаження анкети не залежать одна від одної.
+  const [, profile] = await Promise.all([requireActive(user), (await getStore()).get(user.id)]);
   if (!requiredStepsDone(profile)) redirect("/onboarding");
   return { user, profile };
 }

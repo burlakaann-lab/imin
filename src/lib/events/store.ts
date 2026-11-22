@@ -13,6 +13,10 @@ export interface EventsStore {
   insertEvent(event: EventItem): Promise<void>;
   updateEvent(id: string, patch: Partial<EventItem>): Promise<void>;
   listAttendees(eventId: string): Promise<Attendee[]>;
+  /** Події однієї спільноти: один запит замість вибірки всіх подій. */
+  listEventsByCommunity(communityId: string): Promise<EventItem[]>;
+  /** Учасники кількох подій одним запитом. */
+  listAttendeesForEvents(eventIds: string[]): Promise<Attendee[]>;
   listUserAttendees(userId: string): Promise<Attendee[]>;
   listPendingAttendees(): Promise<Attendee[]>; // joined, із заставою card_saved або held (для планувальника)
   getAttendee(id: string): Promise<Attendee | null>;

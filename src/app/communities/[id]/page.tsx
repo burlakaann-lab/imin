@@ -22,40 +22,43 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
   const { user } = await requireOnboarded();
   const { id } = await props.params;
   const store = await getCommunitiesStore();
-  const community = await store.get(id);
-  if (!community) notFound();
-
-  const t = await getTranslations("communities");
-  const ot = await getTranslations("onboarding");
-  const locale = await getLocale();
-  const members = await store.members(id);
-  const member = isMember(members, user.id);
-  const counts = await store.memberCounts();
-  const names = member ? await store.firstNames(members.map((m) => m.userId)) : {};
-
   const eventsStore = await getEventsStore();
+  const extras = await getChatExtrasStore();
+
+  // Незалежні запити йдуть разом: кожен окремий похід у базу коштує десятки мілісекунд.
+  const [community, members, communityEvents] = await Promise.all([
+    store.get(id),
+    store.members(id),
+    eventsStore.listEventsByCommunity(id),
+  ]);
+  if (!community) notFound();
+  const member = isMember(members, user.id);
+
+  const [t, ot, locale, names, thread] = await Promise.all([
+    getTranslations("communities"),
+    getTranslations("onboarding"),
+    getLocale(),
+    member
+      ? store.firstNames(members.map((m) => m.userId))
+      : Promise.resolve<Record<string, string>>({}),
+    member
+      ? readThread({ store, extras }, { userId: user.id, communityId: id, members })
+      : Promise.resolve(null),
+  ]);
+
   const now = nowMs();
-  const events = (await eventsStore.listEvents())
-    .filter(
-      (e) =>
-        e.communityId === id && e.status === "published" && new Date(e.startsAt).getTime() > now,
-    )
+  const events = communityEvents
+    .filter((e) => e.status === "published" && new Date(e.startsAt).getTime() > now)
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const allAttendees = member
+    ? await eventsStore.listAttendeesForEvents(events.map((e) => e.id))
+    : [];
   const attendees = new Map(
-    await Promise.all(
-      events.map(async (e) => [e.id, await eventsStore.listAttendees(e.id)] as const),
-    ),
+    events.map((e) => [e.id, allAttendees.filter((a) => a.eventId === e.id)] as const),
   );
   const languageName =
     new Intl.DisplayNames([locale], { type: "language" }).of(community.language) ??
     community.language;
-
-  const thread = member
-    ? await readThread(
-        { store, extras: await getChatExtrasStore() },
-        { userId: user.id, communityId: id },
-      )
-    : null;
 
   const membersPanel = (
     <>
@@ -150,7 +153,7 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
         {!member && (
           <p className="text-muted flex items-center gap-1.5 text-sm">
             <Users className="size-4" aria-hidden />
-            {t("members", { count: counts[id] ?? 0 })} · {languageName}
+            {t("members", { count: members.length })} · {languageName}
             {community.activity ? ` · ${ot(`options.activity.${community.activity}`)}` : ""}
           </p>
         )}

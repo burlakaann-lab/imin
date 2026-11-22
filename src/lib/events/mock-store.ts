@@ -34,6 +34,8 @@ export function mockEventsStore(): EventsStore {
     insertEvent: (e) => run((s) => s.insertEvent(e)),
     updateEvent: (id, p) => run((s) => s.updateEvent(id, p)),
     listAttendees: (id) => run((s) => s.listAttendees(id)),
+    listEventsByCommunity: (id) => run((s) => s.listEventsByCommunity(id)),
+    listAttendeesForEvents: (ids) => run((s) => s.listAttendeesForEvents(ids)),
     listUserAttendees: (id) => run((s) => s.listUserAttendees(id)),
     listPendingAttendees: () => run((s) => s.listPendingAttendees()),
     getAttendee: (id) => run((s) => s.getAttendee(id)),

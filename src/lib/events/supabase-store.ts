@@ -160,6 +160,35 @@ export function supabaseEventsStore(): EventsStore {
         contentType: data.image_type as string,
       };
     },
+    async listEventsByCommunity(communityId) {
+      const admin = db();
+      const { data, error } = await admin
+        .from("events")
+        .select("*")
+        .eq("community_id", communityId)
+        .order("starts_at");
+      fail("community events", error);
+      const ids = (data ?? []).map((e) => e.id as string);
+      if (!ids.length) return [];
+      const [venues, codes] = await Promise.all([
+        admin.from("event_venues").select("*").in("event_id", ids),
+        admin.from("event_secrets").select("*").in("event_id", ids),
+      ]);
+      const venueOf = new Map((venues.data ?? []).map((v) => [v.event_id as string, v as Row]));
+      const codeOf = new Map((codes.data ?? []).map((c) => [c.event_id as string, c as Row]));
+      return (data ?? []).map((e) =>
+        toEvent(e, venueOf.get(e.id as string), codeOf.get(e.id as string)),
+      );
+    },
+    async listAttendeesForEvents(eventIds) {
+      if (!eventIds.length) return [];
+      const { data, error } = await db()
+        .from("event_attendees")
+        .select("*")
+        .in("event_id", eventIds);
+      fail("attendees", error);
+      return (data ?? []).map(toAttendee);
+    },
     async listAttendees(eventId) {
       const { data, error } = await db()
         .from("event_attendees")
