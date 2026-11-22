@@ -92,13 +92,13 @@ function alcoholScore(a: ProfileData, b: ProfileData): number {
 }
 
 const WEIGHTS = {
-  activities: 30,
+  activities: 33,
   availability: 20,
   topics: 12,
   style: 12,
   goals: 10,
   matters: 6,
-  district: 5,
+  district: 2,
   alcohol: 5,
 };
 
