@@ -120,3 +120,19 @@ describe("rankCandidates", () => {
     expect(r.map((x) => x.id)).toEqual(["m", "z"]);
   });
 });
+
+describe("isEligible для людей зі спільної спільноти", () => {
+  it("не вимагає спільної мови й фото, але зберігає решту правил", () => {
+    const a = person();
+    const noLanguage = person({ languages: [{ code: "pl", level: "native" }], photos: [] });
+    expect(isEligible(a, noLanguage)).toBe(false);
+    expect(isEligible(a, noLanguage, { sharedCommunity: true })).toBe(true);
+    const kid = person({
+      birthDate: new Date(Date.now() - 10 * 365 * 24 * 3600_000).toISOString().slice(0, 10),
+    });
+    expect(isEligible(a, kid, { sharedCommunity: true })).toBe(false);
+    const womenOnly = person({ womenOnlyGroups: true, gender: "woman" });
+    expect(isEligible(person({ gender: "man" }), womenOnly, { sharedCommunity: true })).toBe(false);
+    expect(isEligible(a, person({ district: null }), { sharedCommunity: true })).toBe(false);
+  });
+});

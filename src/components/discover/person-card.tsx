@@ -19,12 +19,14 @@ export function PersonCard({
   reasons,
   languageNames,
   initialState,
+  canRequest = true,
 }: {
   card: PublicCard;
   score: number | null;
   reasons: MatchReason[];
   languageNames: string[];
   initialState: CardState;
+  canRequest?: boolean;
 }) {
   const t = useTranslations("discover");
   const ot = useTranslations("onboarding");
@@ -130,7 +132,12 @@ export function PersonCard({
           {t("openChat")}
         </Link>
       )}
-      {state === "none" && !open && (
+      {state === "none" && !canRequest && (
+        <p className="text-muted bg-bg rounded-xl px-4 py-2.5 text-center text-sm">
+          {t("cannotRequest")}
+        </p>
+      )}
+      {state === "none" && canRequest && !open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -139,7 +146,7 @@ export function PersonCard({
           {t("sayHi", { name: card.firstName })}
         </button>
       )}
-      {state === "none" && open && (
+      {state === "none" && canRequest && open && (
         <div className="flex flex-col gap-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold">{t("introLabel")}</span>

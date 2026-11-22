@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { PersonCard, type CardState } from "@/components/discover/person-card";
 import { sharesCommunity } from "@/lib/communities/service";
 import { getCommunitiesStore } from "@/lib/communities/store";
+import { isEligible } from "@/lib/matching/engine";
+import { getStore } from "@/lib/profile/store";
 import { requireOnboarded } from "@/lib/profile/guard";
 import { hiddenFrom } from "@/lib/safety/rules";
 import { getSafetyStore } from "@/lib/safety/store";
@@ -34,6 +36,8 @@ export default async function PersonPage(props: PageProps<"/people/[id]">) {
   const open = requests.find(
     (r) => otherParty(r, user.id) === id && ["pending", "accepted"].includes(effectiveStatus(r)),
   );
+  const mine = await (await getStore()).get(user.id);
+  const canRequest = isEligible(mine, profile, { sharedCommunity: true });
   const state: CardState = open ? (open.status as CardState) : "none";
 
   return (
@@ -52,6 +56,7 @@ export default async function PersonPage(props: PageProps<"/people/[id]">) {
           reasons={[]}
           languageNames={profile.languages.map((l) => names.of(l.code) ?? l.code)}
           initialState={state}
+          canRequest={canRequest}
         />
       </ul>
     </div>

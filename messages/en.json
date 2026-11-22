@@ -512,7 +512,8 @@
       "self": "That’s you.",
       "failed": "Could not send. Try again."
     },
-    "topics": "Topics"
+    "topics": "Topics",
+    "cannotRequest": "You can’t send a request to this person right now."
   },
   "requests": {
     "title": "Chats",

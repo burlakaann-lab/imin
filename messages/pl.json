@@ -512,7 +512,8 @@
       "self": "To Ty.",
       "failed": "Nie udało się wysłać. Spróbuj ponownie."
     },
-    "topics": "Tematy"
+    "topics": "Tematy",
+    "cannotRequest": "Nie możesz teraz wysłać zaproszenia tej osobie."
   },
   "requests": {
     "title": "Czaty",

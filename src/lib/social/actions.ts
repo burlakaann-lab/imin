@@ -9,6 +9,8 @@ import { isReaction, parseOutgoing, previewOf } from "@/lib/chat/rules";
 import type { Poll, ThreadResult } from "@/lib/chat/types";
 import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { requireActive } from "@/lib/safety/guard";
+import { sharesCommunity } from "@/lib/communities/service";
+import { getCommunitiesStore } from "@/lib/communities/store";
 import { isEligible } from "@/lib/matching/engine";
 import { eitherBlocked, messageRateExceeded } from "@/lib/safety/rules";
 import { getSafetyStore } from "@/lib/safety/store";
@@ -53,10 +55,11 @@ export async function sendRequestAction(
     social.requestsOf(user.id),
   ]);
   const safety = await getSafetyStore();
+  const shared = await sharesCommunity({ store: await getCommunitiesStore() }, user.id, targetId);
   if (
     !requiredStepsDone(mine) ||
     !theirs ||
-    !isEligible(mine, theirs) ||
+    !isEligible(mine, theirs, { sharedCommunity: shared }) ||
     eitherBlocked(await safety.blocksOf(user.id), user.id, targetId) ||
     (await safety.isSuspended(targetId))
   )

@@ -1,5 +1,4 @@
-import { isAdult } from "@/lib/profile/steps";
-import { isVisibleInMatching } from "@/lib/profile/steps";
+import { isAdult, isVisibleInMatching, requiredStepsDone } from "@/lib/profile/steps";
 import type { ProfileData } from "@/lib/profile/types";
 
 /** Найменший рівень мови, з яким двоє можуть порозумітися. */
@@ -33,10 +32,20 @@ export function commonLanguages(a: ProfileData, b: ProfileData): string[] {
  * Обидва видимі в підборі, дорослі, є мова для розмови,
  * а якщо жінка обрала «лише жіночі групи», показуємо їй лише жінок.
  */
-export function isEligible(viewer: ProfileData, candidate: ProfileData): boolean {
-  if (!isVisibleInMatching(viewer) || !isVisibleInMatching(candidate)) return false;
+export function isEligible(
+  viewer: ProfileData,
+  candidate: ProfileData,
+  options: { sharedCommunity?: boolean } = {},
+): boolean {
+  // Люди зі спільної спільноти вже в одному колі: для них не вимагаємо спільної мови й фото,
+  // але дорослість, заповнену анкету й вибір «лише жіночі групи» перевіряємо так само.
+  if (options.sharedCommunity) {
+    if (!requiredStepsDone(viewer) || !requiredStepsDone(candidate)) return false;
+  } else {
+    if (!isVisibleInMatching(viewer) || !isVisibleInMatching(candidate)) return false;
+    if (commonLanguages(viewer, candidate).length === 0) return false;
+  }
   if (!isAdult(viewer.birthDate) || !isAdult(candidate.birthDate)) return false;
-  if (commonLanguages(viewer, candidate).length === 0) return false;
   if (viewer.womenOnlyGroups && viewer.gender === "woman" && candidate.gender !== "woman")
     return false;
   if (candidate.womenOnlyGroups && candidate.gender === "woman" && viewer.gender !== "woman")
