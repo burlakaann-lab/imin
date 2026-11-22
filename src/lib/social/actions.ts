@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getChatExtrasStore } from "@/lib/chat/extras-store";
-import { parseOutgoing, previewOf } from "@/lib/chat/rules";
+import { isReaction, parseOutgoing, previewOf } from "@/lib/chat/rules";
 import type { Poll, ThreadResult } from "@/lib/chat/types";
 import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { requireActive } from "@/lib/safety/guard";
@@ -127,11 +127,12 @@ async function threadOf(userId: string, requestId: string): Promise<ThreadResult
   if (!chat) return { ok: false };
   const extras = await getChatExtrasStore();
   const messages = await chat.social.messages(userId, requestId);
-  const [reads, votes] = await Promise.all([
+  const [reads, votes, reactions] = await Promise.all([
     extras.reads("request", requestId),
     extras.votes(messages.filter((m) => m.poll).map((m) => m.id)),
+    extras.reactions(messages.map((m) => m.id)),
   ]);
-  return { ok: true, messages, reads, votes };
+  return { ok: true, messages, reads, votes, reactions };
 }
 
 export async function fetchThreadAction(requestId: string): Promise<ThreadResult> {
@@ -236,6 +237,24 @@ export async function voteRequestPollAction(
     )
       return { ok: false };
     await (await getChatExtrasStore()).setVote(messageId, user.id, option);
+    return await threadOf(user.id, requestId);
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function reactRequestAction(
+  requestId: string,
+  messageId: string,
+  emoji: string,
+): Promise<ThreadResult> {
+  const user = await me();
+  try {
+    const chat = await openChat(user.id, requestId);
+    const message = chat ? await chat.social.messageById(messageId) : null;
+    if (!chat || !message || message.requestId !== requestId || !isReaction(emoji))
+      return { ok: false };
+    await (await getChatExtrasStore()).toggleReaction(messageId, user.id, emoji);
     return await threadOf(user.id, requestId);
   } catch {
     return { ok: false };

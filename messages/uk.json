@@ -1081,6 +1081,8 @@
     "emoji": "Емоджі",
     "delivered": "✓ Доставлено",
     "readAll": "✓✓ Прочитано",
-    "readBy": "✓✓ Прочитали: {names}"
+    "readBy": "✓✓ Прочитали: {names}",
+    "react": "Реакція",
+    "reactionLabel": "{emoji} {count, plural, one {# людина} few {# людини} many {# людей} other {# людини}}"
   }
 }

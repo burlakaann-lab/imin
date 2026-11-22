@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseOutgoing, previewOf, readers } from "./rules";
+import { isReaction, parseOutgoing, previewOf, readers } from "./rules";
 
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0]);
 const existing = [{ id: "m1" }];
@@ -74,5 +74,13 @@ describe("previewOf", () => {
       }),
     ).toBe("📊 Where?");
     expect(previewOf({ body: "hi", imageType: null, poll: null })).toBe("hi");
+  });
+});
+
+describe("isReaction", () => {
+  it("приймає лише дозволені емоджі", () => {
+    expect(isReaction("👍")).toBe(true);
+    expect(isReaction("💩")).toBe(false);
+    expect(isReaction("<script>")).toBe(false);
   });
 });

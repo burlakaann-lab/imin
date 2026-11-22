@@ -123,6 +123,17 @@ test("створення, вступ, груповий чат, подія спі
   await expect(member.getByText("1 vote")).toBeVisible();
   await expect(member.getByText("✓✓ Read").first()).toBeVisible();
 
+  // Реакція: ставиться, показується з лічильником і знімається повторним натисканням.
+  await member.getByRole("button", { name: "React" }).first().click();
+  await member.getByRole("button", { name: "👍", exact: true }).click();
+  const thumbs = member.getByRole("button", { name: "👍 1 person" });
+  await expect(thumbs).toHaveAttribute("aria-pressed", "true");
+  await thumbs.click();
+  await expect(member.getByRole("button", { name: /👍 1/ })).toHaveCount(0);
+  await member.getByRole("button", { name: "React" }).first().click();
+  await member.getByRole("button", { name: "❤️", exact: true }).click();
+  await expect(member.getByRole("button", { name: "❤️ 1 person" })).toBeVisible();
+
   // Фото в чаті: учасник бачить, сторонній ні.
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",

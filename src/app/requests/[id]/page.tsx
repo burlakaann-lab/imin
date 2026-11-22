@@ -22,8 +22,13 @@ export default async function ChatPage(props: PageProps<"/requests/[id]">) {
   const initialThread = async (requestId: string) => {
     const result = await fetchThreadAction(requestId);
     return result.ok
-      ? { messages: result.messages, reads: result.reads, votes: result.votes }
-      : { messages: [], reads: {}, votes: {} };
+      ? {
+          messages: result.messages,
+          reads: result.reads,
+          votes: result.votes,
+          reactions: result.reactions,
+        }
+      : { messages: [], reads: {}, votes: {}, reactions: {} };
   };
   const otherId = otherParty(request, user.id);
   const other = await social.profileOf(otherId);

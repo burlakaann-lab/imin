@@ -8,13 +8,19 @@ const FILE = path.join(DIR, "mock-chat-extras.json");
 type Data = {
   reads: Record<string, Record<string, string>>;
   votes: Record<string, Record<string, number>>;
+  reactions: Record<string, Record<string, string[]>>;
 };
 
 async function load(): Promise<Data> {
   try {
-    return { reads: {}, votes: {}, ...(JSON.parse(await readFile(FILE, "utf8")) as Partial<Data>) };
+    return {
+      reads: {},
+      votes: {},
+      reactions: {},
+      ...(JSON.parse(await readFile(FILE, "utf8")) as Partial<Data>),
+    };
   } catch {
-    return { reads: {}, votes: {} };
+    return { reads: {}, votes: {}, reactions: {} };
   }
 }
 
@@ -41,6 +47,22 @@ export function mockChatExtras(): ChatExtrasStore {
     async setVote(messageId, userId, option) {
       const data = await load();
       (data.votes[messageId] ??= {})[userId] = option;
+      await save(data);
+    },
+    async reactions(messageIds) {
+      const { reactions } = await load();
+      return Object.fromEntries(
+        messageIds.filter((id) => reactions[id]).map((id) => [id, reactions[id]]),
+      );
+    },
+    async toggleReaction(messageId, userId, emoji) {
+      const data = await load();
+      const byEmoji = (data.reactions[messageId] ??= {});
+      const users = byEmoji[emoji] ?? [];
+      byEmoji[emoji] = users.includes(userId)
+        ? users.filter((u) => u !== userId)
+        : [...users, userId];
+      if (byEmoji[emoji].length === 0) delete byEmoji[emoji];
       await save(data);
     },
     async saveImage(messageId, image) {

@@ -1081,6 +1081,8 @@
     "emoji": "Emoji",
     "delivered": "✓ Delivered",
     "readAll": "✓✓ Read",
-    "readBy": "✓✓ Read by {names}"
+    "readBy": "✓✓ Read by {names}",
+    "react": "React",
+    "reactionLabel": "{emoji} {count, plural, one {# person} other {# people}}"
   }
 }

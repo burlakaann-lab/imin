@@ -7,6 +7,10 @@ export const POLL_OPTION_MAX = 80;
 export const POLL_MIN_OPTIONS = 2;
 export const POLL_MAX_OPTIONS = 6;
 
+/** Реакції, які можна поставити. Інші сервер відхиляє. */
+export const REACTIONS = ["👍", "❤️", "😂", "😮", "🙏", "🔥"] as const;
+export const isReaction = (emoji: string) => (REACTIONS as readonly string[]).includes(emoji);
+
 export type OutgoingInput = {
   body: string;
   replyTo?: string | null;

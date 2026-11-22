@@ -186,7 +186,7 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
             meId={user.id}
             names={names}
             memberIds={members.map((m) => m.userId)}
-            initial={thread ?? { messages: [], reads: {}, votes: {} }}
+            initial={thread ?? { messages: [], reads: {}, votes: {}, reactions: {} }}
           />
         </>
       )}

@@ -19,6 +19,8 @@ export type ThreadSnapshot = {
   messages: ThreadMessage[];
   reads: Record<string, string>; // id людини, коли востаннє відкривала чат
   votes: Record<string, Record<string, number>>;
+  /** id повідомлення, емоджі, хто поставив. */
+  reactions: Record<string, Record<string, string[]>>;
 };
 
 export type ThreadResult = ({ ok: true } & ThreadSnapshot) | { ok: false };

@@ -5,6 +5,7 @@ import { Thread } from "@/components/chat/thread";
 import {
   fetchGroupThreadAction,
   markGroupReadAction,
+  reactGroupAction,
   sendGroupMessageAction,
   voteGroupPollAction,
 } from "@/lib/communities/actions";
@@ -40,6 +41,7 @@ export function GroupChat({
       fetchThread={fetchGroupThreadAction.bind(null, communityId)}
       send={sendGroupMessageAction.bind(null, communityId)}
       vote={voteGroupPollAction.bind(null, communityId)}
+      react={reactGroupAction.bind(null, communityId)}
       markRead={markGroupReadAction.bind(null, communityId)}
       realtime={{
         messagesTable: "community_messages",

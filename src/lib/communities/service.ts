@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { parseOutgoing, type OutgoingInput } from "@/lib/chat/rules";
+import { isReaction, parseOutgoing, type OutgoingInput } from "@/lib/chat/rules";
 import type { ChatExtrasStore } from "@/lib/chat/extras-store";
 import type { ThreadSnapshot } from "@/lib/chat/types";
 import {
@@ -113,11 +113,12 @@ export async function readThread(
 ): Promise<ThreadSnapshot | null> {
   const messages = await readMessages(d, args);
   if (!messages) return null;
-  const [reads, votes] = await Promise.all([
+  const [reads, votes, reactions] = await Promise.all([
     d.extras.reads("community", args.communityId),
     d.extras.votes(messages.filter((m) => m.poll).map((m) => m.id)),
+    d.extras.reactions(messages.map((m) => m.id)),
   ]);
-  return { messages, reads, votes };
+  return { messages, reads, votes, reactions };
 }
 
 export async function markThreadRead(
@@ -155,4 +156,17 @@ export async function sharesCommunity(d: Deps, a: string, b: string) {
   ]);
   const ids = new Set(mine.map((m) => m.communityId));
   return theirs.some((m) => ids.has(m.communityId));
+}
+
+export async function reactToMessage(
+  d: Deps & { extras: ChatExtrasStore },
+  args: { userId: string; communityId: string; messageId: string; emoji: string },
+) {
+  if (!isReaction(args.emoji)) return { ok: false as const };
+  if (!isMember(await d.store.members(args.communityId), args.userId))
+    return { ok: false as const };
+  const message = await d.store.getMessage(args.messageId);
+  if (!message || message.communityId !== args.communityId) return { ok: false as const };
+  await d.extras.toggleReaction(args.messageId, args.userId, args.emoji);
+  return { ok: true as const };
 }

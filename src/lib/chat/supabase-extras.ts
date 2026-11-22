@@ -46,6 +46,41 @@ export function supabaseChatExtras(): ChatExtrasStore {
         .upsert({ message_id: messageId, user_id: userId, option });
       fail("poll vote", error);
     },
+    async reactions(messageIds) {
+      if (!messageIds.length) return {};
+      const { data, error } = await db()
+        .from("message_reactions")
+        .select("message_id, user_id, emoji")
+        .in("message_id", messageIds);
+      fail("reactions", error);
+      const out: Record<string, Record<string, string[]>> = {};
+      for (const r of data ?? []) {
+        const byEmoji = (out[r.message_id as string] ??= {});
+        (byEmoji[r.emoji as string] ??= []).push(r.user_id as string);
+      }
+      return out;
+    },
+    async toggleReaction(messageId, userId, emoji) {
+      const admin = db();
+      const { data } = await admin
+        .from("message_reactions")
+        .select("message_id")
+        .eq("message_id", messageId)
+        .eq("user_id", userId)
+        .eq("emoji", emoji)
+        .maybeSingle();
+      const { error } = data
+        ? await admin
+            .from("message_reactions")
+            .delete()
+            .eq("message_id", messageId)
+            .eq("user_id", userId)
+            .eq("emoji", emoji)
+        : await admin
+            .from("message_reactions")
+            .insert({ message_id: messageId, user_id: userId, emoji });
+      fail("toggle reaction", error);
+    },
     async saveImage(messageId, image) {
       const { error } = await db()
         .storage.from(BUCKET)

@@ -6,6 +6,7 @@ import type { ThreadSnapshot } from "@/lib/chat/types";
 import {
   fetchThreadAction,
   markRequestReadAction,
+  reactRequestAction,
   sendMessageAction,
   voteRequestPollAction,
 } from "@/lib/social/actions";
@@ -44,6 +45,7 @@ export function ChatView({
       fetchThread={fetchThreadAction.bind(null, requestId)}
       send={sendMessageAction.bind(null, requestId)}
       vote={voteRequestPollAction.bind(null, requestId)}
+      react={reactRequestAction.bind(null, requestId)}
       markRead={markRequestReadAction.bind(null, requestId)}
       realtime={{ messagesTable: "messages", messagesColumn: "request_id", scopeId: requestId }}
       extra={(m) => (

@@ -7,6 +7,9 @@ export interface ChatExtrasStore {
   markRead(scope: ChatScope, scopeId: string, userId: string, at: string): Promise<void>;
   votes(messageIds: string[]): Promise<Record<string, Record<string, number>>>;
   setVote(messageId: string, userId: string, option: number): Promise<void>;
+  reactions(messageIds: string[]): Promise<Record<string, Record<string, string[]>>>;
+  /** Ставить реакцію або знімає, якщо така вже є. */
+  toggleReaction(messageId: string, userId: string, emoji: string): Promise<void>;
   saveImage(messageId: string, image: ChatImage): Promise<void>;
   readImage(messageId: string, contentType: string): Promise<ChatImage | null>;
 }

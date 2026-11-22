@@ -10,6 +10,7 @@ import {
   POLL_QUESTION_MAX,
   previewOf,
   readers,
+  REACTIONS,
 } from "@/lib/chat/rules";
 import type { ThreadMessage, ThreadResult, ThreadSnapshot } from "@/lib/chat/types";
 import { useRealtimeInserts } from "@/lib/supabase/use-realtime-inserts";
@@ -67,6 +68,7 @@ export type ThreadProps = {
   fetchThread: () => Promise<ThreadResult>;
   send: (formData: FormData) => Promise<ThreadResult>;
   vote: (messageId: string, option: number) => Promise<ThreadResult>;
+  react: (messageId: string, emoji: string) => Promise<ThreadResult>;
   markRead: () => Promise<void>;
   realtime: { messagesTable: string; messagesColumn: string; scopeId: string };
   /** Додатковий вміст під чужим повідомленням, наприклад скарга. */
@@ -83,6 +85,7 @@ export function Thread(props: ThreadProps) {
   const [replyTo, setReplyTo] = useState<ThreadMessage | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [reactingTo, setReactingTo] = useState<string | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
@@ -159,6 +162,11 @@ export function Thread(props: ThreadProps) {
 
   function castVote(messageId: string, option: number) {
     start(async () => void apply(await props.vote(messageId, option)));
+  }
+
+  function react(messageId: string, emoji: string) {
+    setReactingTo(null);
+    start(async () => void apply(await props.react(messageId, emoji)));
   }
 
   function status(m: ThreadMessage) {
@@ -263,9 +271,57 @@ export function Thread(props: ThreadProps) {
                   m.body && <span className="whitespace-pre-wrap">{m.body}</span>
                 )}
               </div>
+              {Object.keys(snap.reactions[m.id] ?? {}).length > 0 && (
+                <div className={`flex flex-wrap gap-1 ${mine ? "justify-end" : ""}`}>
+                  {Object.entries(snap.reactions[m.id]).map(([emoji, users]) => {
+                    const on = users.includes(meId);
+                    return (
+                      <button
+                        key={emoji}
+                        type="button"
+                        aria-pressed={on}
+                        aria-label={t("reactionLabel", { emoji, count: users.length })}
+                        onClick={() => react(m.id, emoji)}
+                        className={`rounded-full border px-2 py-0.5 text-xs ${
+                          on ? "border-primary bg-primary/15 font-bold" : "border-border bg-surface"
+                        }`}
+                      >
+                        {emoji} {users.length}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {reactingTo === m.id && (
+                <div
+                  className={`bg-surface border-border flex gap-1 rounded-full border px-2 py-1 ${mine ? "self-end" : "self-start"}`}
+                  role="group"
+                  aria-label={t("react")}
+                >
+                  {REACTIONS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => react(m.id, emoji)}
+                      className="rounded-full p-1 text-lg hover:bg-black/5"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div
                 className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${mine ? "justify-end" : ""}`}
               >
+                <button
+                  type="button"
+                  aria-expanded={reactingTo === m.id}
+                  onClick={() => setReactingTo(reactingTo === m.id ? null : m.id)}
+                  className="text-muted inline-flex items-center gap-1 font-medium"
+                >
+                  <Smile className="size-3.5" aria-hidden />
+                  {t("react")}
+                </button>
                 <button
                   type="button"
                   onClick={() => {

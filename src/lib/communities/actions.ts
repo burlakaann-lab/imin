@@ -15,6 +15,7 @@ import {
   leaveCommunity,
   markThreadRead,
   postRichMessage,
+  reactToMessage,
   readThread,
   removeMember,
   votePoll,
@@ -148,5 +149,21 @@ export async function voteGroupPollAction(
     option,
   });
   if (!voted.ok) return { ok: false };
+  return snapshot(user.id, communityId);
+}
+
+export async function reactGroupAction(
+  communityId: string,
+  messageId: string,
+  emoji: string,
+): Promise<ThreadResult> {
+  const user = await me();
+  const done = await reactToMessage(await threadDeps(), {
+    userId: user.id,
+    communityId,
+    messageId,
+    emoji,
+  });
+  if (!done.ok) return { ok: false };
   return snapshot(user.id, communityId);
 }
