@@ -37,7 +37,11 @@ function errorKey(error: { code?: string; message?: string }): string {
   if (code === "invalid_credentials") return "invalidCredentials";
   if (code === "email_not_confirmed") return "emailNotConfirmed";
   if (code === "user_already_exists" || code === "email_exists") return "emailTaken";
-  if (code === "over_request_rate_limit" || code === "over_sms_send_rate_limit")
+  if (
+    code === "over_request_rate_limit" ||
+    code === "over_sms_send_rate_limit" ||
+    code === "over_email_send_rate_limit"
+  )
     return "rateLimited";
   if (code === "otp_expired" || code === "invalid_otp") return "wrongCode";
   if (code === "phone_exists") return "phoneTaken";
