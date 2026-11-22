@@ -4,6 +4,8 @@ import type { ChatImage, ChatScope } from "./types";
 /** Спільне для всіх чатів: статуси прочитання, голоси й файли фото. Права перевіряє той, хто викликає. */
 export interface ChatExtrasStore {
   reads(scope: ChatScope, scopeId: string): Promise<Record<string, string>>;
+  /** Коли людина востаннє відкривала кожен свій чат цього типу: id чату → час. */
+  readsOfUser(scope: ChatScope, userId: string): Promise<Record<string, string>>;
   markRead(scope: ChatScope, scopeId: string, userId: string, at: string): Promise<void>;
   votes(messageIds: string[]): Promise<Record<string, Record<string, number>>>;
   setVote(messageId: string, userId: string, option: number): Promise<void>;

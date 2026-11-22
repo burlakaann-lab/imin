@@ -117,6 +117,23 @@ export function supabaseNotificationsStore(): NotificationsStore {
         .maybeSingle();
       return data ? toNotification(data) : null;
     },
+    async deleteByDedupe(userId, key) {
+      const { error } = await db()
+        .from("notifications")
+        .delete()
+        .eq("user_id", userId)
+        .eq("dedupe_key", key);
+      if (error) throw new Error(`delete notification: ${error.message}`);
+    },
+    async markReadByUrl(userId, url, now) {
+      const { error } = await db()
+        .from("notifications")
+        .update({ read_at: now })
+        .eq("user_id", userId)
+        .eq("url", url)
+        .is("read_at", null);
+      if (error) throw new Error(`mark read by url: ${error.message}`);
+    },
     async listDue(now, limit) {
       const { data, error } = await db()
         .from("notifications")

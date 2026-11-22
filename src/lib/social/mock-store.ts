@@ -58,6 +58,13 @@ export function mockSocialStore(): SocialStore {
       if (!request || !involves(request, userId) || request.status !== "accepted") return [];
       return (db.messages ?? []).filter((m) => m.requestId === requestId);
     },
+    async recentMessages(_userId, requestIds, limit) {
+      const ids = new Set(requestIds);
+      return ((await readDb()).messages ?? [])
+        .filter((m) => ids.has(m.requestId))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, limit);
+    },
     async messageById(id) {
       return ((await readDb()).messages ?? []).find((m) => m.id === id) ?? null;
     },

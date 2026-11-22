@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Plus, Users } from "lucide-react";
 import { getCommunitiesStore } from "@/lib/communities/store";
+import { getChatExtrasStore } from "@/lib/chat/extras-store";
+import { RECENT_LIMIT, summarize } from "@/lib/chat/unread";
 import { requireOnboarded } from "@/lib/profile/guard";
 
 export default async function CommunitiesPage() {
@@ -15,6 +17,11 @@ export default async function CommunitiesPage() {
     store.userMemberships(user.id),
   ]);
   const joined = new Set(mine.map((m) => m.communityId));
+  const [recent, reads] = await Promise.all([
+    store.recentMessages([...joined], RECENT_LIMIT),
+    getChatExtrasStore().then((x) => x.readsOfUser("community", user.id)),
+  ]);
+  const unread = summarize(recent, (m) => m.communityId, reads, user.id);
 
   return (
     <div className="flex flex-col gap-5">
@@ -40,6 +47,14 @@ export default async function CommunitiesPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <h2 className="font-display text-xl leading-tight font-extrabold">{c.name}</h2>
+                {Boolean(unread.get(c.id)?.unread) && (
+                  <span
+                    data-testid="community-unread"
+                    className="shrink-0 rounded-full bg-red-600 px-2 text-xs leading-5 font-bold text-white"
+                  >
+                    {unread.get(c.id)!.unread > 99 ? "99+" : unread.get(c.id)!.unread}
+                  </span>
+                )}
                 {joined.has(c.id) && (
                   <span className="bg-mint text-mint-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold">
                     {t("joined")}

@@ -10,7 +10,7 @@
     "findSomeone": "Znajdź kogoś do…",
     "eventsToday": "W tym tygodniu",
     "eventsEmpty": "Na razie nie ma wydarzeń w pobliżu. Stwórz pierwsze.",
-    "foundersBanner": "Oferta dla założycieli: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące. Zostało miejsc: {left}.",
+    "foundersBanner": "Oferta specjalna: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące. Zostało miejsc: {left}.",
     "upgrade": "Przejdź na Premium",
     "premiumActive": "Premium jest aktywne",
     "allEvents": "Wszystkie wydarzenia"
@@ -21,7 +21,8 @@
     "requests": "Czaty",
     "communities": "Społeczności",
     "me": "Ja",
-    "main": "Główna nawigacja"
+    "main": "Główna nawigacja",
+    "unread": "nowych: {count}"
   },
   "common": {
     "language": "Język",
@@ -525,7 +526,10 @@
     "decline": "Odrzuć",
     "cancelRequest": "Anuluj prośbę",
     "waiting": "Czeka na odpowiedź",
-    "expiresIn": "wygasa za {hours} godz."
+    "expiresIn": "wygasa za {hours} godz.",
+    "you": "Ty: ",
+    "noMessages": "Brak wiadomości",
+    "newBadge": "Nowe: {count}"
   },
   "chat": {
     "back": "Wróć do czatów",
@@ -552,7 +556,8 @@
       "price": "Cena",
       "any": "Dowolne",
       "free": "Darmowe",
-      "paid": "Płatne"
+      "paid": "Płatne",
+      "language": "Język spotkania"
     },
     "card": {
       "spotsLeft": "Wolnych miejsc: {count}",
@@ -566,7 +571,7 @@
       "where": "Gdzie",
       "venueHidden": "Adres zobaczysz po zapisaniu się.",
       "host": "Organizator",
-      "language": "Język",
+      "language": "Główny język spotkania",
       "spots": "Miejsca",
       "cancelledBanner": "To wydarzenie zostało odwołane.",
       "back": "Wszystkie wydarzenia",
@@ -654,7 +659,7 @@
       "startsLocal": "Start (czas warszawski)",
       "duration": "Czas trwania (minuty)",
       "capacity": "Liczba miejsc",
-      "language": "Język",
+      "language": "Główny język rozmów na spotkaniu",
       "price": "Cena biletu (zł)",
       "priceHint": "Zostaw puste lub wpisz 0 dla darmowego spotkania z kaucją 20 zł.",
       "submit": "Opublikuj wydarzenie",
@@ -739,8 +744,8 @@
       "filters": "Zaawansowane filtry i priorytetowe wyświetlanie"
     },
     "compare": "Plan darmowy: {events} darmowe wydarzenia miesięcznie, {requests} aktywna prośba, {matches} dopasowań dziennie. Wydarzenia płatne nie wliczają się do limitu.",
-    "foundersLeft": "Oferta dla założycieli: zostało {left} z {limit} miejsc. Uzupełnij profil, żeby dostać Premium za darmo na 3 miesiące.",
-    "founderBadge": "Jesteś założycielem nr {no}. Premium za darmo przez {months} miesiące.",
+    "foundersLeft": "Oferta specjalna: zostało {left} z {limit} miejsc. Uzupełnij profil, żeby dostać Premium za darmo na 3 miesiące.",
+    "founderBadge": "Jesteś w gronie pierwszych {limit}: Premium za darmo przez {months} miesiące.",
     "activeUntil": "Premium jest aktywne do {date}",
     "activeForever": "Premium jest aktywne",
     "subscribe": "Włącz Premium · {price} zł / miesiąc",
@@ -889,7 +894,8 @@
     },
     "reminder": {
       "text": "Spotykasz kogoś nowego? Wybierz publiczne miejsce i powiedz znajomej osobie, gdzie będziesz.",
-      "link": "Zasady bezpieczeństwa"
+      "link": "Zasady bezpieczeństwa",
+      "close": "Zamknij"
     },
     "tips": {
       "title": "Zasady bezpieczeństwa",
@@ -1084,6 +1090,11 @@
     "readAll": "✓✓ Przeczytano",
     "readBy": "✓✓ Przeczytali: {names}",
     "react": "Zareaguj",
-    "reactionLabel": "{emoji} {count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
+    "reactionLabel": "{emoji} {count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
+    "planMeetup": "Zaplanuj spotkanie",
+    "planQuestion": "Kiedy się spotkamy?",
+    "planOptions": ["W ten weekend", "W przyszłym tygodniu", "Inny termin, napiszę"],
+    "createEvent": "Utwórz wydarzenie",
+    "close": "Zamknij"
   }
 }

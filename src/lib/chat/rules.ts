@@ -75,3 +75,6 @@ export function previewOf(m: Pick<ThreadMessage, "body" | "imageType" | "poll">)
   if (m.imageType) return m.body ? `📷 ${m.body}` : "📷";
   return m.body;
 }
+
+/** Початок id вступного повідомлення з запиту: його не можна цитувати чи ставити реакції. */
+export const INTRO_PREFIX = "intro:";

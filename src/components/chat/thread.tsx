@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { CornerUpLeft, ImagePlus, BarChart3, Smile, X } from "lucide-react";
+import Link from "next/link";
+import { CalendarPlus, CornerUpLeft, ImagePlus, BarChart3, Smile, X } from "lucide-react";
 import {
+  INTRO_PREFIX,
   MESSAGE_MAX,
   POLL_MAX_OPTIONS,
   POLL_OPTION_MAX,
@@ -94,7 +96,7 @@ export function Thread(props: ThreadProps) {
   const [pending, start] = useTransition();
   const end = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const textInput = useRef<HTMLInputElement>(null);
+  const textInput = useRef<HTMLTextAreaElement>(null);
 
   const apply = (result: ThreadResult) => {
     if (result.ok) setSnap((prev) => (same(prev, result) ? prev : result));
@@ -126,6 +128,21 @@ export function Thread(props: ThreadProps) {
   const pollOptions = options.map((o) => o.trim()).filter(Boolean);
   const pollReady = pollOpen && question.trim().length >= 3 && pollOptions.length >= 2;
   const canSend = pollOpen ? pollReady : Boolean(text.trim() || file);
+
+  // Поле росте разом з текстом, щоб довге повідомлення було видно цілим.
+  useEffect(() => {
+    const el = textInput.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [text]);
+
+  function planMeetup() {
+    setQuestion(t("planQuestion"));
+    setOptions([...t.raw("planOptions")] as string[]);
+    setPollOpen(true);
+    setEmojiOpen(false);
+  }
 
   async function pickFile(picked: File | null) {
     setError(null);
@@ -214,6 +231,7 @@ export function Thread(props: ThreadProps) {
           const quoted = m.replyTo ? byId.get(m.replyTo) : null;
           const votes = snap.votes[m.id] ?? {};
           const total = Object.keys(votes).length;
+          const intro = m.id.startsWith(INTRO_PREFIX);
           return (
             <li
               key={m.id}
@@ -333,26 +351,30 @@ export function Thread(props: ThreadProps) {
               <div
                 className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${mine ? "justify-end" : ""}`}
               >
-                <button
-                  type="button"
-                  aria-expanded={reactingTo === m.id}
-                  onClick={() => setReactingTo(reactingTo === m.id ? null : m.id)}
-                  className="text-muted inline-flex items-center gap-1 font-medium"
-                >
-                  <Smile className="size-3.5" aria-hidden />
-                  {t("react")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReplyTo(m);
-                    textInput.current?.focus();
-                  }}
-                  className="text-muted inline-flex items-center gap-1 font-medium"
-                >
-                  <CornerUpLeft className="size-3.5" aria-hidden />
-                  {t("reply")}
-                </button>
+                {!intro && (
+                  <>
+                    <button
+                      type="button"
+                      aria-expanded={reactingTo === m.id}
+                      onClick={() => setReactingTo(reactingTo === m.id ? null : m.id)}
+                      className="text-muted inline-flex items-center gap-1 font-medium"
+                    >
+                      <Smile className="size-3.5" aria-hidden />
+                      {t("react")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReplyTo(m);
+                        textInput.current?.focus();
+                      }}
+                      className="text-muted inline-flex items-center gap-1 font-medium"
+                    >
+                      <CornerUpLeft className="size-3.5" aria-hidden />
+                      {t("reply")}
+                    </button>
+                  </>
+                )}
                 {mine && <span className="text-muted">{status(m)}</span>}
                 {!mine && props.extra?.(m)}
               </div>
@@ -458,12 +480,29 @@ export function Thread(props: ThreadProps) {
         </p>
       )}
 
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={planMeetup}
+          className="bg-accent-soft text-accent-ink inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold"
+        >
+          <CalendarPlus className="size-4" aria-hidden />
+          {t("planMeetup")}
+        </button>
+        <Link
+          href="/events/new"
+          className="border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold"
+        >
+          {t("createEvent")}
+        </Link>
+      </div>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
-        className="flex items-center gap-1.5"
+        className="flex items-end gap-1.5"
       >
         <button
           type="button"
@@ -500,20 +539,28 @@ export function Thread(props: ThreadProps) {
         >
           <BarChart3 className="size-5" aria-hidden />
         </button>
-        <input
+        <textarea
           ref={textInput}
           value={text}
+          rows={1}
           maxLength={MESSAGE_MAX}
           disabled={pollOpen}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter надсилає, Shift+Enter переносить рядок.
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
           placeholder={labels.placeholder}
           aria-label={labels.placeholder}
-          className="border-border bg-surface min-w-0 flex-1 rounded-xl border px-4 py-3 text-base disabled:opacity-50"
+          className="border-border bg-surface max-h-40 min-w-0 flex-1 resize-none rounded-xl border px-4 py-3 text-base disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={pending || !canSend}
-          className="bg-primary text-primary-ink rounded-xl px-5 py-3 font-semibold disabled:opacity-50"
+          className="bg-primary text-primary-ink self-end rounded-xl px-5 py-3 font-semibold disabled:opacity-50"
         >
           {labels.send}
         </button>

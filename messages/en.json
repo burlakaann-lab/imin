@@ -10,7 +10,7 @@
     "findSomeone": "Find someone for…",
     "eventsToday": "Coming up this week",
     "eventsEmpty": "No events nearby yet. Create the first one.",
-    "foundersBanner": "Founding member offer: the first 200 people in Warsaw get Premium free for 3 months. {left} spots left.",
+    "foundersBanner": "Special offer: the first 200 people in Warsaw get Premium free for 3 months. {left} spots left.",
     "upgrade": "Upgrade to Premium",
     "premiumActive": "Premium is active",
     "allEvents": "All events"
@@ -21,7 +21,8 @@
     "requests": "Chats",
     "communities": "Communities",
     "me": "Me",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "unread": "{count} new"
   },
   "common": {
     "language": "Language",
@@ -525,7 +526,10 @@
     "decline": "Decline",
     "cancelRequest": "Cancel request",
     "waiting": "Waiting for an answer",
-    "expiresIn": "expires in {hours} h"
+    "expiresIn": "expires in {hours} h",
+    "you": "You: ",
+    "noMessages": "No messages yet",
+    "newBadge": "New: {count}"
   },
   "chat": {
     "back": "Back to chats",
@@ -552,7 +556,8 @@
       "price": "Price",
       "any": "Any",
       "free": "Free",
-      "paid": "Paid"
+      "paid": "Paid",
+      "language": "Meetup language"
     },
     "card": {
       "spotsLeft": "{count} spots left",
@@ -566,7 +571,7 @@
       "where": "Where",
       "venueHidden": "The address is shown after you join.",
       "host": "Host",
-      "language": "Language",
+      "language": "Main language of the meetup",
       "spots": "Spots",
       "cancelledBanner": "This event was cancelled.",
       "back": "All events",
@@ -654,7 +659,7 @@
       "startsLocal": "Start (Warsaw time)",
       "duration": "Duration (minutes)",
       "capacity": "Spots",
-      "language": "Language",
+      "language": "Main language spoken at the meetup",
       "price": "Ticket price (zł)",
       "priceHint": "Leave empty or 0 for a free meetup with a 20 zł deposit.",
       "submit": "Publish event",
@@ -739,8 +744,8 @@
       "filters": "Advanced filters and priority placement"
     },
     "compare": "Free plan: {events} free events a month, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
-    "foundersLeft": "Founding member offer: {left} of {limit} spots left. Complete your profile to get Premium free for 3 months.",
-    "founderBadge": "You’re founding member #{no}. Premium is free for {months} months.",
+    "foundersLeft": "Special offer: {left} of {limit} spots left. Complete your profile to get Premium free for 3 months.",
+    "founderBadge": "You’re among the first {limit}: Premium is free for {months} months.",
     "activeUntil": "Premium is active until {date}",
     "activeForever": "Premium is active",
     "subscribe": "Start Premium · {price} zł / month",
@@ -889,7 +894,8 @@
     },
     "reminder": {
       "text": "Meeting someone new? Choose a public place and tell a friend where you’ll be.",
-      "link": "Safety tips"
+      "link": "Safety tips",
+      "close": "Close"
     },
     "tips": {
       "title": "Safety tips",
@@ -1084,6 +1090,11 @@
     "readAll": "✓✓ Read",
     "readBy": "✓✓ Read by {names}",
     "react": "React",
-    "reactionLabel": "{emoji} {count, plural, one {# person} other {# people}}"
+    "reactionLabel": "{emoji} {count, plural, one {# person} other {# people}}",
+    "planMeetup": "Plan a meetup",
+    "planQuestion": "When shall we meet?",
+    "planOptions": ["This weekend", "Next week", "Another time, I’ll write"],
+    "createEvent": "Create an event",
+    "close": "Close"
   }
 }

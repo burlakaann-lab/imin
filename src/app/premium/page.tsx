@@ -45,7 +45,7 @@ export default async function PremiumPage() {
           className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium"
           data-testid="founder-badge"
         >
-          {t("founderBadge", { no: account.founderNo, months: FOUNDERS.premiumMonths })}
+          {t("founderBadge", { limit: FOUNDERS.limit, months: FOUNDERS.premiumMonths })}
         </p>
       )}
       {active ? (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Plus } from "lucide-react";
 import { EventCard } from "@/components/events/event-card";
-import { ACTIVITIES, DISTRICTS } from "@/config/taxonomy";
+import { ACTIVITIES, DISTRICTS, LANGUAGE_CODES } from "@/config/taxonomy";
 import { formatWarsaw } from "@/lib/events/time";
 import { isFree, spotsLeft } from "@/lib/events/rules";
 import { getEventsStore } from "@/lib/events/store";
@@ -21,11 +21,13 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const activity = pick("activity");
   const district = pick("district");
   const price = pick("price");
+  const language = pick("language");
   const sort = pick("sort") === "forYou" ? "forYou" : "soon";
 
   const t = await getTranslations("events");
   const ot = await getTranslations("onboarding");
   const locale = await getLocale();
+  const languageNames = new Intl.DisplayNames([locale], { type: "language" });
   const store = await getEventsStore();
   const now = nowMs();
   const all = (await store.listEvents()).filter(
@@ -40,6 +42,7 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const events = all
     .filter((e) => !activity || e.activity === activity)
     .filter((e) => !district || e.district === district)
+    .filter((e) => !language || e.language === language)
     .filter((e) => !price || (price === "free" ? isFree(e) : !isFree(e)))
     .sort((a, b) =>
       sort === "forYou"
@@ -104,6 +107,21 @@ export default async function EventsPage(props: PageProps<"/events">) {
           {DISTRICTS.map((d) => (
             <option key={d} value={d}>
               {ot(`options.district.${d}`)}
+            </option>
+          ))}
+        </select>
+        <select
+          name="language"
+          defaultValue={language}
+          className={select}
+          aria-label={t("filters.language")}
+        >
+          <option value="">
+            {t("filters.language")}: {t("filters.any")}
+          </option>
+          {LANGUAGE_CODES.map((c) => (
+            <option key={c} value={c}>
+              {languageNames.of(c) ?? c}
             </option>
           ))}
         </select>

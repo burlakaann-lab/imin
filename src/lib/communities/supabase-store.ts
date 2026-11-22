@@ -126,6 +126,17 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
       fail("messages", error);
       return (data ?? []).map(toMessage);
     },
+    async recentMessages(communityIds, limit) {
+      if (!communityIds.length) return [];
+      const { data, error } = await db()
+        .from("community_messages")
+        .select("*")
+        .in("community_id", communityIds)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      fail("recent messages", error);
+      return (data ?? []).map(toMessage);
+    },
     async getMessage(id) {
       const { data } = await db().from("community_messages").select("*").eq("id", id).maybeSingle();
       return data ? toMessage(data) : null;

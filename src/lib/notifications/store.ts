@@ -14,6 +14,10 @@ export interface NotificationsStore {
     patch: Pick<Notification, "params" | "createdAt" | "deliverAfter">,
   ): Promise<Notification>;
   findByDedupe(userId: string, key: string): Promise<Notification | null>;
+  /** Прибирає сповіщення зовсім, наприклад про запит, який скасували. */
+  deleteByDedupe(userId: string, key: string): Promise<void>;
+  /** Позначає прочитаними сповіщення, що ведуть на цю сторінку (людина вже там). */
+  markReadByUrl(userId: string, url: string, now: string): Promise<void>;
   /** Сповіщення, яким пора надсилати push: deliverAfter настав, push ще не відправлено. */
   listDue(now: string, limit: number): Promise<Notification[]>;
   markPushSent(id: string, now: string): Promise<void>;

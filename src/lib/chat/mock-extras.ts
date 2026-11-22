@@ -35,6 +35,14 @@ export function mockChatExtras(): ChatExtrasStore {
     async reads(scope, scopeId) {
       return (await load()).reads[`${scope}:${scopeId}`] ?? {};
     },
+    async readsOfUser(scope, userId) {
+      const { reads } = await load();
+      const out: Record<string, string> = {};
+      for (const [key, byUser] of Object.entries(reads))
+        if (key.startsWith(`${scope}:`) && byUser[userId])
+          out[key.slice(scope.length + 1)] = byUser[userId];
+      return out;
+    },
     async markRead(scope, scopeId, userId, at) {
       const data = await load();
       (data.reads[`${scope}:${scopeId}`] ??= {})[userId] = at;

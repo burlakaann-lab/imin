@@ -14,6 +14,8 @@ export interface CommunitiesStore {
   addMember(member: Member): Promise<"ok" | "duplicate">;
   removeMember(communityId: string, userId: string): Promise<void>;
   messages(communityId: string): Promise<CommunityMessage[]>;
+  /** Найновіші повідомлення в наданих спільнотах, нові першими. */
+  recentMessages(communityIds: string[], limit: number): Promise<CommunityMessage[]>;
   addMessage(message: CommunityMessage): Promise<void>;
   getMessage(id: string): Promise<CommunityMessage | null>;
   firstNames(ids: string[]): Promise<Record<string, string>>;

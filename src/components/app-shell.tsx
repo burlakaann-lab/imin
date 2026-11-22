@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -45,16 +46,47 @@ function BellLink({ unread }: { unread: number | null }) {
   );
 }
 
+function NavBadge({ count, floating = false }: { count: number; floating?: boolean }) {
+  const t = useTranslations("nav");
+  if (count <= 0) return null;
+  return (
+    <span
+      data-testid="nav-badge"
+      aria-label={t("unread", { count })}
+      className={`rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-bold text-white ${
+        floating ? "absolute top-0 right-1 min-w-4" : "ml-auto min-w-5"
+      }`}
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
 /** Мобільна версія: нижня панель. Десктоп: ліва колонка й центрований вміст. */
 export function AppShell({
   children,
   unread,
+  badges,
 }: {
   children: React.ReactNode;
   unread: number | null;
+  badges: { requests: number; communities: number };
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const t = useTranslations();
+  const signedIn = unread !== null;
+
+  // Цифри на значках оновлюються без перезавантаження, поки сторінка відкрита.
+  useEffect(() => {
+    if (!signedIn) return;
+    const id = setInterval(() => {
+      if (!document.hidden) router.refresh();
+    }, 45_000);
+    return () => clearInterval(id);
+  }, [signedIn, router]);
+  const badgeOf = (key: string) =>
+    key === "requests" ? badges.requests : key === "communities" ? badges.communities : 0;
 
   if (["/login", "/signup", "/forgot-password", "/reset-password"].includes(pathname)) {
     return (
@@ -100,6 +132,7 @@ export function AppShell({
               >
                 <Icon className="size-5" aria-hidden />
                 {t(`nav.${key}`)}
+                <NavBadge count={badgeOf(key)} />
               </Link>
             );
           })}
@@ -145,11 +178,12 @@ export function AppShell({
               }`}
             >
               <span
-                className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                className={`relative flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
                   active ? "bg-primary/15" : ""
                 }`}
               >
                 <Icon className="size-5" aria-hidden />
+                <NavBadge count={badgeOf(key)} floating />
               </span>
               {t(`nav.${key}`)}
             </Link>

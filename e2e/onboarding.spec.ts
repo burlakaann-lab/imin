@@ -98,7 +98,7 @@ test("нова людина проходить обовʼязкові кроки
 
   // Перші 200 із заповненим профілем отримують номер засновника й Premium.
   await page.goto("/premium");
-  await expect(page.getByTestId("founder-badge")).toContainText("founding member #");
+  await expect(page.getByTestId("founder-badge")).toContainText("among the first 200");
   await expect(page.getByTestId("premium-active")).toBeVisible();
 });
 

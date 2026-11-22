@@ -63,6 +63,17 @@ export function memoryNotificationsStore(
     async findByDedupe(userId, key) {
       return data.notifications.find((n) => n.userId === userId && n.dedupeKey === key) ?? null;
     },
+    async deleteByDedupe(userId, key) {
+      data.notifications = data.notifications.filter(
+        (n) => !(n.userId === userId && n.dedupeKey === key),
+      );
+      await onChange();
+    },
+    async markReadByUrl(userId, url, now) {
+      for (const n of data.notifications)
+        if (n.userId === userId && n.url === url) n.readAt ??= now;
+      await onChange();
+    },
     async listDue(now, limit) {
       return data.notifications
         .filter((n) => n.pushSentAt === null && n.deliverAfter <= now)

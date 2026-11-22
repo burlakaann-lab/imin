@@ -20,6 +20,20 @@ export function supabaseChatExtras(): ChatExtrasStore {
         (data ?? []).map((r) => [r.user_id as string, new Date(r.read_at as string).toISOString()]),
       );
     },
+    async readsOfUser(scope, userId) {
+      const { data, error } = await db()
+        .from("chat_reads")
+        .select("scope_id, read_at")
+        .eq("scope", scope)
+        .eq("user_id", userId);
+      fail("chat reads of user", error);
+      return Object.fromEntries(
+        (data ?? []).map((r) => [
+          r.scope_id as string,
+          new Date(r.read_at as string).toISOString(),
+        ]),
+      );
+    },
     async markRead(scope, scopeId, userId, at) {
       const { error } = await db()
         .from("chat_reads")

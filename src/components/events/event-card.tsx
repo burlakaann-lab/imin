@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { CalendarDays, MapPin, Users } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { CalendarDays, Languages, MapPin, Users } from "lucide-react";
 import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { formatPln } from "@/lib/events/format";
 import type { EventItem } from "@/lib/events/types";
@@ -16,6 +16,8 @@ export function EventCard({
 }) {
   const t = useTranslations("events");
   const ot = useTranslations("onboarding");
+  const locale = useLocale();
+  const languageLabel = new Intl.DisplayNames([locale], { type: "language" }).of(event.language);
   const free = event.priceGrosze === 0;
   return (
     <li>
@@ -55,6 +57,10 @@ export function EventCard({
             <span className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden />
               {ot(`options.district.${event.district}`)}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Languages className="size-4" aria-hidden />
+              {languageLabel ?? event.language}
             </span>
             <span className="flex items-center gap-1.5">
               <Users className="size-4" aria-hidden />

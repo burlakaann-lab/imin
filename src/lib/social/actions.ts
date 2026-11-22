@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getChatExtrasStore } from "@/lib/chat/extras-store";
-import { isReaction, parseOutgoing, previewOf } from "@/lib/chat/rules";
-import type { Poll, ThreadResult } from "@/lib/chat/types";
+import { INTRO_PREFIX, isReaction, parseOutgoing, previewOf } from "@/lib/chat/rules";
+import type { Poll, ThreadMessage, ThreadResult } from "@/lib/chat/types";
 import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { requireActive } from "@/lib/safety/guard";
 import { sharesCommunity } from "@/lib/communities/service";
@@ -15,6 +15,7 @@ import { isEligible } from "@/lib/matching/engine";
 import { eitherBlocked, messageRateExceeded } from "@/lib/safety/rules";
 import { getSafetyStore } from "@/lib/safety/store";
 import { notify } from "@/lib/notifications";
+import { getNotificationsStore } from "@/lib/notifications/store";
 import { getPlan } from "@/lib/plans";
 import { requiredStepsDone } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
@@ -96,9 +97,16 @@ export async function answerRequestAction(
   const user = await me();
   try {
     const social = await getSocialStore();
+    const request = (await social.requestsOf(user.id)).find((r) => r.id === requestId);
     await social.setRequestStatus(user.id, requestId, status);
+    // Скасований чи відхилений запит зникає й зі сповіщень, а прийнятий там вже прочитаний.
+    if (request) {
+      const notifications = await getNotificationsStore();
+      if (status === "accepted")
+        await notifications.markReadByUrl(user.id, "/requests", new Date().toISOString());
+      else await notifications.deleteByDedupe(request.toId, `request:${requestId}`);
+    }
     if (status === "accepted") {
-      const request = (await social.requestsOf(user.id)).find((r) => r.id === requestId);
       if (request) {
         const mine = await (await getStore()).get(user.id);
         await notify({
@@ -129,11 +137,18 @@ async function threadOf(userId: string, requestId: string): Promise<ThreadResult
   const chat = await openChat(userId, requestId);
   if (!chat) return { ok: false };
   const extras = await getChatExtrasStore();
-  const messages = await chat.social.messages(userId, requestId);
+  // Вступне повідомлення із запиту стає першим у чаті. У базі воно лишається в запиті.
+  const intro: ThreadMessage = {
+    id: `${INTRO_PREFIX}${requestId}`,
+    senderId: chat.request.fromId,
+    body: chat.request.message,
+    createdAt: chat.request.createdAt,
+  };
+  const messages = [intro, ...(await chat.social.messages(userId, requestId))];
   const [reads, votes, reactions] = await Promise.all([
     extras.reads("request", requestId),
     extras.votes(messages.filter((m) => m.poll).map((m) => m.id)),
-    extras.reactions(messages.map((m) => m.id)),
+    extras.reactions(messages.filter((m) => m !== intro).map((m) => m.id)),
   ]);
   return { ok: true, messages, reads, votes, reactions };
 }
@@ -150,9 +165,14 @@ export async function fetchThreadAction(requestId: string): Promise<ThreadResult
 export async function markRequestReadAction(requestId: string): Promise<void> {
   const user = await me();
   if (!(await openChat(user.id, requestId))) return;
+  const now = new Date().toISOString();
+  await (await getChatExtrasStore()).markRead("request", requestId, user.id, now);
+  // Людина вже у чаті, тож сповіщення про нього більше не «нові».
   await (
-    await getChatExtrasStore()
-  ).markRead("request", requestId, user.id, new Date().toISOString());
+    await getNotificationsStore()
+  )
+    .markReadByUrl(user.id, `/requests/${requestId}`, now)
+    .catch(() => {});
 }
 
 /** Текст, фото, відповідь на повідомлення чи опитування приходять однією формою. */

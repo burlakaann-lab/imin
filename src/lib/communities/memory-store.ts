@@ -72,6 +72,13 @@ export function memoryCommunitiesStore(
     async messages(communityId) {
       return data.messages.filter((m) => m.communityId === communityId);
     },
+    async recentMessages(communityIds, limit) {
+      const ids = new Set(communityIds);
+      return data.messages
+        .filter((m) => ids.has(m.communityId))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, limit);
+    },
     async getMessage(id) {
       return data.messages.find((m) => m.id === id) ?? null;
     },

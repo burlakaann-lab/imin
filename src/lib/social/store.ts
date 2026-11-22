@@ -22,6 +22,8 @@ export interface SocialStore {
     body: string,
     extras?: MessageExtras & { id?: string },
   ): Promise<ChatMessage>;
+  /** Найновіші повідомлення в наданих чатах, нові першими. Для списку чатів і лічильників. */
+  recentMessages(userId: string, requestIds: string[], limit: number): Promise<ChatMessage[]>;
   /** Повідомлення за id без прив'язки до людини: права перевіряє викликач. */
   messageById(id: string): Promise<ChatMessage | null>;
   /** Власник фото, щоб вирішити, чи можна його показати. */

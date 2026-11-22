@@ -23,9 +23,7 @@ test("Premium: картка, підписка, скасування з дост�
   await expect(page).toHaveURL("http://localhost:3100/");
 
   // Головна пропонує оформити Premium і показує лічильник засновників.
-  await expect(page.getByText("Founding member offer", { exact: false })).toContainText(
-    "200 spots left",
-  );
+  await expect(page.getByText("Special offer", { exact: false })).toContainText("200 spots left");
   await page.getByRole("link", { name: "Upgrade to Premium" }).click();
   await expect(page).toHaveURL(/\/premium$/);
   await expect(page.getByTestId("premium-active")).toHaveCount(0);
@@ -44,7 +42,7 @@ test("Premium: картка, підписка, скасування з дост�
   // Головна тепер показує, що Premium активний, а банер засновників зник.
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Premium is active" })).toBeVisible();
-  await expect(page.getByText("Founding member offer")).toHaveCount(0);
+  await expect(page.getByText("Special offer")).toHaveCount(0);
 });
 
 test("сторінка Premium закрита без входу", async ({ request }) => {

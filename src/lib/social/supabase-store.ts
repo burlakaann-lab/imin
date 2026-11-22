@@ -116,6 +116,18 @@ export function supabaseSocialStore(): SocialStore {
       fail("messages", error);
       return (data as MessageRow[]).map(toMessage);
     },
+    async recentMessages(_userId, requestIds, limit) {
+      if (!requestIds.length) return [];
+      const supabase = await createSupabaseServerClient();
+      const { data, error } = await supabase
+        .from("messages")
+        .select("*")
+        .in("request_id", requestIds)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      fail("recent messages", error);
+      return (data as MessageRow[]).map(toMessage);
+    },
     async messageById(id) {
       const { data } = await createSupabaseAdminClient()
         .from("messages")

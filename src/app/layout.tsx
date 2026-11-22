@@ -8,6 +8,7 @@ import { ServiceWorkerRegister } from "@/components/sw-register";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { AppShell } from "@/components/app-shell";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getNavBadges, type NavBadges } from "@/lib/chat/inbox";
 import { getNotificationsStore } from "@/lib/notifications/store";
 import "./globals.css";
 
@@ -39,7 +40,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const user = await getCurrentUser();
   let unread: number | null = null;
-  if (user) unread = await (await getNotificationsStore()).unreadCount(user.id).catch(() => 0);
+  let badges: NavBadges = { requests: 0, communities: 0 };
+  if (user) {
+    [unread, badges] = await Promise.all([
+      (await getNotificationsStore()).unreadCount(user.id).catch(() => 0),
+      getNavBadges(user.id).catch(() => badges),
+    ]);
+  }
   return (
     <html
       lang={locale}
@@ -54,7 +61,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider>
           <ServiceWorkerRegister />
           <CookieBanner />
-          <AppShell unread={unread}>{children}</AppShell>
+          <AppShell unread={unread} badges={badges}>
+            {children}
+          </AppShell>
         </NextIntlClientProvider>
       </body>
     </html>

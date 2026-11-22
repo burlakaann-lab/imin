@@ -85,9 +85,17 @@ test("запит, ліміт, прийняття й чат між двома л�
   await bob.getByRole("button", { name: "Accept" }).click();
   await expect(bob).toHaveURL(/\/requests\/[0-9a-f-]{36}$/);
   const chatUrl = bob.url();
+  // Вступне повідомлення із запиту вже перше в чаті.
+  await expect(bob.getByText("Hi! Padel on Thursday?")).toBeVisible();
   await bob.getByLabel("Write a message").fill("Sure, 19:00 works");
   await bob.getByRole("button", { name: "Send" }).click();
   await expect(bob.getByText("Sure, 19:00 works")).toBeVisible();
+
+  // Список чатів: останнє повідомлення, червоний кружечок і цифра на значку.
+  await alice.goto("/requests");
+  await expect(alice.getByText("Sure, 19:00 works")).toBeVisible();
+  await expect(alice.getByTestId("chat-unread")).toHaveText("1");
+  await expect(alice.getByTestId("nav-badge").first()).toBeVisible();
 
   // Alice бачить відповідь у чаті.
   await alice.goto(chatUrl);
@@ -96,7 +104,8 @@ test("запит, ліміт, прийняття й чат між двома л�
   // Сповіщення: Alice бачить, що запит прийнято, і лічильник непрочитаних.
   await alice.goto("/notifications");
   await expect(alice.getByText(`${NAMES.bob} accepted your request`)).toBeVisible();
-  await expect(alice.getByTestId("unread-badge").first()).toBeVisible();
+  // Alice вже відкривала цей чат, тож сповіщення про нього не «нове».
+  await expect(alice.getByTestId("unread-badge")).toHaveCount(0);
   await alice.getByRole("button", { name: new RegExp(`${NAMES.bob} accepted`) }).click();
   await expect(alice).toHaveURL(/\/requests\/[0-9a-f-]{36}$/);
 
@@ -108,6 +117,21 @@ test("запит, ліміт, прийняття й чат між двома л�
   const carol = await loginAs(browser, "carol");
   const response = await carol.goto(chatUrl);
   expect(response?.status()).toBe(404);
+
+  // Скасований запит зникає і зі сповіщень адресата.
+  await carol.goto("/discover");
+  const bobForCarol = carol.getByRole("listitem").filter({ hasText: NAMES.bob });
+  await bobForCarol.getByRole("button", { name: `Say hi to ${NAMES.bob}` }).click();
+  await bobForCarol.getByLabel("Your message").fill("Hey from Carolyn");
+  await bobForCarol.getByRole("button", { name: "Send request" }).click();
+  await expect(bobForCarol.getByText("Request sent")).toBeVisible();
+  await bob.goto("/notifications");
+  await expect(bob.getByText(`${NAMES.carol} wants to meet`)).toBeVisible();
+  await carol.goto("/requests");
+  await carol.getByRole("button", { name: "Cancel request" }).click();
+  await expect(carol.getByRole("button", { name: "Cancel request" })).toHaveCount(0);
+  await bob.goto("/notifications");
+  await expect(bob.getByText(`${NAMES.carol} wants to meet`)).toHaveCount(0);
 });
 
 test("відкрити запит може лише адресат, а чат без прийняття не існує", async ({ browser }) => {

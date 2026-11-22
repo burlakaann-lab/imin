@@ -41,6 +41,8 @@ export function mockNotificationsStore(): NotificationsStore {
     markAllRead: (u, now) => run((s) => s.markAllRead(u, now)),
     reopen: (id, patch) => run((s) => s.reopen(id, patch)),
     findByDedupe: (u, k) => run((s) => s.findByDedupe(u, k)),
+    deleteByDedupe: (u, k) => run((s) => s.deleteByDedupe(u, k)),
+    markReadByUrl: (u, url, now) => run((s) => s.markReadByUrl(u, url, now)),
     listDue: (now, l) => run((s) => s.listDue(now, l)),
     markPushSent: (id, now) => run((s) => s.markPushSent(id, now)),
     getPrefs: (u) => run((s) => s.getPrefs(u)),
