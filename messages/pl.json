@@ -1069,7 +1069,8 @@
       "empty": "Na razie brak odpowiedzi.",
       "csv": "Pobierz CSV",
       "other": "Inne (wolny tekst)",
-      "none": "Brak odpowiedzi"
+      "none": "Brak odpowiedzi",
+      "utm": "Znaczniki reklamowe z linków (utm_source)"
     }
   },
   "account": {

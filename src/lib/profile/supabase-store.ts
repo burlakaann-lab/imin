@@ -33,6 +33,8 @@ const COLUMNS: Record<string, string> = {
   idealEvening: "ideal_evening",
   referralSource: "referral_source",
   referralOther: "referral_other",
+  utmSource: "utm_source",
+  utmCampaign: "utm_campaign",
 };
 
 type Row = Record<string, unknown>;

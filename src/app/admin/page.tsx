@@ -7,7 +7,7 @@ import {
   setSuspendedAction,
 } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/guard";
-import { countReferrals, listReferrals } from "@/lib/admin/referrals";
+import { countReferrals, countUtm, listReferrals } from "@/lib/admin/referrals";
 import { searchUsers } from "@/lib/admin/users";
 import { getCommunitiesStore } from "@/lib/communities/store";
 import { formatPln } from "@/lib/events/format";
@@ -40,7 +40,9 @@ export default async function AdminPage(props: PageProps<"/admin">) {
     (await getNotificationsStore()).listRecent(15),
   ]);
 
-  const referrals = countReferrals(await listReferrals());
+  const referralRows = await listReferrals();
+  const referrals = countReferrals(referralRows);
+  const utm = countUtm(referralRows);
 
   // Огляд платежів: сума комісії й виплат організаторам.
   const ledger = await events.ledgerAll();
@@ -92,6 +94,19 @@ export default async function AdminPage(props: PageProps<"/admin">) {
               <span>{referrals.none}</span>
             </li>
           </ul>
+        )}
+        {utm.length > 0 && (
+          <div className="border-border border-t pt-3 text-sm">
+            <p className="text-muted mb-1.5">{t("referrals.utm")}</p>
+            <ul className="flex flex-col gap-1.5">
+              {utm.map(([name, n]) => (
+                <li key={name} className="flex justify-between gap-3">
+                  <span>{name}</span>
+                  <span className="font-semibold">{n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         <a href="/api/admin/referrals" download className={`${btn} w-fit`}>
           {t("referrals.csv")}

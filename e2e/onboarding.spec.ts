@@ -12,6 +12,8 @@ const PNG = Buffer.from(
 test("нова людина проходить обовʼязкові кроки анкети й потрапляє в підбір", async ({ page }) => {
   const email = `anna-${Date.now()}@example.com`;
   await ensureUser(email);
+  // Прийшла з рекламного посилання: мітка запишеться в анкету.
+  await page.goto("/start?utm_source=meta&utm_campaign=warsaw_test");
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("password123");
@@ -146,9 +148,10 @@ test("адмінка показує, звідки люди дізнались п
   await expect(page).toHaveURL("http://localhost:3100/");
   await page.goto("/admin");
   await expect(page.getByTestId("referrals")).toContainText("TikTok");
+  await expect(page.getByTestId("referrals")).toContainText("meta");
   const csv = await page.request.get("/api/admin/referrals");
   expect(csv.status()).toBe(200);
-  expect(await csv.text()).toContain("created_at,source,other");
+  expect(await csv.text()).toContain("created_at,source,other,utm_source,utm_campaign");
 });
 
 test("CSV зі статистикою недоступний без входу", async ({ request }) => {

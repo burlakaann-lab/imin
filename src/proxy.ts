@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MOCK_COOKIE, isProtectedPath, mockAuthEnabled, supabaseConfigured } from "@/lib/auth/mode";
 import { updateSession } from "@/lib/supabase/proxy";
+import { cleanUtm, packUtm, UTM_COOKIE } from "@/lib/utm";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -25,6 +26,16 @@ export async function proxy(request: NextRequest) {
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;
   };
+
+  // Рекламна мітка з посилання запам'ятовується на 30 днів (перший дотик), щоб записати її після реєстрації.
+  const utmSource = cleanUtm(request.nextUrl.searchParams.get("utm_source"));
+  if (utmSource && !request.cookies.has(UTM_COOKIE)) {
+    response.cookies.set(
+      UTM_COOKIE,
+      packUtm(utmSource, cleanUtm(request.nextUrl.searchParams.get("utm_campaign"))),
+      { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true },
+    );
+  }
 
   if (isProtectedPath(pathname) && !signedIn) return redirectTo("/login", { next: pathname });
   if ((pathname === "/login" || pathname === "/signup") && signedIn) return redirectTo("/");

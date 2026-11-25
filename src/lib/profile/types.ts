@@ -48,6 +48,8 @@ export type ProfileData = {
   photos: { id: string; position: number }[];
   referralSource: ReferralSource | null;
   referralOther: string | null;
+  utmSource: string | null;
+  utmCampaign: string | null;
 };
 
 export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
@@ -79,4 +81,6 @@ export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
   photos: [],
   referralSource: null,
   referralOther: null,
+  utmSource: null,
+  utmCampaign: null,
 });
