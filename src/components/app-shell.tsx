@@ -88,7 +88,7 @@ export function AppShell({
   const badgeOf = (key: string) =>
     key === "requests" ? badges.requests : key === "communities" ? badges.communities : 0;
 
-  if (["/login", "/signup", "/forgot-password", "/reset-password"].includes(pathname)) {
+  if (["/login", "/signup", "/forgot-password", "/reset-password", "/start"].includes(pathname)) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
         <div className="flex items-center justify-between">

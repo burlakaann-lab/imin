@@ -1195,5 +1195,167 @@
       "confirm": "Confirm",
       "bankDeclined": "The bank did not confirm the card. Check the code and try again."
     }
+  },
+  "quiz": {
+    "meta": {
+      "title": "Find your people in Warsaw | Imin",
+      "description": "A short quiz and 3 months of Premium free, no card needed. Find people in Warsaw by shared interests."
+    },
+    "back": "Back",
+    "next": "Next",
+    "multiHint": "You can pick several",
+    "progress": "Question {current} of {total}",
+    "intro": {
+      "badge": "Warsaw · 1 minute",
+      "title": "Got someone to go with when you want to go out?",
+      "text": "Nine short questions about your evenings in Warsaw. At the end we’ll show what you can do about it.",
+      "start": "Start",
+      "time": "Takes about a minute. No sign-up needed."
+    },
+    "q": {
+      "time": {
+        "title": "How long have you been in Warsaw?",
+        "options": {
+          "m3": "Under 3 months",
+          "m12": "3–12 months",
+          "y3": "1–3 years",
+          "y3plus": "Over 3 years"
+        }
+      },
+      "wanted": {
+        "title": "Has it happened that you wanted to go somewhere (a concert, cinema, padel, coffee) but had no one to go with?",
+        "options": {
+          "often": "Yes, almost every week",
+          "sometimes": "Yes, once or twice a month",
+          "rare": "Rarely",
+          "never": "No, I always have company"
+        }
+      },
+      "result": {
+        "title": "How did it usually end?",
+        "options": {
+          "home": "I stayed home and the evening was lost",
+          "alone": "I went alone, but it wasn’t the same",
+          "cancel": "I cancelled my plans",
+          "found": "I found company, but it took a while"
+        }
+      },
+      "blockers": {
+        "title": "What gets in the way of finding company the most?",
+        "options": {
+          "time": "No time to organise everything",
+          "nobody": "I don’t know new people",
+          "shy": "I’m shy to message first",
+          "events": "Not enough interesting events",
+          "trust": "I don’t trust strangers",
+          "language": "Language barrier"
+        }
+      },
+      "coffee": {
+        "title": "How many people in Warsaw could you invite for coffee tonight?",
+        "options": {
+          "zero": "No one",
+          "few": "1–2",
+          "some": "3–5",
+          "many": "More than five"
+        }
+      },
+      "match": {
+        "title": "Would it be great to meet people by interests instead of by chance?",
+        "options": {
+          "very": "Yes, very much",
+          "rather": "Rather yes",
+          "dontcare": "I don’t mind"
+        }
+      },
+      "interests": {
+        "title": "What would you go to meetups for?",
+        "options": {
+          "sport": "Sport: padel, tennis, running",
+          "language": "Language practice",
+          "coffee": "Coffee and a chat",
+          "games": "Board games and quizzes",
+          "workshop": "Workshops",
+          "concert": "Concerts and cinema",
+          "walk": "Walks"
+        }
+      },
+      "group": {
+        "title": "Which format feels comfortable?",
+        "options": {
+          "one": "One to one",
+          "small": "A group of 3–5",
+          "big": "A bigger group, 6–10"
+        }
+      },
+      "safety": {
+        "title": "What would make you trust strangers more?",
+        "options": {
+          "verified": "Verified profiles",
+          "public": "Meetings in public places",
+          "reviews": "Reviews after meetups",
+          "women": "Women-only groups"
+        }
+      }
+    },
+    "insight": {
+      "survey": {
+        "title": "A lot of people know this",
+        "text": "11 of 13 people we interviewed in Warsaw have wanted to go somewhere at least once but had no one to go with.",
+        "source": "Our interviews with 13 people in Warsaw. A small sample, but a clear picture."
+      },
+      "plan": {
+        "title": "Friends don’t appear on their own",
+        "text": "You need shared activities and regularity. 11 of 13 interviewees are ready to attend 2–3 meetups a month and come back within a week if the first one goes well.",
+        "source": "Our interviews with 13 people in Warsaw."
+      }
+    },
+    "mirror": {
+      "title": "Here’s what we heard",
+      "evenings": "≈ {count} evenings a year",
+      "eveningsText": "that’s how many evenings you could spend out with people instead of at home, once you find your crowd.",
+      "none": "You’re doing great with company",
+      "noneText": "Then Imin helps you meet new people by interests and widen your circle.",
+      "solves": "Here’s how Imin deals with what holds you back:",
+      "pain": {
+        "nobody": "I don’t know new people",
+        "shy": "I’m shy to message first",
+        "time": "No time to organise everything",
+        "events": "Not enough interesting events",
+        "trust": "I don’t trust strangers",
+        "language": "Language barrier"
+      },
+      "fix": {
+        "nobody": "Matching by interests, language and age: you see people you actually have something to talk about with.",
+        "shy": "You only write to people who fit you, or join a ready-made meetup. The first step can be just “I’m in”.",
+        "time": "Ready-made events nearby: pick one and join with a tap. Nothing to organise.",
+        "events": "Events and communities in Warsaw by your interests, with new ones every week.",
+        "trust": "Verified contacts, verified hosts, reviews after meetups, public places.",
+        "language": "You see each meetup’s language and your shared languages with each person before meeting."
+      },
+      "interests": "Your interests",
+      "question": "Want your next free evening to be with people?",
+      "cta": "Yes, show me how"
+    },
+    "offer": {
+      "spots": "Special offer · {left} of {limit} spots left",
+      "title": "{months} months of Premium as a gift",
+      "titleSoldOut": "Premium for everyone who wants more",
+      "priceLabel": "Was {old} zł, now 0 zł for {months} months",
+      "forMonths": "for {months} months",
+      "soldOutText": "The offer spots are gone. Premium costs {price} zł a month, and the free plan stays with its limits.",
+      "perks": {
+        "events": "Unlimited free events every month",
+        "requests": "Up to 5 active requests at once",
+        "matches": "Up to 100 matches a day",
+        "filters": "Advanced filters and priority placement"
+      },
+      "noCard": "No card. Just sign up and get access right away.",
+      "cta": "Get {months} months free",
+      "ctaSignedIn": "Claim the offer",
+      "ctaSignUp": "Create an account",
+      "fine": "After {months} months Premium simply turns off and nothing is charged: you keep the free plan.",
+      "login": "Already have an account? Log in"
+    }
   }
 }

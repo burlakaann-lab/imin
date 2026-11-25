@@ -1195,5 +1195,167 @@
       "confirm": "Potwierdź",
       "bankDeclined": "Bank nie potwierdził karty. Sprawdź kod i spróbuj ponownie."
     }
+  },
+  "quiz": {
+    "meta": {
+      "title": "Znajdź swoich ludzi w Warszawie | Imin",
+      "description": "Krótki quiz i 3 miesiące Premium za darmo, bez karty. Znajduj ludzi o podobnych zainteresowaniach w Warszawie."
+    },
+    "back": "Wstecz",
+    "next": "Dalej",
+    "multiHint": "Możesz wybrać kilka",
+    "progress": "Pytanie {current} z {total}",
+    "intro": {
+      "badge": "Warszawa · 1 minuta",
+      "title": "Masz z kim wyjść, gdy masz ochotę gdzieś pójść?",
+      "text": "Dziewięć krótkich pytań o twoje wieczory w Warszawie. Na końcu pokażemy, co z tym zrobić.",
+      "start": "Zaczynamy",
+      "time": "Zajmie około minuty. Bez rejestracji."
+    },
+    "q": {
+      "time": {
+        "title": "Jak długo jesteś w Warszawie?",
+        "options": {
+          "m3": "Do 3 miesięcy",
+          "m12": "3–12 miesięcy",
+          "y3": "1–3 lata",
+          "y3plus": "Ponad 3 lata"
+        }
+      },
+      "wanted": {
+        "title": "Czy zdarzyło się, że chciałaś/chciałeś gdzieś pójść (koncert, kino, padel, kawa), ale nie było z kim?",
+        "options": {
+          "often": "Tak, prawie co tydzień",
+          "sometimes": "Tak, raz–dwa razy w miesiącu",
+          "rare": "Rzadko",
+          "never": "Nie, zawsze mam towarzystwo"
+        }
+      },
+      "result": {
+        "title": "Jak to zwykle się kończyło?",
+        "options": {
+          "home": "Zostawałam/em w domu i wieczór przepadał",
+          "alone": "Szłam/szedłem sama/sam, ale bez humoru",
+          "cancel": "Odwoływałam/em plany",
+          "found": "Towarzystwo się znalazło, ale długo szukałam/em"
+        }
+      },
+      "blockers": {
+        "title": "Co najbardziej przeszkadza w znalezieniu towarzystwa?",
+        "options": {
+          "time": "Brak czasu na organizację",
+          "nobody": "Nie znam nowych ludzi",
+          "shy": "Wstydzę się pisać pierwsza/y",
+          "events": "Mało ciekawych wydarzeń",
+          "trust": "Nie ufam nieznajomym",
+          "language": "Bariera językowa"
+        }
+      },
+      "coffee": {
+        "title": "Ilu osób w Warszawie możesz dziś wieczorem zaprosić na kawę?",
+        "options": {
+          "zero": "Nikogo",
+          "few": "1–2",
+          "some": "3–5",
+          "many": "Więcej niż pięć"
+        }
+      },
+      "match": {
+        "title": "Fajnie byłoby poznawać ludzi według zainteresowań, a nie przypadkiem?",
+        "options": {
+          "very": "Tak, bardzo",
+          "rather": "Raczej tak",
+          "dontcare": "Jest mi obojętne"
+        }
+      },
+      "interests": {
+        "title": "Na jakie spotkania byś chodziła/chodził?",
+        "options": {
+          "sport": "Sport: padel, tenis, bieganie",
+          "language": "Praktyka językowa",
+          "coffee": "Kawa i rozmowa",
+          "games": "Gry planszowe i quizy",
+          "workshop": "Warsztaty",
+          "concert": "Koncerty i kino",
+          "walk": "Spacery"
+        }
+      },
+      "group": {
+        "title": "Jaki format jest dla ciebie wygodny?",
+        "options": {
+          "one": "Jeden na jeden",
+          "small": "Grupa 3–5 osób",
+          "big": "Większa ekipa, 6–10"
+        }
+      },
+      "safety": {
+        "title": "Co zwiększyłoby twoje zaufanie do nieznajomych?",
+        "options": {
+          "verified": "Zweryfikowane profile",
+          "public": "Spotkania w miejscach publicznych",
+          "reviews": "Opinie po spotkaniach",
+          "women": "Grupy tylko dla kobiet"
+        }
+      }
+    },
+    "insight": {
+      "survey": {
+        "title": "Wiele osób to zna",
+        "text": "11 z 13 osób, które przepytaliśmy w Warszawie, choć raz chciało gdzieś pójść, ale nie miało z kim.",
+        "source": "Nasze rozmowy z 13 osobami w Warszawie. Mała próba, ale wyraźny obraz."
+      },
+      "plan": {
+        "title": "Przyjaciele nie pojawiają się sami",
+        "text": "Potrzebne są wspólne zajęcia i regularność. 11 z 13 rozmówców jest gotowych chodzić na 2–3 spotkania w miesiącu i wrócić w ciągu tygodnia, jeśli pierwsze się spodoba.",
+        "source": "Nasze rozmowy z 13 osobami w Warszawie."
+      }
+    },
+    "mirror": {
+      "title": "Oto co usłyszeliśmy",
+      "evenings": "≈ {count} wieczorów w roku",
+      "eveningsText": "tyle wieczorów możesz spędzić wśród ludzi zamiast w domu, gdy znajdziesz swoją ekipę.",
+      "none": "Z towarzystwem u ciebie dobrze",
+      "noneText": "Imin pomoże więc poznać nowych ludzi o podobnych zainteresowaniach i poszerzyć krąg.",
+      "solves": "Tak Imin radzi sobie z tym, co ci przeszkadza:",
+      "pain": {
+        "nobody": "Nie znam nowych ludzi",
+        "shy": "Wstydzę się pisać pierwsza/y",
+        "time": "Brak czasu na organizację",
+        "events": "Mało ciekawych wydarzeń",
+        "trust": "Nie ufam nieznajomym",
+        "language": "Bariera językowa"
+      },
+      "fix": {
+        "nobody": "Dopasowanie według zainteresowań, języka i wieku: widzisz ludzi, z którymi naprawdę jest o czym rozmawiać.",
+        "shy": "Piszesz tylko do osób, które do ciebie pasują, albo dołączasz do gotowego spotkania. Pierwszym krokiem może być samo „jestem w tym”.",
+        "time": "Gotowe wydarzenia w pobliżu: wybierasz i dołączasz jednym dotknięciem. Nic nie trzeba organizować.",
+        "events": "Wydarzenia i społeczności w Warszawie według twoich zainteresowań, co tydzień nowe.",
+        "trust": "Zweryfikowane kontakty, zweryfikowani organizatorzy, opinie po spotkaniach, miejsca publiczne.",
+        "language": "Widzisz język każdego spotkania i wspólne języki z każdą osobą jeszcze przed poznaniem."
+      },
+      "interests": "Twoje zainteresowania",
+      "question": "Chcesz, żeby następny wolny wieczór był wśród ludzi?",
+      "cta": "Tak, pokaż jak"
+    },
+    "offer": {
+      "spots": "Oferta specjalna · zostało {left} z {limit} miejsc",
+      "title": "{months} miesiące Premium w prezencie",
+      "titleSoldOut": "Premium dla każdego, kto chce więcej",
+      "priceLabel": "Było {old} zł, teraz 0 zł za {months} miesiące",
+      "forMonths": "za {months} mies.",
+      "soldOutText": "Miejsca w ofercie się skończyły. Premium kosztuje {price} zł miesięcznie, a darmowy plan zostaje z limitami.",
+      "perks": {
+        "events": "Nielimitowane darmowe wydarzenia co miesiąc",
+        "requests": "Do 5 aktywnych zaproszeń naraz",
+        "matches": "Do 100 dopasowań dziennie",
+        "filters": "Zaawansowane filtry i priorytetowe miejsce"
+      },
+      "noCard": "Bez karty. Wystarczy rejestracja i dostęp od razu.",
+      "cta": "Odbierz {months} miesiące za darmo",
+      "ctaSignedIn": "Odbierz ofertę",
+      "ctaSignUp": "Załóż konto",
+      "fine": "Po {months} miesiącach Premium wyłącza się samo, nic nie jest pobierane: zostaje darmowy plan.",
+      "login": "Masz już konto? Zaloguj się"
+    }
   }
 }
