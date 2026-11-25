@@ -6,6 +6,7 @@ import { ACTIVITIES, DISTRICTS, LANGUAGE_CODES } from "@/config/taxonomy";
 import { formatWarsaw } from "@/lib/events/time";
 import { isFree, spotsLeft } from "@/lib/events/rules";
 import { getEventsStore } from "@/lib/events/store";
+import { isWhenFilter, matchesWhen, WHEN_FILTERS } from "@/lib/events/when";
 import { nowMs } from "@/lib/events/clock";
 import { getCurrentUser } from "@/lib/auth/session";
 import { requireOnboarded } from "@/lib/profile/guard";
@@ -22,6 +23,7 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const district = pick("district");
   const price = pick("price");
   const language = pick("language");
+  const when = isWhenFilter(pick("when")) ? (pick("when") as (typeof WHEN_FILTERS)[number]) : "";
   const sort = pick("sort") === "forYou" ? "forYou" : "soon";
 
   const t = await getTranslations("events");
@@ -43,6 +45,7 @@ export default async function EventsPage(props: PageProps<"/events">) {
     .filter((e) => !activity || e.activity === activity)
     .filter((e) => !district || e.district === district)
     .filter((e) => !language || e.language === language)
+    .filter((e) => !when || matchesWhen(e.startsAt, when, now))
     .filter((e) => !price || (price === "free" ? isFree(e) : !isFree(e)))
     .sort((a, b) =>
       sort === "forYou"
@@ -79,7 +82,31 @@ export default async function EventsPage(props: PageProps<"/events">) {
         </p>
       )}
 
+      <nav aria-label={t("when.label")} className="border-border flex gap-5 border-b">
+        {(["", ...WHEN_FILTERS] as const).map((w) => {
+          const q = new URLSearchParams(
+            Object.entries({ activity, district, price, language, sort, when: w }).filter(
+              ([, v]) => v,
+            ),
+          ).toString();
+          const active = w === when;
+          return (
+            <Link
+              key={w || "all"}
+              href={q ? `/events?${q}` : "/events"}
+              aria-current={active ? "page" : undefined}
+              className={`-mb-px border-b-2 pb-2 text-sm font-semibold ${
+                active ? "border-ink text-ink" : "text-muted border-transparent"
+              }`}
+            >
+              {t(w ? `when.${w}` : "when.all")}
+            </Link>
+          );
+        })}
+      </nav>
+
       <form method="get" className="flex flex-wrap gap-2" aria-label={t("title")}>
+        {when && <input type="hidden" name="when" value={when} />}
         <select
           name="activity"
           defaultValue={activity}

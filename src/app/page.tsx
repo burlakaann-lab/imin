@@ -36,7 +36,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-7">
-      <section className="rise from-primary to-primary-2 text-primary-ink relative overflow-hidden rounded-[2rem] bg-gradient-to-br px-6 py-8 shadow-[0_24px_48px_-20px_rgb(178_58_122/0.55)] md:px-10 md:py-12">
+      <section className="rise bg-primary text-primary-ink relative overflow-hidden rounded-[2rem] px-6 py-8 md:px-10 md:py-12">
         <div
           aria-hidden
           className="absolute -top-10 -right-10 size-48 rounded-full bg-white/15 blur-2xl"

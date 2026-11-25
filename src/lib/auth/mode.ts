@@ -20,6 +20,7 @@ export const PROTECTED_PREFIXES = [
   "/onboarding",
   "/verification",
   "/premium",
+  "/host",
   "/notifications",
   "/admin",
   "/reset-password",

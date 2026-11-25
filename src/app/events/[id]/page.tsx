@@ -14,6 +14,8 @@ import { getEventsStore } from "@/lib/events/store";
 import { formatWarsaw } from "@/lib/events/time";
 import { nowMs } from "@/lib/events/clock";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getSocialStore } from "@/lib/social/store";
+import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { requireOnboarded } from "@/lib/profile/guard";
 
 export default async function EventPage(props: PageProps<"/events/[id]">) {
@@ -40,6 +42,17 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
     new Intl.DisplayNames([locale], { type: "language" }).of(event.language) ?? event.language;
   const hostName = (await store.firstNames([event.hostId]))[event.hostId];
   const names = isHost ? await store.firstNames(attendees.map((a) => a.userId)) : {};
+
+  // Склад групи: лише цифри за статтю, без імен. Видно всім, щоб жінка бачила, з ким піде.
+  const live = attendees.filter(isLiveAttendee);
+  const social = await getSocialStore();
+  const genders = await Promise.all(
+    live.map(async (a) => (await social.profileOf(a.userId))?.gender),
+  );
+  const women = genders.filter((g) => g === "woman").length;
+  const men = genders.filter((g) => g === "man").length;
+  const others = live.length - women - men;
+  const left = spotsLeft(event, attendees);
 
   const row = "text-muted flex items-center gap-2 text-sm";
   const ledger = isHost ? (await store.ledgerForHost(uid)).filter((l) => l.eventId === id) : [];
@@ -107,10 +120,40 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           <Users className="size-4" aria-hidden />
           {t("card.spotsLeft", { count: spotsLeft(event, attendees) })}
         </li>
-        <li className="text-muted pl-6 text-sm">
+        <li className="text-muted flex items-center gap-1.5 pl-6 text-sm">
           {t("detail.host")}: {hostName}
+          <span className="bg-mint text-mint-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
+            <BadgeCheck className="size-3.5" aria-hidden />
+            {t("detail.verifiedHost")}
+          </span>
         </li>
       </ul>
+
+      <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="font-display text-lg font-bold">{t("detail.whoIsGoing")}</h2>
+          <span className="text-muted text-sm">
+            {t("detail.goingOf", { going: live.length, capacity: event.capacity })}
+          </span>
+        </div>
+        <div
+          className="flex h-2 gap-1 overflow-hidden rounded-full"
+          role="img"
+          aria-label={t("detail.composition", { women, men, others, left })}
+        >
+          {women > 0 && <span className="bg-primary" style={{ flexGrow: women }} />}
+          {men > 0 && <span className="bg-ink" style={{ flexGrow: men }} />}
+          {others > 0 && <span className="bg-muted" style={{ flexGrow: others }} />}
+          {left > 0 && <span className="bg-border" style={{ flexGrow: left }} />}
+        </div>
+        <p className="text-muted text-sm" data-testid="composition">
+          {t("detail.composition", { women, men, others, left })}
+        </p>
+        <p className="text-mint-ink bg-mint flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
+          <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t("detail.compositionNote")}
+        </p>
+      </section>
 
       {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
 

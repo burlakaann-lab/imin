@@ -78,7 +78,14 @@ test("скарга, блокування, адмінка, призупиненн
   const ben = ann.getByRole("listitem").filter({ hasText: NAMES.ben });
   await ben.getByRole("button", { name: "Report or block" }).click();
   await ben.getByRole("button", { name: "Block this person" }).click();
-  await expect(ben.getByText("Blocked.", { exact: false })).toBeVisible();
+  // Після блокування картка або показує «Blocked.», або вже зникла зі списку (залежить від швидкості оновлення).
+  await expect
+    .poll(
+      async () =>
+        (await ben.getByText("Blocked.", { exact: false }).count()) +
+        ((await ben.count()) === 0 ? 1 : 0),
+    )
+    .toBeGreaterThan(0);
   await ann.reload();
   await expect(ann.getByText(NAMES.ben)).toHaveCount(0);
   const benPage = await login(browser, emailOf("ben"));

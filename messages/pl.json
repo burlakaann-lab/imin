@@ -462,7 +462,8 @@
     "done": "Gotowe",
     "todo": "Nieuzupełnione",
     "noName": "Brak imienia",
-    "district": "Dzielnica {district}"
+    "district": "Dzielnica {district}",
+    "hostDashboard": "Panel organizatora"
   },
   "verification": {
     "title": "Weryfikacja",
@@ -514,7 +515,8 @@
       "failed": "Nie udało się wysłać. Spróbuj ponownie."
     },
     "topics": "Tematy",
-    "cannotRequest": "Nie możesz teraz wysłać zaproszenia tej osobie."
+    "cannotRequest": "Nie możesz teraz wysłać zaproszenia tej osobie.",
+    "premiumCta": "Zobacz Premium"
   },
   "requests": {
     "title": "Czaty",
@@ -576,7 +578,12 @@
       "cancelledBanner": "To wydarzenie zostało odwołane.",
       "back": "Wszystkie wydarzenia",
       "youAreIn": "Jesteś zapisany(a)",
-      "ended": "To wydarzenie już się rozpoczęło."
+      "ended": "To wydarzenie już się rozpoczęło.",
+      "verifiedHost": "Zweryfikowany organizator",
+      "whoIsGoing": "Kto idzie",
+      "goingOf": "{going} z {capacity}",
+      "composition": "{women} kobiet · {men} mężczyzn · {others} innych · wolnych {left}",
+      "compositionNote": "Skład grupy jest zawsze widoczny. Wszyscy uczestnicy potwierdzili kontakt."
     },
     "notes": {
       "deposit": "20 zł jest blokowane na Twojej karcie. Zostaje zwolnione, gdy organizator potwierdzi Twoją obecność. Anuluj co najmniej 24 godziny przed: nic nie zostanie pobrane. Nieobecność: kaucja zostanie pobrana.",
@@ -687,6 +694,13 @@
       "signUp": "Załóż konto",
       "logIn": "Zaloguj się",
       "joinNeedsAccount": "Załóż darmowe konto, aby dołączyć do tego wydarzenia."
+    },
+    "when": {
+      "label": "Kiedy",
+      "all": "Wszystkie",
+      "today": "Dziś",
+      "week": "W tym tygodniu",
+      "weekend": "Weekend"
     }
   },
   "communities": {
@@ -763,6 +777,17 @@
       "cardDeclined": "Karta została odrzucona.",
       "already": "Premium jest już aktywne.",
       "notVerified": "Najpierw potwierdź dane kontaktowe."
+    },
+    "tagline": "Znajduj odpowiednich ludzi do każdego planu, szybciej.",
+    "monthly": "Miesięcznie",
+    "cancelAnytime": "Anuluj w każdej chwili",
+    "perPeriod": "{price} zł / mies.",
+    "footer": "Płatne wydarzenia możesz rezerwować bez Premium. Premium znosi limity poznawania ludzi.",
+    "perkSub": {
+      "events": "Bez miesięcznego limitu",
+      "requests": "Pisz do większej liczby osób naraz",
+      "matches": "Więcej propozycji codziennie",
+      "filters": "I wyżej w wyszukiwaniu"
     }
   },
   "notifications": {
@@ -1096,5 +1121,30 @@
     "planOptions": ["W ten weekend", "W przyszłym tygodniu", "Inny termin, napiszę"],
     "createEvent": "Utwórz wydarzenie",
     "close": "Zamknij"
+  },
+  "host": {
+    "title": "Panel organizatora",
+    "verified": "Zweryfikowany organizator",
+    "create": "Utwórz wydarzenie",
+    "tickets": "Zapisy · 30 dni",
+    "last30": "ostatnie 30 dni",
+    "revenue": "Przychód netto",
+    "afterFee": "po prowizji",
+    "attendance": "Frekwencja",
+    "noShow": "nieobecni: {value}",
+    "repeat": "Powracający goście",
+    "repeatHint": "2+ wydarzenia",
+    "upcoming": "Najbliższe wydarzenia",
+    "none": "Brak nadchodzących wydarzeń. Utwórz pierwsze.",
+    "state": {
+      "selling": "Są miejsca",
+      "soldOut": "Komplet",
+      "low": "Mało zapisów",
+      "cancelled": "Odwołane"
+    },
+    "soldOf": "Zapisanych {sold} z {capacity}",
+    "needVerified": "Panel jest dostępny po potwierdzeniu kontaktów.",
+    "verifyCta": "Zweryfikuj",
+    "note": "Kwoty w trybie testowym: wypłaty nie są jeszcze podłączone. Frekwencja wynika z oznaczeń obecny i nieobecny."
   }
 }

@@ -462,7 +462,8 @@
     "done": "Done",
     "todo": "Not filled in",
     "noName": "No name yet",
-    "district": "District {district}"
+    "district": "District {district}",
+    "hostDashboard": "Host dashboard"
   },
   "verification": {
     "title": "Verification",
@@ -514,7 +515,8 @@
       "failed": "Could not send. Try again."
     },
     "topics": "Topics",
-    "cannotRequest": "You can’t send a request to this person right now."
+    "cannotRequest": "You can’t send a request to this person right now.",
+    "premiumCta": "See Premium"
   },
   "requests": {
     "title": "Chats",
@@ -576,7 +578,12 @@
       "cancelledBanner": "This event was cancelled.",
       "back": "All events",
       "youAreIn": "You’re in",
-      "ended": "This event has started."
+      "ended": "This event has started.",
+      "verifiedHost": "Verified host",
+      "whoIsGoing": "Who’s going",
+      "goingOf": "{going} of {capacity}",
+      "composition": "{women} women · {men} men · {others} other · {left} spots left",
+      "compositionNote": "Group composition is always visible. Every member has verified their contacts."
     },
     "notes": {
       "deposit": "20 zł is held on your card. It is released when the host confirms you attended. Cancel at least 24 hours before: nothing is charged. No-show: the deposit is charged.",
@@ -687,6 +694,13 @@
       "signUp": "Create account",
       "logIn": "Log in",
       "joinNeedsAccount": "Create a free account to join this event."
+    },
+    "when": {
+      "label": "When",
+      "all": "All",
+      "today": "Today",
+      "week": "This week",
+      "weekend": "Weekend"
     }
   },
   "communities": {
@@ -763,6 +777,17 @@
       "cardDeclined": "The card was declined.",
       "already": "Premium is already active.",
       "notVerified": "Confirm your contact details first."
+    },
+    "tagline": "Find the right people for any plan, faster.",
+    "monthly": "Monthly",
+    "cancelAnytime": "Cancel anytime",
+    "perPeriod": "{price} PLN / mo",
+    "footer": "Paid events can be booked without Premium. Premium removes the limits on meeting people.",
+    "perkSub": {
+      "events": "No monthly limit",
+      "requests": "Write to more people at once",
+      "matches": "More options every day",
+      "filters": "And higher in search"
     }
   },
   "notifications": {
@@ -1096,5 +1121,30 @@
     "planOptions": ["This weekend", "Next week", "Another time, I’ll write"],
     "createEvent": "Create an event",
     "close": "Close"
+  },
+  "host": {
+    "title": "Host dashboard",
+    "verified": "Verified host",
+    "create": "Create event",
+    "tickets": "Signed up · 30 days",
+    "last30": "last 30 days",
+    "revenue": "Net revenue",
+    "afterFee": "after fee",
+    "attendance": "Attendance rate",
+    "noShow": "no-show: {value}",
+    "repeat": "Repeat guests",
+    "repeatHint": "2+ events",
+    "upcoming": "Upcoming events",
+    "none": "No upcoming events. Create your first.",
+    "state": {
+      "selling": "Spots left",
+      "soldOut": "Full",
+      "low": "Low signups",
+      "cancelled": "Cancelled"
+    },
+    "soldOf": "{sold} of {capacity} booked",
+    "needVerified": "The dashboard opens after you verify your contacts.",
+    "verifyCta": "Verify",
+    "note": "Money is shown in test mode: payouts are not connected yet. Attendance comes from the present and absent marks."
   }
 }

@@ -1,6 +1,6 @@
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { APP_NAME } from "@/config/app";
@@ -13,10 +13,6 @@ import { getNotificationsStore } from "@/lib/notifications/store";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin", "latin-ext"],
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -33,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const THEME_SCRIPT = `try{document.documentElement.dataset.theme=localStorage.getItem('imin-theme')==='dark'?'dark':'light'}catch(e){}`;
 
 export const viewport: Viewport = {
-  themeColor: "#fff7ec",
+  themeColor: "#faf9f6",
   viewportFit: "cover",
 };
 
@@ -51,7 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
       data-theme="light"
       suppressHydrationWarning
     >

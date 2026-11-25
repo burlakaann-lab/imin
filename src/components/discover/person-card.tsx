@@ -161,6 +161,11 @@ export function PersonCard({
           {error && (
             <p role="alert" className="bg-amber text-amber-ink rounded-xl px-3 py-2 text-sm">
               {t(`errors.${error}`)}{" "}
+              {error === "limit" && (
+                <Link href="/premium" className="font-semibold underline">
+                  {t("premiumCta")}
+                </Link>
+              )}
               {error === "notVerified" && (
                 <Link href="/verification" className="font-semibold underline">
                   {t("verifyCta")}

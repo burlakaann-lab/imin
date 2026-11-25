@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Check } from "lucide-react";
+import { Wordmark } from "@/components/wordmark";
 import { PremiumPanel } from "@/components/premium/premium-panel";
 import { PLANS, FOUNDERS } from "@/config/plans";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -27,19 +28,17 @@ export default async function PremiumPage() {
   const hasCard = Boolean(await (await getEventsStore()).getCard(user.id));
 
   const perks = [
-    t("perks.events"),
-    t("perks.requests", { count: PLANS.premium.activeOutgoingRequests }),
-    t("perks.matches", { count: PLANS.premium.matchesPerDay }),
-    t("perks.filters"),
+    { key: "events", title: t("perks.events") },
+    {
+      key: "requests",
+      title: t("perks.requests", { count: PLANS.premium.activeOutgoingRequests }),
+    },
+    { key: "matches", title: t("perks.matches", { count: PLANS.premium.matchesPerDay }) },
+    { key: "filters", title: t("perks.filters") },
   ];
 
   return (
     <div className="flex flex-col gap-5">
-      <header>
-        <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
-        <p className="text-muted">{t("subtitle")}</p>
-      </header>
-
       {account.founderNo !== null && (
         <p
           className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium"
@@ -63,14 +62,36 @@ export default async function PremiumPage() {
         )
       )}
 
-      <ul className="flex flex-col gap-2">
-        {perks.map((perk) => (
-          <li key={perk} className="flex items-start gap-2.5">
-            <Check className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
-            {perk}
-          </li>
-        ))}
-      </ul>
+      <section className="flex flex-col gap-5 rounded-3xl bg-[#17171b] p-6 text-white">
+        <Wordmark />
+        <header>
+          <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
+          <p className="mt-1 text-white/70">{t("tagline")}</p>
+        </header>
+        <ul className="flex flex-col gap-4">
+          {perks.map((perk) => (
+            <li key={perk.key} className="flex items-start gap-3">
+              <span className="bg-primary/25 text-primary mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full">
+                <Check className="size-4" aria-hidden />
+              </span>
+              <span>
+                <span className="block font-semibold">{perk.title}</span>
+                <span className="block text-sm text-white/60">{t(`perkSub.${perk.key}`)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="border-primary flex items-center justify-between gap-3 rounded-2xl border-2 bg-white/5 px-4 py-3">
+          <span>
+            <span className="block font-bold">{t("monthly")}</span>
+            <span className="block text-sm text-white/60">{t("cancelAnytime")}</span>
+          </span>
+          <span className="text-lg font-extrabold">
+            {t("perPeriod", { price: PLANS.premium.pricePerMonthPln })}
+          </span>
+        </div>
+        <p className="text-xs text-white/50">{t("footer")}</p>
+      </section>
 
       <p className="text-muted text-sm">
         {t("compare", {

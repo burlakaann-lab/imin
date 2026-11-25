@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { CheckCircle2, Circle, ShieldCheck, Settings } from "lucide-react";
+import { CheckCircle2, Circle, LayoutDashboard, ShieldCheck, Settings } from "lucide-react";
 import { ProgressRing } from "@/components/onboarding/progress-ring";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
@@ -116,6 +116,13 @@ export default async function MePage() {
       </section>
 
       <nav className="flex flex-col gap-2">
+        <Link
+          href="/host"
+          className="bg-surface border-border flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold"
+        >
+          <LayoutDashboard className="size-5" aria-hidden />
+          {t("hostDashboard")}
+        </Link>
         <Link
           href="/verification"
           className="bg-surface border-border flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold"

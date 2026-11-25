@@ -58,12 +58,12 @@ export function JoinPanel({
 
   if (error === "limit") {
     return (
-      <div className="bg-amber text-amber-ink flex flex-col gap-2 rounded-2xl p-4">
+      <div className="flex flex-col gap-2 rounded-2xl bg-[#17171b] p-4 text-white">
         <p className="font-display text-lg font-bold">{t("paywall.title")}</p>
-        <p className="text-sm">{t("paywall.text")}</p>
+        <p className="text-sm text-white/70">{t("paywall.text")}</p>
         <Link
-          href="/settings"
-          className="bg-ink text-bg rounded-xl px-4 py-2.5 text-center text-sm font-semibold"
+          href="/premium"
+          className="bg-primary text-primary-ink rounded-xl px-4 py-2.5 text-center text-sm font-semibold"
         >
           {t("paywall.cta")}
         </Link>

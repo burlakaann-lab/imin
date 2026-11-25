@@ -125,11 +125,32 @@ test("платна подія: квиток без застави, комісі�
   await guest.getByRole("button", { name: "Buy ticket · 60 zł" }).click();
   await expect(guest.getByText("You’re in · Joined")).toBeVisible();
 
+  // Склад групи й позначка верифікованого організатора.
+  await expect(guest.getByTestId("composition")).toContainText("1 women · 0 men");
+  await expect(guest.getByText("Verified host")).toBeVisible();
+
   await host.reload();
   await expect(host.getByText("Sales: 60 zł")).toBeVisible();
   await expect(host.getByText("Platform commission (15%): 9 zł")).toBeVisible();
   await expect(host.getByText("Your earnings: 51 zł")).toBeVisible();
   await expect(host.getByText("Payouts are coming soon.")).toBeVisible();
+});
+
+test("кабінет організатора показує події, продажі й вкладки за датою працюють", async ({
+  browser,
+}) => {
+  const host = await loginAs(browser, "host");
+  await createEvent(host, "Dashboard Hosty", "40", 2);
+  await host.goto("/host");
+  await expect(host.getByRole("heading", { name: "Host dashboard" })).toBeVisible();
+  await expect(host.getByText("Verified host").first()).toBeVisible();
+  await expect(host.getByRole("link", { name: /Dashboard Hosty/ })).toBeVisible();
+
+  // Через 2 дні це не «сьогодні», але в межах тижня.
+  await host.goto("/events?when=today");
+  await expect(host.getByRole("link", { name: /Dashboard Hosty/ })).toHaveCount(0);
+  await host.goto("/events?when=week");
+  await expect(host.getByRole("link", { name: /Dashboard Hosty/ })).toBeVisible();
 });
 
 test("організатор скасовує подію, і вона зникає зі списку", async ({ browser }) => {
