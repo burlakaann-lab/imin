@@ -85,6 +85,13 @@ function PhotoUploader({ draft, update }: StepProps) {
   return (
     <Section title={t("fields.photos")}>
       <p className="text-muted text-xs">{t("fields.photosHint", { max: MAX_PHOTOS })}</p>
+      <p
+        className={`rounded-xl px-3 py-2 text-sm font-medium ${
+          draft.photos.length === 0 ? "bg-amber text-amber-ink" : "bg-mint text-mint-ink"
+        }`}
+      >
+        {t(draft.photos.length === 0 ? "fields.photoRequired" : "fields.photoOk")}
+      </p>
       <div className="flex flex-wrap gap-3">
         {draft.photos.map((photo) => (
           <div key={photo.id} className="relative size-24 overflow-hidden rounded-2xl">
