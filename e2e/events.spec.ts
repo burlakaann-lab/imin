@@ -80,7 +80,9 @@ async function verifyHostCard(page: Page) {
   // Картка вже могла бути підтверджена в попередньому тесті.
   if (await page.getByText("Card verified.", { exact: false }).isVisible()) return;
   await page.getByLabel("Card number").fill("4242 4242 4242 4242");
-  await page.getByRole("button", { name: "Verify card" }).click();
+  await page.getByRole("button", { name: "Send request to the bank" }).click();
+  await page.getByLabel("Code from the bank").fill("123456");
+  await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByText("Card verified.", { exact: false })).toBeVisible();
 }
 
@@ -94,6 +96,13 @@ test("платну подію створює лише організатор і�
   await host.getByLabel("Ticket price (zł)").fill("50");
   await host.getByRole("button", { name: "Publish event" }).click();
   await expect(host.getByText("Verify your card before")).toBeVisible();
+  // Неправильний код банку: картка лишається непідтвердженою.
+  await host.goto("/host/verify");
+  await host.getByLabel("Card number").fill("4242 4242 4242 4242");
+  await host.getByRole("button", { name: "Send request to the bank" }).click();
+  await host.getByLabel("Code from the bank").fill("000000");
+  await host.getByRole("button", { name: "Confirm" }).click();
+  await expect(host.getByText("The bank did not confirm the card.")).toBeVisible();
   await verifyHostCard(host);
   await host.goto("/host");
   await expect(host.getByText("Card verified: visa")).toBeVisible();

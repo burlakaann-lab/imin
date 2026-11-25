@@ -13,7 +13,8 @@
     "foundersBanner": "Special offer: the first 200 people in Warsaw get Premium free for 3 months. {left} spots left.",
     "upgrade": "Upgrade to Premium",
     "premiumActive": "Premium is active",
-    "allEvents": "All events"
+    "allEvents": "All events",
+    "nameMeaning": "Imin = “I’m in”: see a plan and just join it."
   },
   "nav": {
     "discover": "Discover",
@@ -494,7 +495,8 @@
       "style": "similar style",
       "district": "same district",
       "matters": "similar values",
-      "goals": "same goals"
+      "goals": "same goals",
+      "age": "similar age"
     },
     "sayHi": "Say hi to {name}",
     "introLabel": "Your message",
@@ -585,7 +587,8 @@
       "composition": "{women} women · {men} men · {others} other · {left} spots left",
       "compositionNote": "Group composition is always visible. Every member has verified their contacts.",
       "hostRating": "★ {average} ({count})",
-      "noReviews": "No reviews yet"
+      "noReviews": "No reviews yet",
+      "addToCalendar": "Add to calendar (with reminders)"
     },
     "notes": {
       "deposit": "20 zł is held on your card. It is released when the host confirms you attended. Cancel at least 24 hours before: nothing is charged. No-show: the deposit is charged.",
@@ -1170,14 +1173,19 @@
     "cardCta": "Verify card",
     "verify": {
       "title": "Card verification",
-      "text": "Your bank checks the card with a 0 zł request. Nothing is charged. Only hosts with a verified card can run paid events.",
+      "text": "Your bank receives a 0 zł request and asks you to confirm the card with a code. Nothing is charged. Only hosts who confirmed their card with the bank can run paid events.",
       "testHint": "Test mode: enter any 16 digits, for example 4242 4242 4242 4242.",
       "label": "Card number",
-      "submit": "Verify card",
+      "submit": "Send request to the bank",
       "done": "Card verified. You can now create paid events.",
       "create": "Create an event",
       "cardInvalid": "Enter 16 digits.",
-      "cardDeclined": "The bank declined the card."
+      "cardDeclined": "The bank declined the card.",
+      "bankSent": "Your bank sent a confirmation code for the card •••• {last4}. It is a 0 zł request, nothing is charged.",
+      "bankCode": "Code from the bank",
+      "bankTestHint": "Test mode: the code is 123456.",
+      "confirm": "Confirm",
+      "bankDeclined": "The bank did not confirm the card. Check the code and try again."
     }
   }
 }

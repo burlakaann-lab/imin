@@ -157,20 +157,41 @@ export async function saveTestCardAction(number: string): Promise<{ ok: boolean 
   return { ok: true };
 }
 
-/** Підтвердження картки організатора перевіркою на 0 зл. Гроші не списуються. */
-export async function verifyHostCardAction(
-  number: string,
-): Promise<{ ok: true } | { ok: false; error: "cardInvalid" | "cardDeclined" }> {
+export type HostCardStart =
+  | { ok: true; verificationId: string; brand: string; last4: string }
+  | { ok: false; error: "cardInvalid" | "cardDeclined" };
+
+/** Крок 1: банк отримує запит на 0 зл і надсилає код підтвердження. Гроші не списуються. */
+export async function startHostCardVerificationAction(number: string): Promise<HostCardStart> {
   const user = await me();
   const digits = number.replace(/\s+/g, "");
   if (!/^\d{16}$/.test(digits)) return { ok: false, error: "cardInvalid" };
-  const check = await (await getPayments()).verifyCard(user.id);
-  if (!check.ok) return { ok: false, error: "cardDeclined" };
+  const started = await (await getPayments()).startCardVerification(user.id);
+  if (!started.ok) return { ok: false, error: "cardDeclined" };
+  return {
+    ok: true,
+    verificationId: started.id,
+    brand: digits.startsWith("4") ? "visa" : "card",
+    last4: digits.slice(-4),
+  };
+}
+
+/** Крок 2: людина ввела код із банку. Лише після цього картка вважається підтвердженою. */
+export async function confirmHostCardVerificationAction(
+  verificationId: string,
+  bankCode: string,
+  card: { brand: string; last4: string },
+): Promise<{ ok: true } | { ok: false; error: "bankDeclined" }> {
+  const user = await me();
+  const done = await (
+    await getPayments()
+  ).confirmCardVerification(user.id, verificationId, bankCode.trim());
+  if (!done.ok) return { ok: false, error: "bankDeclined" };
   await (
     await getEventsStore()
   ).saveCard(user.id, {
-    brand: digits.startsWith("4") ? "visa" : "card",
-    last4: digits.slice(-4),
+    brand: card.brand.slice(0, 20),
+    last4: /^\d{4}$/.test(card.last4) ? card.last4 : "0000",
     verifiedAt: new Date().toISOString(),
   });
   revalidatePath("/host");

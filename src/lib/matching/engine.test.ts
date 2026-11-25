@@ -136,3 +136,21 @@ describe("isEligible для людей зі спільної спільноти"
     expect(isEligible(a, person({ district: null }), { sharedCommunity: true })).toBe(false);
   });
 });
+
+describe("ageScore", () => {
+  const born = (year: number) => person({ birthDate: `${year}-06-15` });
+  it("±5 років це повна оцінка, потім падає до нуля", async () => {
+    const { ageScore } = await import("./engine");
+    expect(ageScore(born(1994), born(1990))).toBe(1);
+    expect(ageScore(born(1994), born(1985))).toBeLessThan(1);
+    expect(ageScore(born(1994), born(1970))).toBe(0);
+  });
+  it("близький вік піднімає оцінку", () => {
+    expect(scoreMatch(born(1994), born(1993)).score).toBeGreaterThan(
+      scoreMatch(born(1994), born(1975)).score,
+    );
+  });
+});
+function born(year: number) {
+  return person({ birthDate: `${year}-06-15` });
+}

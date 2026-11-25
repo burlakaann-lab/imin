@@ -11,8 +11,12 @@ export interface PaymentsProvider {
   /** Одразу списати (платний квиток). */
   charge(userId: string, amountGrosze: number, ref: string): Promise<PayResult>;
   refund(paymentId: string): Promise<void>;
-  /** Перевірка картки без списання (авторизація на 0, у Stripe це SetupIntent). */
-  verifyCard(userId: string): Promise<PayResult>;
+  /**
+   * Перевірка картки через банк без списання (авторизація на 0 з підтвердженням банку, 3-D Secure).
+   * Крок 1: банк надсилає виклик (код чи вікно підтвердження). Крок 2: підтвердження.
+   */
+  startCardVerification(userId: string): Promise<PayResult>;
+  confirmCardVerification(userId: string, id: string, bankCode: string): Promise<PayResult>;
 }
 
 /** Картка, яку людина додала. У мок-режимі карта з кінцівкою 0002 завжди відхиляється. */

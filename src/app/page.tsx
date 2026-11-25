@@ -58,6 +58,7 @@ export default async function Home() {
             {t("headline")}
           </h1>
           <p className="max-w-md text-lg text-white/90">{t("subline")}</p>
+          <p className="max-w-md text-sm font-semibold text-white/80">{t("nameMeaning")}</p>
           <Link
             href="/discover"
             className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-bold text-[#8f2a5f] shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98]"

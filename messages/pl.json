@@ -13,7 +13,8 @@
     "foundersBanner": "Oferta specjalna: pierwsze 200 osób w Warszawie dostaje Premium za darmo na 3 miesiące. Zostało miejsc: {left}.",
     "upgrade": "Przejdź na Premium",
     "premiumActive": "Premium jest aktywne",
-    "allEvents": "Wszystkie wydarzenia"
+    "allEvents": "Wszystkie wydarzenia",
+    "nameMeaning": "Imin = „I’m in”, czyli „jestem w tym”: widzisz plan i po prostu dołączasz."
   },
   "nav": {
     "discover": "Odkrywaj",
@@ -494,7 +495,8 @@
       "style": "podobny styl",
       "district": "ta sama dzielnica",
       "matters": "podobne wartości",
-      "goals": "te same cele"
+      "goals": "te same cele",
+      "age": "podobny wiek"
     },
     "sayHi": "Przywitaj się z {name}",
     "introLabel": "Twoja wiadomość",
@@ -585,7 +587,8 @@
       "composition": "{women} kobiet · {men} mężczyzn · {others} innych · wolnych {left}",
       "compositionNote": "Skład grupy jest zawsze widoczny. Wszyscy uczestnicy potwierdzili kontakt.",
       "hostRating": "★ {average} ({count})",
-      "noReviews": "Brak opinii"
+      "noReviews": "Brak opinii",
+      "addToCalendar": "Dodaj do kalendarza (z przypomnieniami)"
     },
     "notes": {
       "deposit": "20 zł jest blokowane na Twojej karcie. Zostaje zwolnione, gdy organizator potwierdzi Twoją obecność. Anuluj co najmniej 24 godziny przed: nic nie zostanie pobrane. Nieobecność: kaucja zostanie pobrana.",
@@ -1170,14 +1173,19 @@
     "cardCta": "Zweryfikuj kartę",
     "verify": {
       "title": "Weryfikacja karty",
-      "text": "Bank sprawdza kartę zapytaniem na 0 zł. Nic nie jest pobierane. Płatne wydarzenia mogą prowadzić tylko organizatorzy ze zweryfikowaną kartą.",
+      "text": "Bank otrzymuje zapytanie na 0 zł i prosi o potwierdzenie karty kodem. Nic nie jest pobierane. Płatne wydarzenia mogą prowadzić tylko organizatorzy, którzy potwierdzili kartę w banku.",
       "testHint": "Tryb testowy: wpisz dowolne 16 cyfr, np. 4242 4242 4242 4242.",
       "label": "Numer karty",
-      "submit": "Zweryfikuj kartę",
+      "submit": "Wyślij zapytanie do banku",
       "done": "Karta zweryfikowana. Możesz tworzyć płatne wydarzenia.",
       "create": "Utwórz wydarzenie",
       "cardInvalid": "Wpisz 16 cyfr.",
-      "cardDeclined": "Bank odrzucił kartę."
+      "cardDeclined": "Bank odrzucił kartę.",
+      "bankSent": "Bank wysłał kod potwierdzający dla karty •••• {last4}. To zapytanie na 0 zł, nic nie jest pobierane.",
+      "bankCode": "Kod z banku",
+      "bankTestHint": "Tryb testowy: kod to 123456.",
+      "confirm": "Potwierdź",
+      "bankDeclined": "Bank nie potwierdził karty. Sprawdź kod i spróbuj ponownie."
     }
   }
 }

@@ -49,18 +49,25 @@ export function stripeProvider(): PaymentsProvider {
           ...customerOf(userId),
         }),
       ),
-    async verifyCard(userId) {
-      // Перевірка без списання: SetupIntent підтверджує, що картка справжня й не відхиляється банком.
+    // Перевірка картки: SetupIntent з обов'язковим 3-D Secure. Підтвердження робить Stripe.js у браузері
+    // (потрібен Stripe Elements, його ще немає в інтерфейсі), а сервер лише перевіряє статус.
+    async startCardVerification(userId) {
       try {
         const intent = await stripe.setupIntents.create({
-          confirm: true,
-          payment_method: "pm_card_visa",
           usage: "off_session",
-          automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+          payment_method_options: { card: { request_three_d_secure: "any" } },
           metadata: { userId },
         });
-        return intent.status === "succeeded"
-          ? { ok: true, id: intent.id }
+        return { ok: true, id: intent.id };
+      } catch {
+        return { ok: false, reason: "declined" };
+      }
+    },
+    async confirmCardVerification(userId, id) {
+      try {
+        const intent = await stripe.setupIntents.retrieve(id);
+        return intent.status === "succeeded" && intent.metadata?.userId === userId
+          ? { ok: true, id }
           : { ok: false, reason: "declined" };
       } catch {
         return { ok: false, reason: "declined" };

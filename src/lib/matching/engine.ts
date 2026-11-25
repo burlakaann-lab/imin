@@ -1,11 +1,11 @@
-import { isAdult, isVisibleInMatching, requiredStepsDone } from "@/lib/profile/steps";
+import { ageOn, isAdult, isVisibleInMatching, requiredStepsDone } from "@/lib/profile/steps";
 import type { ProfileData } from "@/lib/profile/types";
 
 /** Найменший рівень мови, з яким двоє можуть порозумітися. */
 const TALKABLE = new Set(["native", "fluent", "intermediate"]);
 
 export type MatchReason =
-  "activities" | "topics" | "availability" | "style" | "district" | "matters" | "goals";
+  "activities" | "topics" | "availability" | "style" | "district" | "matters" | "goals" | "age";
 
 export type MatchResult = { score: number; reasons: MatchReason[]; commonLanguages: string[] };
 
@@ -91,15 +91,23 @@ function alcoholScore(a: ProfileData, b: ProfileData): number {
   return mismatch(a, b) || mismatch(b, a) ? 0 : 1;
 }
 
+/** Вік: до 5 років різниці повна оцінка, далі лінійно до нуля на 15 роках (у опитуванні 9 із 13 хотіли ±5). */
+export function ageScore(a: ProfileData, b: ProfileData): number {
+  if (!a.birthDate || !b.birthDate) return 0.5; // невідомий вік не штрафуємо
+  const gap = Math.abs(ageOn(a.birthDate) - ageOn(b.birthDate));
+  return gap <= 5 ? 1 : Math.max(0, 1 - (gap - 5) / 10);
+}
+
 const WEIGHTS = {
-  activities: 33,
+  activities: 30,
   availability: 20,
   topics: 12,
-  style: 12,
+  style: 10,
   goals: 10,
   matters: 6,
   district: 2,
-  alcohol: 5,
+  alcohol: 4,
+  age: 6,
 };
 
 /** Оцінка пари 0–100 з причинами для пояснення «чому ви підходите». Викликати лише після isEligible. */
@@ -113,6 +121,7 @@ export function scoreMatch(viewer: ProfileData, candidate: ProfileData): MatchRe
     matters: shared(viewer.matters, candidate.matters),
     district: viewer.district && viewer.district === candidate.district ? 1 : 0,
     alcohol: alcoholScore(viewer, candidate),
+    age: ageScore(viewer, candidate),
   };
   const total = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).reduce(
     (s, k) => s + WEIGHTS[k] * parts[k],
@@ -124,6 +133,7 @@ export function scoreMatch(viewer: ProfileData, candidate: ProfileData): MatchRe
   if (parts.topics > 0) reasons.push("topics");
   if (parts.style >= 0.8) reasons.push("style");
   if (parts.district) reasons.push("district");
+  if (parts.age >= 1 && viewer.birthDate && candidate.birthDate) reasons.push("age");
   if (parts.matters > 0) reasons.push("matters");
   if (parts.goals > 0) reasons.push("goals");
   return {

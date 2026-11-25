@@ -3,7 +3,15 @@ import { ReportBlock } from "@/components/safety/report-block";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft, CalendarDays, Clock, Languages, MapPin, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  CalendarPlus,
+  Clock,
+  Languages,
+  MapPin,
+  Users,
+} from "lucide-react";
 import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { AttendeePanel, JoinPanel } from "@/components/events/join-panel";
 import { cancelEventAction, markAttendanceAction } from "@/lib/events/actions";
@@ -221,6 +229,15 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       )}
       {signedIn && !isHost && started && !mine && (
         <p className="text-muted text-sm">{t("detail.ended")}</p>
+      )}
+      {(mine || isHost) && event.status === "published" && !started && (
+        <a
+          href={`/api/events/${id}/calendar`}
+          className="border-border flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"
+        >
+          <CalendarPlus className="size-4" aria-hidden />
+          {t("detail.addToCalendar")}
+        </a>
       )}
       {mine && (
         <AttendeePanel
