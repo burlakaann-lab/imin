@@ -518,7 +518,13 @@
     },
     "topics": "Tematy",
     "cannotRequest": "Nie możesz teraz wysłać zaproszenia tej osobie.",
-    "premiumCta": "Zobacz Premium"
+    "premiumCta": "Zobacz Premium",
+    "fix": {
+      "open": "Otwórz profil",
+      "noPhoto": "Dodaj zdjęcie: bez niego nie jesteś widoczna w dopasowaniach i nie widzisz innych.",
+      "noLanguage": "Dodaj język na poziomie średnim lub wyższym: „uczę się” nie liczy się jako wspólny język.",
+      "womenOnly": "Włączone „tylko grupy kobiece”: pokazujemy tylko kobiety, więc osób jest mniej."
+    }
   },
   "requests": {
     "title": "Czaty",

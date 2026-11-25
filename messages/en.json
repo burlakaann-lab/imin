@@ -518,7 +518,13 @@
     },
     "topics": "Topics",
     "cannotRequest": "You can’t send a request to this person right now.",
-    "premiumCta": "See Premium"
+    "premiumCta": "See Premium",
+    "fix": {
+      "open": "Open profile",
+      "noPhoto": "Add a photo: without it you are hidden from matching and can’t see others.",
+      "noLanguage": "Add a language at intermediate level or higher: “learning” doesn’t count as a shared language.",
+      "womenOnly": "“Women-only groups” is on: only women are shown, so there are fewer people."
+    }
   },
   "requests": {
     "title": "Chats",

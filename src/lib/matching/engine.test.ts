@@ -151,6 +151,3 @@ describe("ageScore", () => {
     );
   });
 });
-function born(year: number) {
-  return person({ birthDate: `${year}-06-15` });
-}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PersonCard, type CardState } from "@/components/discover/person-card";
 import { PLANS } from "@/config/plans";
@@ -34,6 +35,13 @@ export default async function DiscoverPage() {
     return open ? (open.status as CardState) : "none";
   };
 
+  // Чому порожньо саме в цієї людини: те, що можна виправити в анкеті.
+  const talkable = new Set(["native", "fluent", "intermediate"]);
+  const fixes: string[] = [];
+  if (profile.photos.length === 0) fixes.push("noPhoto");
+  if (!profile.languages.some((l) => talkable.has(l.level))) fixes.push("noLanguage");
+  if (profile.womenOnlyGroups && profile.gender === "woman") fixes.push("womenOnly");
+
   return (
     <div className="flex flex-col gap-5">
       <header>
@@ -44,6 +52,18 @@ export default async function DiscoverPage() {
         <div className="bg-surface border-border rounded-2xl border p-6 text-center">
           <p className="font-semibold">{t("empty")}</p>
           <p className="text-muted mt-1 text-sm">{t("emptyHint")}</p>
+          {fixes.length > 0 && (
+            <ul className="mt-3 flex flex-col gap-1.5 text-left text-sm">
+              {fixes.map((f) => (
+                <li key={f} className="bg-amber text-amber-ink rounded-xl px-3 py-2">
+                  {t(`fix.${f}`)}{" "}
+                  <Link href="/me" className="font-semibold underline">
+                    {t("fix.open")}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
         <ul className="flex flex-col gap-4">
