@@ -73,7 +73,16 @@ export function QuizFunnel({
   };
 
   const total = QUIZ.length;
-  const progress = step.kind === "question" ? step.index + 1 : step.kind === "intro" ? 0 : total;
+  // На картках-фактах лишається номер останнього питання, а повні 9 із 9 лише в підсумку.
+  const lastQuestion = STEPS.slice(0, position + 1)
+    .reverse()
+    .find((x): x is Extract<Step, { kind: "question" }> => x.kind === "question");
+  const progress =
+    step.kind === "mirror" || step.kind === "offer"
+      ? total
+      : lastQuestion
+        ? lastQuestion.index + 1
+        : 0;
 
   const card = "bg-surface border-border rounded-2xl border p-5";
   const primary =
