@@ -120,7 +120,8 @@
       "cancel": "Cancel",
       "remove": "Remove card",
       "verified": "Verified by bank"
-    }
+    },
+    "install": "App on your phone"
   },
   "onboarding": {
     "strength": "Profile strength {value}%",
@@ -1417,5 +1418,14 @@
       "fine": "After {months} months Premium simply turns off and nothing is charged: you keep the free plan.",
       "login": "Already have an account? Log in"
     }
+  },
+  "install": {
+    "title": "Add Imin to your home screen",
+    "text": "Opens in one tap like a normal app, and notifications arrive like in a messenger.",
+    "button": "Add to home screen",
+    "ios1": "Tap Share at the bottom of Safari",
+    "ios2": "Choose “Add to Home Screen”",
+    "close": "Close",
+    "other": "To add it to your home screen, open your browser menu and choose “Install app” or “Add to Home screen”. If Imin is already on your screen, there’s nothing to do."
   }
 }

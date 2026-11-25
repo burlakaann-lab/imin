@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallPrompt } from "@/components/install-prompt";
 import { CardManager } from "@/components/account/card-manager";
 import { DeleteAccountForm } from "@/components/account/delete-form";
 import { getTranslations } from "next-intl/server";
@@ -88,6 +89,11 @@ export default async function SettingsPage() {
           <PhoneForm mode="link" next="/settings" />
         </section>
       )}
+
+      <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">
+        <h2 className="font-display text-lg font-bold">{t("install")}</h2>
+        <InstallPrompt variant="card" />
+      </section>
 
       <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">
         <h2 className="font-display text-lg font-bold">{t("card.title")}</h2>

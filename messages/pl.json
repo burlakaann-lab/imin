@@ -120,7 +120,8 @@
       "cancel": "Anuluj",
       "remove": "Usuń kartę",
       "verified": "Zweryfikowana przez bank"
-    }
+    },
+    "install": "Aplikacja w telefonie"
   },
   "onboarding": {
     "strength": "Kompletność profilu {value}%",
@@ -1417,5 +1418,14 @@
       "fine": "Po {months} miesiącach Premium wyłącza się samo, nic nie jest pobierane: zostaje darmowy plan.",
       "login": "Masz już konto? Zaloguj się"
     }
+  },
+  "install": {
+    "title": "Dodaj Imin na ekran główny",
+    "text": "Otwiera się jednym dotknięciem jak zwykła aplikacja, a powiadomienia przychodzą jak w komunikatorze.",
+    "button": "Dodaj na ekran główny",
+    "ios1": "Dotknij „Udostępnij” na dole Safari",
+    "ios2": "Wybierz „Do ekranu początkowego”",
+    "close": "Zamknij",
+    "other": "Aby dodać na ekran główny, otwórz menu przeglądarki i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli Imin jest już na ekranie, nic nie trzeba robić."
   }
 }

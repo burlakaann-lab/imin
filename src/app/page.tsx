@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, CalendarDays, Coffee, MapPin, Sparkles, Users } from "lucide-react";
+import { InstallPrompt } from "@/components/install-prompt";
 import { getCurrentUser } from "@/lib/auth/session";
 import { nowMs } from "@/lib/events/clock";
 import { formatWarsaw } from "@/lib/events/time";
@@ -36,6 +37,7 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-7">
+      {user && <InstallPrompt />}
       <section className="rise bg-primary text-primary-ink relative overflow-hidden rounded-[2rem] px-6 py-8 md:px-10 md:py-12">
         <div
           aria-hidden
