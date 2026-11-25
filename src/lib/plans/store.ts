@@ -10,6 +10,10 @@ export interface PlansStore {
    */
   claimFounder(userId: string, limit: number, months: number, now: Date): Promise<number | null>;
   founderCount(): Promise<number>;
+  /** Скільки справжніх (не демо) профілів уже зареєстровано. Вони займають місця в акції «перші 200». */
+  registeredCount(): Promise<number>;
+  /** Порядковий номер реєстрації людини серед справжніх профілів. Якщо профілю ще немає, наступний за останнім. */
+  registrationRank(userId: string): Promise<number>;
   getSubscription(userId: string): Promise<Subscription | null>;
   saveSubscription(subscription: Subscription): Promise<void>;
   listSubscriptions(): Promise<Subscription[]>;

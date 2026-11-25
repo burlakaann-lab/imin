@@ -17,7 +17,7 @@ export default async function StartPage() {
   const spotsLeft = await (
     await getPlansStore()
   )
-    .founderCount()
+    .registeredCount()
     .then(founderSpotsLeft)
     .catch(() => FOUNDERS.limit);
   return (

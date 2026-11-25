@@ -58,12 +58,25 @@ describe("effectivePlan", () => {
 
 describe("засновники", () => {
   it("перші 200 отримують Premium на 3 місяці, 201-й ні", async () => {
-    const { d } = setup();
+    const { d, data } = setup();
+    data.registered = Array.from({ length: 201 }, (_, i) => `u${i + 1}`);
     for (let i = 1; i <= 200; i++) expect(await claimFounder(d, `u${i}`)).toBe(i);
     expect(await claimFounder(d, "u201")).toBeNull();
     expect(await planOf(d, "u201")).toBe("free");
     expect(await planOf(d, "u1")).toBe("premium");
     expect((await d.store.getAccount("u1")).premiumUntil).toBe("2027-03-01T12:00:00.000Z");
+  });
+  it("уже зареєстровані справжні профілі займають місця в акції", async () => {
+    const { d, data } = setup();
+    // 150 людей зареєструвались раніше й нічого не забирали.
+    data.registered = Array.from({ length: 150 }, (_, i) => `old${i}`);
+    expect(await d.store.registeredCount()).toBe(150);
+    expect(founderSpotsLeft(await d.store.registeredCount())).toBe(50);
+    // Нова людина 151-ша за порядком: їй місце є.
+    expect(await claimFounder(d, "new1")).not.toBeNull();
+    // Після 200 зареєстрованих нові люди акцію не отримують.
+    data.registered = Array.from({ length: 200 }, (_, i) => `r${i}`);
+    expect(await claimFounder(d, "late")).toBeNull();
   });
   it("повторний виклик не дає другого номера й не продовжує Premium", async () => {
     const { d } = setup();

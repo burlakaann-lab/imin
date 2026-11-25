@@ -17,15 +17,23 @@ export async function planOf(d: Pick<Deps, "store" | "now">, userId: string): Pr
   return effectivePlan(await d.store.getAccount(userId), d.now ? d.now() : new Date());
 }
 
-/** Перші 200 людей із заповненим профілем отримують Premium на 3 місяці. Повторний виклик безпечний. */
+/**
+ * Перші 200 зареєстрованих людей (не демо) отримують Premium на 3 місяці. Місця рахуються за порядком
+ * реєстрації, тож ті, хто вже зареєструвався, теж займають їх. Повторний виклик безпечний.
+ */
 export async function claimFounder(d: Pick<Deps, "store" | "now">, userId: string) {
+  const rank = await d.store.registrationRank(userId);
+  if (rank > FOUNDERS.limit) return null;
+  // Ліміт тут умовно знімаємо: його вже стереже номер реєстрації, а тестові акаунти не повинні забирати місця.
   return d.store.claimFounder(
     userId,
-    FOUNDERS.limit,
+    NO_STORE_LIMIT,
     FOUNDERS.premiumMonths,
     d.now ? d.now() : new Date(),
   );
 }
+
+const NO_STORE_LIMIT = 1_000_000;
 
 export type StartResult =
   { ok: true; until: string } | { ok: false; error: "cardRequired" | "cardDeclined" | "already" };

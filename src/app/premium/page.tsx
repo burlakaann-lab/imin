@@ -20,7 +20,7 @@ export default async function PremiumPage() {
   const [account, subscription, founders] = await Promise.all([
     plans.getAccount(user.id),
     plans.getSubscription(user.id),
-    plans.founderCount(),
+    plans.registeredCount(),
   ]);
   const active = effectivePlan(account) === "premium";
   const until = account.premiumUntil ? formatWarsaw(account.premiumUntil, locale) : null;

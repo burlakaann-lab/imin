@@ -57,6 +57,31 @@ export function supabasePlansStore(): PlansStore {
       fail("founder count", error);
       return count ?? 0;
     },
+    async registeredCount() {
+      const { count, error } = await db()
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("is_demo", false);
+      fail("registered count", error);
+      return count ?? 0;
+    },
+    async registrationRank(userId) {
+      const { data: me } = await db()
+        .from("profiles")
+        .select("created_at")
+        .eq("id", userId)
+        .maybeSingle();
+      const base = db()
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("is_demo", false);
+      // Є профіль: рахуємо тих, хто зареєструвався не пізніше. Немає: наступний після всіх.
+      const { count, error } = me
+        ? await base.lte("created_at", me.created_at as string)
+        : await base;
+      fail("registration rank", error);
+      return me ? (count ?? 1) : (count ?? 0) + 1;
+    },
     async getSubscription(userId) {
       const { data } = await db()
         .from("subscriptions")

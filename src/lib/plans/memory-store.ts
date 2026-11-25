@@ -2,14 +2,24 @@ import { addMonths } from "./rules";
 import type { PlansStore } from "./store";
 import type { PlanAccount, Subscription } from "./types";
 
-export type PlansData = { accounts: Record<string, PlanAccount>; subscriptions: Subscription[] };
-export const emptyPlansData = (): PlansData => ({ accounts: {}, subscriptions: [] });
+export type PlansData = {
+  accounts: Record<string, PlanAccount>;
+  subscriptions: Subscription[];
+  /** Справжні (не демо) профілі в порядку реєстрації. У мок-режимі їх підставляє сховище профілів. */
+  registered: string[];
+};
+export const emptyPlansData = (): PlansData => ({
+  accounts: {},
+  subscriptions: [],
+  registered: [],
+});
 
 const blank = (): PlanAccount => ({ plan: "free", premiumUntil: null, founderNo: null });
 
 export function memoryPlansStore(
   data: PlansData,
   onChange: () => Promise<void> | void = () => {},
+  registered: () => Promise<string[]> = async () => data.registered,
 ): PlansStore {
   const account = (id: string) => (data.accounts[id] ??= blank());
   return {
@@ -34,6 +44,14 @@ export function memoryPlansStore(
     },
     async founderCount() {
       return Object.values(data.accounts).filter((x) => x.founderNo !== null).length;
+    },
+    async registeredCount() {
+      return (await registered()).length;
+    },
+    async registrationRank(userId) {
+      const ids = await registered();
+      const i = ids.indexOf(userId);
+      return i >= 0 ? i + 1 : ids.length + 1;
     },
     async getSubscription(userId) {
       return data.subscriptions.find((s) => s.userId === userId) ?? null;

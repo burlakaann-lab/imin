@@ -21,7 +21,7 @@ export default async function Home() {
   if (user) {
     const plans = await getPlansStore();
     premium = effectivePlan(await plans.getAccount(user.id)) === "premium";
-    left = founderSpotsLeft(await plans.founderCount());
+    left = founderSpotsLeft(await plans.registeredCount());
     const now = nowMs();
     upcoming = (await (await getEventsStore()).listEvents())
       .filter(
