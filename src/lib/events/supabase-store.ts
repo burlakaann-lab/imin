@@ -1,7 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CardOnFile } from "@/lib/payments/provider";
 import type { EventImage, EventsStore } from "./store";
-import type { Attendee, EventItem, LedgerEntry } from "./types";
+import type { Attendee, EventItem, HostReview, LedgerEntry } from "./types";
 
 // Події, записи, застави й ledger читаються й змінюються через service role.
 // Права перевіряє сервіс і дії перед викликом, а RLS у базі лишається другою лінією захисту
@@ -13,6 +13,15 @@ function fail(context: string, error: { message: string } | null) {
   if (error) throw new Error(`${context}: ${error.message}`);
 }
 
+const toReview = (r: Row): HostReview => ({
+  id: r.id as string,
+  eventId: r.event_id as string,
+  hostId: r.host_id as string,
+  authorId: r.author_id as string,
+  rating: r.rating as number,
+  comment: (r.comment as string | null) ?? null,
+  createdAt: new Date(r.created_at as string).toISOString(),
+});
 const toLedger = (r: Row): LedgerEntry => ({
   id: r.id as string,
   eventId: r.event_id as string,
@@ -278,16 +287,56 @@ export function supabaseEventsStore(): EventsStore {
     async getCard(userId) {
       const { data } = await db()
         .from("payment_methods")
-        .select("brand, last4")
+        .select("brand, last4, verified_at")
         .eq("user_id", userId)
         .maybeSingle();
-      return data ? ({ brand: data.brand, last4: data.last4 } as CardOnFile) : null;
+      return data
+        ? ({
+            brand: data.brand,
+            last4: data.last4,
+            verifiedAt: data.verified_at ? new Date(data.verified_at).toISOString() : null,
+          } as CardOnFile)
+        : null;
     },
     async saveCard(userId, card) {
       const { error } = await db()
         .from("payment_methods")
-        .upsert({ user_id: userId, provider: "mock", brand: card.brand, last4: card.last4 });
+        .upsert({
+          user_id: userId,
+          provider: "mock",
+          brand: card.brand,
+          last4: card.last4,
+          // Без явного значення зберігаємо вже наявну перевірку.
+          ...(card.verifiedAt !== undefined ? { verified_at: card.verifiedAt } : {}),
+        });
       fail("save card", error);
+    },
+    async addReview(review) {
+      const { error } = await db().from("host_reviews").insert({
+        id: review.id,
+        event_id: review.eventId,
+        host_id: review.hostId,
+        author_id: review.authorId,
+        rating: review.rating,
+        comment: review.comment,
+      });
+      if (error?.code === "23505") return "duplicate";
+      fail("add review", error);
+      return "ok";
+    },
+    async reviewsForHost(hostId) {
+      const { data, error } = await db()
+        .from("host_reviews")
+        .select("*")
+        .eq("host_id", hostId)
+        .order("created_at", { ascending: false });
+      fail("host reviews", error);
+      return (data ?? []).map(toReview);
+    },
+    async reviewsForEvent(eventId) {
+      const { data, error } = await db().from("host_reviews").select("*").eq("event_id", eventId);
+      fail("event reviews", error);
+      return (data ?? []).map(toReview);
     },
     async firstNames(ids) {
       if (!ids.length) return {};

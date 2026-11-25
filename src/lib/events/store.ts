@@ -1,6 +1,6 @@
 import { mockAuthEnabled, supabaseConfigured } from "@/lib/auth/mode";
 import type { CardOnFile } from "@/lib/payments/provider";
-import type { Attendee, EventItem, LedgerEntry } from "./types";
+import type { Attendee, EventItem, HostReview, LedgerEntry } from "./types";
 
 export type EventImage = { bytes: Uint8Array; contentType: string };
 
@@ -28,6 +28,9 @@ export interface EventsStore {
   ledgerAll(): Promise<LedgerEntry[]>;
   getCard(userId: string): Promise<CardOnFile | null>;
   saveCard(userId: string, card: CardOnFile): Promise<void>;
+  addReview(review: HostReview): Promise<"ok" | "duplicate">;
+  reviewsForHost(hostId: string): Promise<HostReview[]>;
+  reviewsForEvent(eventId: string): Promise<HostReview[]>;
   saveImage(eventId: string, image: EventImage): Promise<void>;
   readImage(eventId: string): Promise<EventImage | null>;
   /** Імена людей за id для списку учасників. */

@@ -1,12 +1,13 @@
 import type { CardOnFile } from "@/lib/payments/provider";
 import type { EventImage, EventsStore } from "./store";
-import type { Attendee, EventItem, LedgerEntry } from "./types";
+import type { Attendee, EventItem, HostReview, LedgerEntry } from "./types";
 
 export type EventsData = {
   events: EventItem[];
   attendees: Attendee[];
   ledger: LedgerEntry[];
   cards: Record<string, CardOnFile>;
+  reviews: HostReview[];
   names: Record<string, string>;
 };
 
@@ -15,6 +16,7 @@ export const emptyEventsData = (): EventsData => ({
   attendees: [],
   ledger: [],
   cards: {},
+  reviews: [],
   names: {},
 });
 
@@ -92,6 +94,18 @@ export function memoryEventsStore(
     async ledgerForHost(hostId) {
       const mine = new Set(data.events.filter((e) => e.hostId === hostId).map((e) => e.id));
       return data.ledger.filter((l) => mine.has(l.eventId));
+    },
+    async addReview(review) {
+      if (data.reviews.some((r) => r.eventId === review.eventId && r.authorId === review.authorId))
+        return "duplicate";
+      data.reviews.push(review);
+      return done("ok" as const);
+    },
+    async reviewsForHost(hostId) {
+      return data.reviews.filter((r) => r.hostId === hostId);
+    },
+    async reviewsForEvent(eventId) {
+      return data.reviews.filter((r) => r.eventId === eventId);
     },
     async getCard(userId) {
       return data.cards[userId] ?? null;

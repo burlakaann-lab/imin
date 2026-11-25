@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { BadgeCheck, Plus } from "lucide-react";
 import { formatPln } from "@/lib/events/format";
 import { nowMs } from "@/lib/events/clock";
+import { ratingSummary } from "@/lib/events/reviews";
 import { hostStats } from "@/lib/events/host-stats";
 import { getEventsStore } from "@/lib/events/store";
 import { formatWarsaw } from "@/lib/events/time";
@@ -33,10 +34,14 @@ export default async function HostDashboard() {
 
   const store = await getEventsStore();
   const events = (await store.listEvents()).filter((e) => e.hostId === user.id);
-  const [attendees, ledger] = await Promise.all([
+  const [attendees, ledger, reviews, card] = await Promise.all([
     store.listAttendeesForEvents(events.map((e) => e.id)),
     store.ledgerForHost(user.id),
+    store.reviewsForHost(user.id),
+    store.getCard(user.id),
   ]);
+  const rating = ratingSummary(reviews);
+  const authors = await store.firstNames([...new Set(reviews.slice(0, 5).map((r) => r.authorId))]);
   const { stats, upcoming } = hostStats(events, attendees, ledger, nowMs());
 
   const tiles = [
@@ -48,6 +53,11 @@ export default async function HostDashboard() {
       hint: t("noShow", { value: percent(stats.noShowRate) }),
     },
     { label: t("repeat"), value: percent(stats.repeatRate), hint: t("repeatHint") },
+    {
+      label: t("rating"),
+      value: rating.average === null ? "–" : `★ ${rating.average}`,
+      hint: t("reviewsCount", { count: rating.count }),
+    },
   ];
 
   return (
@@ -71,6 +81,19 @@ export default async function HostDashboard() {
           {t("create")}
         </Link>
       </header>
+
+      {card?.verifiedAt ? (
+        <p className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium">
+          {t("cardVerified", { brand: card.brand, last4: card.last4 })}
+        </p>
+      ) : (
+        <p className="bg-amber text-amber-ink rounded-xl px-4 py-3 text-sm">
+          {t("cardNeeded")}{" "}
+          <Link href="/host/verify" className="font-semibold underline">
+            {t("cardCta")}
+          </Link>
+        </p>
+      )}
 
       <ul className="grid grid-cols-2 gap-3">
         {tiles.map((x) => (
@@ -132,6 +155,25 @@ export default async function HostDashboard() {
                     <span className="text-muted text-sm">{formatPln(netGrosze)} zł</span>
                   </div>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-xl font-bold">{t("reviews")}</h2>
+        {reviews.length === 0 ? (
+          <p className="text-muted text-sm">{t("noReviews")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {reviews.slice(0, 5).map((r) => (
+              <li key={r.id} className="bg-surface border-border rounded-2xl border p-4 text-sm">
+                <p className="font-semibold">
+                  {"★".repeat(r.rating)}
+                  <span className="text-muted font-normal"> · {authors[r.authorId] ?? "?"}</span>
+                </p>
+                {r.comment && <p className="mt-1 break-words">{r.comment}</p>}
               </li>
             ))}
           </ul>

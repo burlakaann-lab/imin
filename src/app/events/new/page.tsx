@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getCommunitiesStore } from "@/lib/communities/store";
 import { EventForm } from "@/components/events/event-form";
 import { LANGUAGE_CODES } from "@/config/taxonomy";
+import { getEventsStore } from "@/lib/events/store";
 import { requireOnboarded } from "@/lib/profile/guard";
 
 export default async function NewEventPage(props: PageProps<"/events/new">) {
@@ -25,6 +26,7 @@ export default async function NewEventPage(props: PageProps<"/events/new">) {
         languageNames={languageNames}
         communities={communities}
         defaultCommunity={defaultCommunity}
+        hostCardVerified={Boolean((await (await getEventsStore()).getCard(user.id))?.verifiedAt)}
       />
     </div>
   );

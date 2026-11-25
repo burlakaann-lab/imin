@@ -12,6 +12,7 @@ import { getStore } from "@/lib/profile/store";
 import { getPayments } from "@/lib/payments/provider";
 import { getPlan } from "@/lib/plans";
 import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
+import { canReview, parseReview } from "./reviews";
 import { isVerified } from "@/lib/social/verified";
 import { MAX_EVENTS_PER_DAY, parseEventInput, type ParseError } from "./schema";
 import {
@@ -41,6 +42,7 @@ export type CreateEventState = {
     | ParseError
     | "notVerified"
     | "notReady"
+    | "hostCardRequired"
     | "rateLimit"
     | "notMember"
     | "invalidImage"
@@ -76,6 +78,9 @@ export async function createEventAction(
   }
 
   const store = await getEventsStore();
+  // Комерційний організатор спершу підтверджує картку: перевірка без списання.
+  if (parsed.event.priceGrosze > 0 && !(await store.getCard(user.id))?.verifiedAt)
+    return { error: "hostCardRequired", values };
   const dayAgo = Date.now() - 24 * 3600_000;
   const recent = (await store.listEvents()).filter(
     (e) => e.hostId === user.id && new Date(e.createdAt).getTime() > dayAgo,
@@ -149,6 +154,65 @@ export async function saveTestCardAction(number: string): Promise<{ ok: boolean 
   await (
     await getEventsStore()
   ).saveCard(user.id, { brand: digits.startsWith("4") ? "visa" : "card", last4: digits.slice(-4) });
+  return { ok: true };
+}
+
+/** Підтвердження картки організатора перевіркою на 0 зл. Гроші не списуються. */
+export async function verifyHostCardAction(
+  number: string,
+): Promise<{ ok: true } | { ok: false; error: "cardInvalid" | "cardDeclined" }> {
+  const user = await me();
+  const digits = number.replace(/\s+/g, "");
+  if (!/^\d{16}$/.test(digits)) return { ok: false, error: "cardInvalid" };
+  const check = await (await getPayments()).verifyCard(user.id);
+  if (!check.ok) return { ok: false, error: "cardDeclined" };
+  await (
+    await getEventsStore()
+  ).saveCard(user.id, {
+    brand: digits.startsWith("4") ? "visa" : "card",
+    last4: digits.slice(-4),
+    verifiedAt: new Date().toISOString(),
+  });
+  revalidatePath("/host");
+  return { ok: true };
+}
+
+export type ReviewResult = { ok: true } | { ok: false; error: "invalid" | "notAllowed" | "failed" };
+
+/** Відгук про організатора після події: 1–5 зірок і необов'язковий коментар. */
+export async function submitReviewAction(
+  eventId: string,
+  rating: number,
+  comment: string,
+): Promise<ReviewResult> {
+  const user = await me();
+  const parsed = parseReview(rating, comment);
+  if (!parsed.ok) return { ok: false, error: "invalid" };
+  const store = await getEventsStore();
+  const event = await store.getEvent(eventId);
+  if (!event) return { ok: false, error: "notAllowed" };
+  const [attendees, existing] = await Promise.all([
+    store.listAttendees(eventId),
+    store.reviewsForEvent(eventId),
+  ]);
+  const mine = attendees.find((a) => a.userId === user.id);
+  if (!canReview(event, mine, user.id, existing)) return { ok: false, error: "notAllowed" };
+  try {
+    const saved = await store.addReview({
+      id: randomUUID(),
+      eventId,
+      hostId: event.hostId,
+      authorId: user.id,
+      rating: parsed.rating,
+      comment: parsed.comment,
+      createdAt: new Date().toISOString(),
+    });
+    if (saved === "duplicate") return { ok: false, error: "notAllowed" };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+  revalidatePath(`/events/${eventId}`);
+  revalidatePath("/host");
   return { ok: true };
 }
 

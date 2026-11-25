@@ -34,6 +34,7 @@ function setup(opts: { now?: string; event?: Partial<EventItem> } = {}) {
       return r;
     },
     refund: async () => void log.push("refund"),
+    verifyCard: (...a) => base.verifyCard(...a),
   };
   let now = iso(opts.now ?? "2026-12-17T10:00:00Z"); // за 3 дні до початку
   const d = { store, payments, now: () => now };

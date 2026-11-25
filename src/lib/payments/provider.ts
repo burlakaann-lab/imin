@@ -11,10 +11,12 @@ export interface PaymentsProvider {
   /** Одразу списати (платний квиток). */
   charge(userId: string, amountGrosze: number, ref: string): Promise<PayResult>;
   refund(paymentId: string): Promise<void>;
+  /** Перевірка картки без списання (авторизація на 0, у Stripe це SetupIntent). */
+  verifyCard(userId: string): Promise<PayResult>;
 }
 
 /** Картка, яку людина додала. У мок-режимі карта з кінцівкою 0002 завжди відхиляється. */
-export type CardOnFile = { brand: string; last4: string };
+export type CardOnFile = { brand: string; last4: string; verifiedAt?: string | null };
 
 export async function getPayments(): Promise<PaymentsProvider> {
   if (process.env.STRIPE_SECRET_KEY && !process.env.PAYMENTS_MOCK) {

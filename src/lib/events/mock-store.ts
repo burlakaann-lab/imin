@@ -44,6 +44,9 @@ export function mockEventsStore(): EventsStore {
     addLedger: (l) => run((s) => s.addLedger(l)),
     ledgerAll: () => run((s) => s.ledgerAll()),
     ledgerForHost: (id) => run((s) => s.ledgerForHost(id)),
+    addReview: (r) => run((s) => s.addReview(r)),
+    reviewsForHost: (id) => run((s) => s.reviewsForHost(id)),
+    reviewsForEvent: (id) => run((s) => s.reviewsForEvent(id)),
     getCard: (id) => run((s) => s.getCard(id)),
     saveCard: (id, c) => run((s) => s.saveCard(id, c)),
     async saveImage(eventId, image) {

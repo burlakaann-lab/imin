@@ -14,6 +14,8 @@ import { getEventsStore } from "@/lib/events/store";
 import { formatWarsaw } from "@/lib/events/time";
 import { nowMs } from "@/lib/events/clock";
 import { getCurrentUser } from "@/lib/auth/session";
+import { ReviewForm } from "@/components/events/review-form";
+import { canReview, ratingSummary } from "@/lib/events/reviews";
 import { getSocialStore } from "@/lib/social/store";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { requireOnboarded } from "@/lib/profile/guard";
@@ -41,6 +43,23 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const languageName =
     new Intl.DisplayNames([locale], { type: "language" }).of(event.language) ?? event.language;
   const hostName = (await store.firstNames([event.hostId]))[event.hostId];
+  const [hostReviews, hostCard] = await Promise.all([
+    store.reviewsForHost(event.hostId),
+    store.getCard(event.hostId),
+  ]);
+  const rating = ratingSummary(hostReviews);
+  // Платні події веде лише організатор із підтвердженою карткою; для безкоштовних достатньо контактів.
+  const hostVerified = free || Boolean(hostCard?.verifiedAt);
+  const myAttendee = attendees.find((a) => a.userId === uid);
+  const iReviewed = hostReviews.some((r) => r.eventId === id && r.authorId === uid);
+  const reviewable =
+    signedIn &&
+    canReview(
+      event,
+      myAttendee,
+      uid,
+      hostReviews.filter((r) => r.eventId === id),
+    );
   const names = isHost ? await store.firstNames(attendees.map((a) => a.userId)) : {};
 
   // Склад групи: лише цифри за статтю, без імен. Видно всім, щоб жінка бачила, з ким піде.
@@ -122,9 +141,16 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         </li>
         <li className="text-muted flex items-center gap-1.5 pl-6 text-sm">
           {t("detail.host")}: {hostName}
-          <span className="bg-mint text-mint-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
-            <BadgeCheck className="size-3.5" aria-hidden />
-            {t("detail.verifiedHost")}
+          {hostVerified && (
+            <span className="bg-mint text-mint-ink inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold">
+              <BadgeCheck className="size-3.5" aria-hidden />
+              {t("detail.verifiedHost")}
+            </span>
+          )}
+          <span data-testid="host-rating">
+            {rating.average === null
+              ? t("detail.noReviews")
+              : t("detail.hostRating", { average: rating.average, count: rating.count })}
           </span>
         </li>
       </ul>
@@ -154,6 +180,13 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           {t("detail.compositionNote")}
         </p>
       </section>
+
+      {reviewable && <ReviewForm eventId={id} />}
+      {iReviewed && (
+        <p role="status" className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium">
+          {t("review.thanks")}
+        </p>
+      )}
 
       {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
 

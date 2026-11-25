@@ -583,7 +583,9 @@
       "whoIsGoing": "Who’s going",
       "goingOf": "{going} of {capacity}",
       "composition": "{women} women · {men} men · {others} other · {left} spots left",
-      "compositionNote": "Group composition is always visible. Every member has verified their contacts."
+      "compositionNote": "Group composition is always visible. Every member has verified their contacts.",
+      "hostRating": "★ {average} ({count})",
+      "noReviews": "No reviews yet"
     },
     "notes": {
       "deposit": "20 zł is held on your card. It is released when the host confirms you attended. Cancel at least 24 hours before: nothing is charged. No-show: the deposit is charged.",
@@ -682,12 +684,15 @@
         "failed": "Could not publish. Try again.",
         "notMember": "You can only host events in communities you’ve joined.",
         "invalidImage": "This file isn’t a JPG, PNG or WebP image.",
-        "tooLarge": "The image is larger than 5 MB."
+        "tooLarge": "The image is larger than 5 MB.",
+        "hostCardRequired": "Verify your card before creating a paid event."
       },
       "community": "Community (optional)",
       "noCommunity": "No community",
       "image": "Cover image (optional)",
-      "imageHint": "JPG, PNG or WebP, up to 5 MB."
+      "imageHint": "JPG, PNG or WebP, up to 5 MB.",
+      "priceCardHint": "Only hosts with a verified card can create paid events (nothing is charged).",
+      "verifyCardLink": "Verify card"
     },
     "public": {
       "note": "Guests see paid events. Free events and venue details open after you sign up.",
@@ -701,6 +706,16 @@
       "today": "Today",
       "week": "This week",
       "weekend": "Weekend"
+    },
+    "review": {
+      "title": "How was the meetup?",
+      "rating": "Rating",
+      "stars": "{n} of 5",
+      "comment": "Review of the host (optional)",
+      "submit": "Send review",
+      "thanks": "Thanks for your review!",
+      "invalid": "Pick a rating from 1 to 5.",
+      "failed": "Could not send it. Try again."
     }
   },
   "communities": {
@@ -1145,6 +1160,24 @@
     "soldOf": "{sold} of {capacity} booked",
     "needVerified": "The dashboard opens after you verify your contacts.",
     "verifyCta": "Verify",
-    "note": "Money is shown in test mode: payouts are not connected yet. Attendance comes from the present and absent marks."
+    "note": "Money is shown in test mode: payouts are not connected yet. Attendance comes from the present and absent marks.",
+    "rating": "Rating",
+    "reviewsCount": "{count} reviews",
+    "reviews": "Reviews",
+    "noReviews": "No reviews yet.",
+    "cardVerified": "Card verified: {brand} •••• {last4}",
+    "cardNeeded": "To host paid events, verify your card. Nothing is charged.",
+    "cardCta": "Verify card",
+    "verify": {
+      "title": "Card verification",
+      "text": "Your bank checks the card with a 0 zł request. Nothing is charged. Only hosts with a verified card can run paid events.",
+      "testHint": "Test mode: enter any 16 digits, for example 4242 4242 4242 4242.",
+      "label": "Card number",
+      "submit": "Verify card",
+      "done": "Card verified. You can now create paid events.",
+      "create": "Create an event",
+      "cardInvalid": "Enter 16 digits.",
+      "cardDeclined": "The bank declined the card."
+    }
   }
 }

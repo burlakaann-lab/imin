@@ -40,6 +40,16 @@ export type Attendee = {
   decidedAt: string | null; // коли організатор позначив присутність
 };
 
+export type HostReview = {
+  id: string;
+  eventId: string;
+  hostId: string;
+  authorId: string;
+  rating: number; // 1–5
+  comment: string | null;
+  createdAt: string; // ISO
+};
+
 export type LedgerKind = "ticket_sale" | "ticket_refund" | "deposit_captured";
 
 export type LedgerEntry = {

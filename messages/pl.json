@@ -583,7 +583,9 @@
       "whoIsGoing": "Kto idzie",
       "goingOf": "{going} z {capacity}",
       "composition": "{women} kobiet · {men} mężczyzn · {others} innych · wolnych {left}",
-      "compositionNote": "Skład grupy jest zawsze widoczny. Wszyscy uczestnicy potwierdzili kontakt."
+      "compositionNote": "Skład grupy jest zawsze widoczny. Wszyscy uczestnicy potwierdzili kontakt.",
+      "hostRating": "★ {average} ({count})",
+      "noReviews": "Brak opinii"
     },
     "notes": {
       "deposit": "20 zł jest blokowane na Twojej karcie. Zostaje zwolnione, gdy organizator potwierdzi Twoją obecność. Anuluj co najmniej 24 godziny przed: nic nie zostanie pobrane. Nieobecność: kaucja zostanie pobrana.",
@@ -682,12 +684,15 @@
         "failed": "Nie udało się opublikować. Spróbuj ponownie.",
         "notMember": "Wydarzenia możesz organizować tylko w społecznościach, do których dołączyłeś(aś).",
         "invalidImage": "Ten plik nie jest obrazem JPG, PNG ani WebP.",
-        "tooLarge": "Obraz jest większy niż 5 MB."
+        "tooLarge": "Obraz jest większy niż 5 MB.",
+        "hostCardRequired": "Zweryfikuj kartę, zanim utworzysz płatne wydarzenie."
       },
       "community": "Społeczność (opcjonalnie)",
       "noCommunity": "Bez społeczności",
       "image": "Zdjęcie wydarzenia (opcjonalnie)",
-      "imageHint": "JPG, PNG lub WebP, do 5 MB."
+      "imageHint": "JPG, PNG lub WebP, do 5 MB.",
+      "priceCardHint": "Płatne wydarzenia mogą tworzyć tylko organizatorzy ze zweryfikowaną kartą (bez obciążenia).",
+      "verifyCardLink": "Zweryfikuj kartę"
     },
     "public": {
       "note": "Goście widzą wydarzenia płatne. Bezpłatne wydarzenia i adres miejsca są dostępne po rejestracji.",
@@ -701,6 +706,16 @@
       "today": "Dziś",
       "week": "W tym tygodniu",
       "weekend": "Weekend"
+    },
+    "review": {
+      "title": "Jak było na spotkaniu?",
+      "rating": "Ocena",
+      "stars": "{n} z 5",
+      "comment": "Opinia o organizatorze (opcjonalnie)",
+      "submit": "Wyślij opinię",
+      "thanks": "Dziękujemy za opinię!",
+      "invalid": "Wybierz ocenę od 1 do 5.",
+      "failed": "Nie udało się wysłać. Spróbuj ponownie."
     }
   },
   "communities": {
@@ -1145,6 +1160,24 @@
     "soldOf": "Zapisanych {sold} z {capacity}",
     "needVerified": "Panel jest dostępny po potwierdzeniu kontaktów.",
     "verifyCta": "Zweryfikuj",
-    "note": "Kwoty w trybie testowym: wypłaty nie są jeszcze podłączone. Frekwencja wynika z oznaczeń obecny i nieobecny."
+    "note": "Kwoty w trybie testowym: wypłaty nie są jeszcze podłączone. Frekwencja wynika z oznaczeń obecny i nieobecny.",
+    "rating": "Ocena",
+    "reviewsCount": "opinii: {count}",
+    "reviews": "Opinie",
+    "noReviews": "Na razie brak opinii.",
+    "cardVerified": "Karta zweryfikowana: {brand} •••• {last4}",
+    "cardNeeded": "Aby prowadzić płatne wydarzenia, zweryfikuj kartę. Nic nie jest pobierane.",
+    "cardCta": "Zweryfikuj kartę",
+    "verify": {
+      "title": "Weryfikacja karty",
+      "text": "Bank sprawdza kartę zapytaniem na 0 zł. Nic nie jest pobierane. Płatne wydarzenia mogą prowadzić tylko organizatorzy ze zweryfikowaną kartą.",
+      "testHint": "Tryb testowy: wpisz dowolne 16 cyfr, np. 4242 4242 4242 4242.",
+      "label": "Numer karty",
+      "submit": "Zweryfikuj kartę",
+      "done": "Karta zweryfikowana. Możesz tworzyć płatne wydarzenia.",
+      "create": "Utwórz wydarzenie",
+      "cardInvalid": "Wpisz 16 cyfr.",
+      "cardDeclined": "Bank odrzucił kartę."
+    }
   }
 }

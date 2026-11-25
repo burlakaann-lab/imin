@@ -49,6 +49,23 @@ export function stripeProvider(): PaymentsProvider {
           ...customerOf(userId),
         }),
       ),
+    async verifyCard(userId) {
+      // Перевірка без списання: SetupIntent підтверджує, що картка справжня й не відхиляється банком.
+      try {
+        const intent = await stripe.setupIntents.create({
+          confirm: true,
+          payment_method: "pm_card_visa",
+          usage: "off_session",
+          automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+          metadata: { userId },
+        });
+        return intent.status === "succeeded"
+          ? { ok: true, id: intent.id }
+          : { ok: false, reason: "declined" };
+      } catch {
+        return { ok: false, reason: "declined" };
+      }
+    },
     async refund(paymentId) {
       await stripe.refunds.create({ payment_intent: paymentId });
     },

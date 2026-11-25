@@ -21,5 +21,10 @@ export function mockProvider(): PaymentsProvider {
         : { ok: true, id: `mock_pay_${randomUUID()}` };
     },
     async refund() {},
+    async verifyCard(userId) {
+      return decline(userId)
+        ? { ok: false, reason: "declined" }
+        : { ok: true, id: `mock_verify_${randomUUID()}` };
+    },
   };
 }

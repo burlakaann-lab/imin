@@ -75,6 +75,30 @@ async function createEvent(page: Page, title: string, price: string, days = 4) {
   return page.url();
 }
 
+async function verifyHostCard(page: Page) {
+  await page.goto("/host/verify");
+  // Картка вже могла бути підтверджена в попередньому тесті.
+  if (await page.getByText("Card verified.", { exact: false }).isVisible()) return;
+  await page.getByLabel("Card number").fill("4242 4242 4242 4242");
+  await page.getByRole("button", { name: "Verify card" }).click();
+  await expect(page.getByText("Card verified.", { exact: false })).toBeVisible();
+}
+
+test("платну подію створює лише організатор із підтвердженою карткою", async ({ browser }) => {
+  const host = await loginAs(browser, "host");
+  await host.goto("/events/new");
+  await host.getByLabel("Title").fill("Bez karty");
+  await host.getByLabel("Venue name").fill("Klub Test");
+  await host.getByLabel("Venue address").fill("ul. Testowa 1");
+  await host.getByLabel("Start (Warsaw time)").fill(startIn(5));
+  await host.getByLabel("Ticket price (zł)").fill("50");
+  await host.getByRole("button", { name: "Publish event" }).click();
+  await expect(host.getByText("Verify your card before")).toBeVisible();
+  await verifyHostCard(host);
+  await host.goto("/host");
+  await expect(host.getByText("Card verified: visa")).toBeVisible();
+});
+
 test("безкоштовна подія: картка, застава, скасування без списання", async ({ browser }) => {
   const host = await loginAs(browser, "host");
   const url = await createEvent(host, "Padel Hosty", "");
@@ -116,6 +140,7 @@ test("платна подія: квиток без застави, комісі�
   browser,
 }) => {
   const host = await loginAs(browser, "host");
+  await verifyHostCard(host);
   const url = await createEvent(host, "Świece Hosty", "60");
   const guest = await loginAs(browser, "guest");
   await guest.goto(url);
@@ -140,10 +165,12 @@ test("кабінет організатора показує події, про�
   browser,
 }) => {
   const host = await loginAs(browser, "host");
+  await verifyHostCard(host);
   await createEvent(host, "Dashboard Hosty", "40", 2);
   await host.goto("/host");
   await expect(host.getByRole("heading", { name: "Host dashboard" })).toBeVisible();
   await expect(host.getByText("Verified host").first()).toBeVisible();
+  await expect(host.getByText("Card verified: visa")).toBeVisible();
   await expect(host.getByRole("link", { name: /Dashboard Hosty/ })).toBeVisible();
 
   // Через 2 дні це не «сьогодні», але в межах тижня.
@@ -232,6 +259,7 @@ test("обкладинка події: завантаження, показ, з�
 
 test("гість бачить платні події, але приєднатись може лише з акаунтом", async ({ browser }) => {
   const host = await loginAs(browser, "guest");
+  await verifyHostCard(host);
   const paidUrl = await createEvent(host, "Public paid event", "40", 6);
   const freeUrl = await createEvent(host, "Hidden free event", "", 6);
 

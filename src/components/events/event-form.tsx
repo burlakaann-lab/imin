@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ACTIVITIES, DISTRICTS, LANGUAGE_CODES } from "@/config/taxonomy";
 import { compressImage } from "@/lib/chat/compress-image";
@@ -13,10 +14,12 @@ export function EventForm({
   languageNames,
   communities,
   defaultCommunity,
+  hostCardVerified,
 }: {
   languageNames: Record<string, string>;
   communities: { id: string; name: string }[];
   defaultCommunity: string;
+  hostCardVerified: boolean;
 }) {
   const t = useTranslations("events.form");
   const ot = useTranslations("onboarding");
@@ -188,13 +191,26 @@ export function EventForm({
           className={input}
         />
         <span className="text-muted text-xs font-normal">{t("priceHint")}</span>
+        {!hostCardVerified && (
+          <span className="text-muted text-xs font-normal">
+            {t("priceCardHint")}{" "}
+            <Link href="/host/verify" className="text-primary font-semibold underline">
+              {t("verifyCardLink")}
+            </Link>
+          </span>
+        )}
       </label>
       {state.error && (
         <p
           role="alert"
           className="bg-amber text-amber-ink rounded-xl px-4 py-3 text-sm font-medium"
         >
-          {t(`errors.${state.error}`)}
+          {t(`errors.${state.error}`)}{" "}
+          {state.error === "hostCardRequired" && (
+            <Link href="/host/verify" className="font-semibold underline">
+              {t("verifyCardLink")}
+            </Link>
+          )}
         </p>
       )}
       <button
