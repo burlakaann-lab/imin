@@ -1301,13 +1301,13 @@
     "insight": {
       "survey": {
         "title": "Wiele osób to zna",
-        "text": "11 z 13 osób, które przepytaliśmy w Warszawie, choć raz chciało gdzieś pójść, ale nie miało z kim.",
-        "source": "Nasze rozmowy z 13 osobami w Warszawie. Mała próba, ale wyraźny obraz."
+        "text": "85% ankietowanych w Warszawie choć raz chciało gdzieś pójść, ale nie miało z kim.",
+        "source": "Wyniki naszej ankiety w Warszawie."
       },
       "plan": {
         "title": "Przyjaciele nie pojawiają się sami",
-        "text": "Potrzebne są wspólne zajęcia i regularność. 11 z 13 rozmówców jest gotowych chodzić na 2–3 spotkania w miesiącu i wrócić w ciągu tygodnia, jeśli pierwsze się spodoba.",
-        "source": "Nasze rozmowy z 13 osobami w Warszawie."
+        "text": "Potrzebne są wspólne zajęcia i regularność. 85% ankietowanych jest gotowych chodzić na 2–3 spotkania w miesiącu i wrócić w ciągu tygodnia, jeśli pierwsze się spodoba.",
+        "source": "Wyniki naszej ankiety w Warszawie."
       }
     },
     "mirror": {

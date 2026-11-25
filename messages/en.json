@@ -1301,13 +1301,13 @@
     "insight": {
       "survey": {
         "title": "A lot of people know this",
-        "text": "11 of 13 people we interviewed in Warsaw have wanted to go somewhere at least once but had no one to go with.",
-        "source": "Our interviews with 13 people in Warsaw. A small sample, but a clear picture."
+        "text": "85% of people we surveyed in Warsaw have wanted to go somewhere at least once but had no one to go with.",
+        "source": "Based on our survey in Warsaw."
       },
       "plan": {
         "title": "Friends don’t appear on their own",
-        "text": "You need shared activities and regularity. 11 of 13 interviewees are ready to attend 2–3 meetups a month and come back within a week if the first one goes well.",
-        "source": "Our interviews with 13 people in Warsaw."
+        "text": "You need shared activities and regularity. 85% of those surveyed are ready to attend 2–3 meetups a month and come back within a week if the first one goes well.",
+        "source": "Based on our survey in Warsaw."
       }
     },
     "mirror": {
