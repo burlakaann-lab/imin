@@ -4,8 +4,8 @@ test("квіз-воронка: питання, підсумок, пропози�
   page,
 }) => {
   await page.goto("/start");
-  await expect(page.getByRole("heading", { name: /Got someone to go with/ })).toBeVisible();
-  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("heading", { name: /Ever cancelled plans/ })).toBeVisible();
+  await page.getByRole("button", { name: "Take the quiz" }).click();
 
   const single = async (title: RegExp, option: string) => {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();

@@ -1206,11 +1206,11 @@
     "multiHint": "You can pick several",
     "progress": "Question {current} of {total}",
     "intro": {
-      "badge": "Warsaw · 1 minute",
-      "title": "Got someone to go with when you want to go out?",
-      "text": "Nine short questions about your evenings in Warsaw. At the end we’ll show what you can do about it.",
-      "start": "Start",
-      "time": "Takes about a minute. No sign-up needed."
+      "badge": "Warsaw · 3 months of Premium as a gift",
+      "title": "Ever cancelled plans because you had no one to go with?",
+      "text": "Feeling lonely in Warsaw, surrounded by millions of people? Answer a few questions and get 3 months of Premium free. No card needed.",
+      "start": "Take the quiz",
+      "time": "9 questions, about a minute. No sign-up needed."
     },
     "q": {
       "time": {

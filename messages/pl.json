@@ -1206,11 +1206,11 @@
     "multiHint": "Możesz wybrać kilka",
     "progress": "Pytanie {current} z {total}",
     "intro": {
-      "badge": "Warszawa · 1 minuta",
-      "title": "Masz z kim wyjść, gdy masz ochotę gdzieś pójść?",
-      "text": "Dziewięć krótkich pytań o twoje wieczory w Warszawie. Na końcu pokażemy, co z tym zrobić.",
-      "start": "Zaczynamy",
-      "time": "Zajmie około minuty. Bez rejestracji."
+      "badge": "Warszawa · 3 miesiące Premium w prezencie",
+      "title": "Odwołujesz plany, bo nie masz z kim wyjść?",
+      "text": "Czujesz się samotnie w Warszawie, choć dookoła są miliony ludzi? Odpowiedz na kilka pytań i odbierz 3 miesiące Premium za darmo. Bez karty.",
+      "start": "Zacznij quiz",
+      "time": "9 pytań, około minuty. Rejestracja niepotrzebna."
     },
     "q": {
       "time": {
