@@ -49,6 +49,7 @@ export function mockEventsStore(): EventsStore {
     reviewsForEvent: (id) => run((s) => s.reviewsForEvent(id)),
     getCard: (id) => run((s) => s.getCard(id)),
     saveCard: (id, c) => run((s) => s.saveCard(id, c)),
+    removeCard: (id) => run((s) => s.removeCard(id)),
     async saveImage(eventId, image) {
       await mkdir(path.join(DIR, "event-images"), { recursive: true });
       await writeFile(path.join(DIR, "event-images", eventId), image.bytes);

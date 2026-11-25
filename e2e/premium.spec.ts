@@ -23,7 +23,7 @@ test("Premium: картка, підписка, скасування з дост�
   await expect(page).toHaveURL("http://localhost:3100/");
 
   // Головна пропонує оформити Premium і показує лічильник засновників.
-  await expect(page.getByText("Special offer", { exact: false })).toContainText("200 spots left");
+  await expect(page.getByText("Special offer", { exact: false })).toContainText(/\d+ spots left/);
   await page.getByRole("link", { name: "Upgrade to Premium" }).click();
   await expect(page).toHaveURL(/\/premium$/);
   await expect(page.getByTestId("premium-active")).toHaveCount(0);

@@ -289,3 +289,44 @@ test("гість бачить платні події, але приєднати
   await guest.goto("/events/new");
   await expect(guest).toHaveURL(/\/login/);
 });
+
+test("мої записи, підсвітка за інтересами, заміна й видалення картки", async ({ browser }) => {
+  // Подію створює гість (ліміт 5 подій на день у Hosty вже вичерпано), а записується Hosty.
+  const organizer = await loginAs(browser, "guest");
+  const url = await createEvent(organizer, "Padel Mine", "", 5);
+  const guest = await loginAs(browser, "host");
+
+  // Подія з інтересу гостя (падел) стоїть вище й підсвічена.
+  await guest.goto("/events");
+  await expect(guest.getByText("Matches you").first()).toBeVisible();
+
+  await guest.goto("/events?view=mine");
+  await expect(guest.getByRole("link", { name: /Padel Mine/ })).toHaveCount(0);
+
+  await guest.goto(url);
+  // У Hosty картка вже є з інших тестів, тож форма картки може не з'явитись.
+  const joinButton = guest.getByRole("button", { name: /Join \(20 zł deposit\)/ });
+  const cardInput = guest.getByLabel("Add a card");
+  await expect(joinButton.or(cardInput)).toBeVisible();
+  if (await cardInput.isVisible()) {
+    await cardInput.fill("4242 4242 4242 4242");
+    await guest.getByRole("button", { name: "Save card and join" }).click();
+  } else {
+    await joinButton.click();
+  }
+  await expect(guest.getByText("You’re in · Joined")).toBeVisible();
+
+  await guest.goto("/events?view=mine");
+  await expect(guest.getByRole("link", { name: /Padel Mine/ })).toBeVisible();
+  await expect(guest.getByText("You’re in").first()).toBeVisible();
+
+  // Налаштування: картку можна замінити й видалити.
+  await guest.goto("/settings");
+  await expect(guest.getByTestId("saved-card")).toBeVisible();
+  await guest.getByRole("button", { name: "Replace card" }).click();
+  await guest.getByLabel("Card number").fill("5555 5555 5555 1111");
+  await guest.getByRole("button", { name: "Save new card" }).click();
+  await expect(guest.getByTestId("saved-card")).toContainText("1111");
+  await guest.getByRole("button", { name: "Remove card" }).click();
+  await expect(guest.getByText("No card yet.", { exact: false })).toBeVisible();
+});

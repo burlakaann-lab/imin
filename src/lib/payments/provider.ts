@@ -23,7 +23,12 @@ export interface PaymentsProvider {
 export type CardOnFile = { brand: string; last4: string; verifiedAt?: string | null };
 
 export async function getPayments(): Promise<PaymentsProvider> {
-  if (process.env.STRIPE_SECRET_KEY && !process.env.PAYMENTS_MOCK) {
+  // Stripe вмикаємо лише явно: без Stripe Elements він не може списати з картки, яку ввела людина.
+  if (
+    process.env.STRIPE_SECRET_KEY &&
+    process.env.PAYMENTS_PROVIDER === "stripe" &&
+    !process.env.PAYMENTS_MOCK
+  ) {
     return (await import("./stripe-provider")).stripeProvider();
   }
   if (supabaseConfigured || mockAuthEnabled)

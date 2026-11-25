@@ -107,7 +107,20 @@
     "addPhoneHint": "Potwierdzony telefon jest potrzebny, aby wysyłać prośby i dołączać do wydarzeń.",
     "signOut": "Wyloguj się",
     "mockNote": "Tryb deweloperski: to lokalne konto testowe.",
-    "plan": "Plan i Premium"
+    "plan": "Plan i Premium",
+    "card": {
+      "title": "Karta",
+      "none": "Brak karty. Dodaj, aby zapisywać się na wydarzenia z kaucją lub biletem.",
+      "number": "Numer karty",
+      "hint": "Tryb testowy: wpisz dowolne 16 cyfr, np. 4242 4242 4242 4242. Nic nie jest pobierane.",
+      "invalid": "Wpisz 16 cyfr.",
+      "add": "Dodaj kartę",
+      "replace": "Zmień kartę",
+      "replaceSave": "Zapisz nową kartę",
+      "cancel": "Anuluj",
+      "remove": "Usuń kartę",
+      "verified": "Zweryfikowana przez bank"
+    }
   },
   "onboarding": {
     "strength": "Kompletność profilu {value}%",
@@ -576,7 +589,10 @@
       "full": "Brak miejsc",
       "free": "Za darmo",
       "price": "{price} zł",
-      "minutes": "{min} min"
+      "minutes": "{min} min",
+      "match": "Pasuje do ciebie",
+      "joined": "Jesteś zapisana/y",
+      "hosting": "Jesteś organizatorem"
     },
     "detail": {
       "when": "Kiedy",
@@ -727,6 +743,12 @@
       "thanks": "Dziękujemy za opinię!",
       "invalid": "Wybierz ocenę od 1 do 5.",
       "failed": "Nie udało się wysłać. Spróbuj ponownie."
+    },
+    "mine": {
+      "tab": "Moje zapisy",
+      "empty": "Nigdzie jeszcze nie jesteś zapisana/y.",
+      "emptyHint": "Wybierz wydarzenie w zakładce „Wszystkie” i dołącz jednym dotknięciem.",
+      "past": "Minione"
     }
   },
   "communities": {

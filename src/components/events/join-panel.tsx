@@ -30,7 +30,7 @@ export function JoinPanel({
   const t = useTranslations("events");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [needCard, setNeedCard] = useState(!paid && !hasCard);
+  const [needCard, setNeedCard] = useState(!hasCard);
   const [card, setCard] = useState("");
   const [pending, start] = useTransition();
 
@@ -39,7 +39,8 @@ export function JoinPanel({
     start(async () => {
       const result = await joinEventAction(eventId);
       if (result.ok) return router.refresh();
-      if (result.error === "cardRequired") setNeedCard(true);
+      // Картку відхилено: даємо ввести іншу, а не лишаємо людину без виходу.
+      if (result.error === "cardRequired" || result.error === "cardDeclined") setNeedCard(true);
       setError(result.error);
     });
   }
@@ -73,7 +74,7 @@ export function JoinPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      {needCard && !paid ? (
+      {needCard ? (
         <div className="bg-surface border-border flex flex-col gap-2 rounded-2xl border p-4">
           <h3 className="font-semibold">{t("join.cardTitle")}</h3>
           <p className="text-muted text-sm">{t("join.cardHint")}</p>

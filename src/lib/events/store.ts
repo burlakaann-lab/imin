@@ -28,6 +28,7 @@ export interface EventsStore {
   ledgerAll(): Promise<LedgerEntry[]>;
   getCard(userId: string): Promise<CardOnFile | null>;
   saveCard(userId: string, card: CardOnFile): Promise<void>;
+  removeCard(userId: string): Promise<void>;
   addReview(review: HostReview): Promise<"ok" | "duplicate">;
   reviewsForHost(hostId: string): Promise<HostReview[]>;
   reviewsForEvent(eventId: string): Promise<HostReview[]>;

@@ -107,7 +107,20 @@
     "addPhoneHint": "A confirmed phone is needed to send requests and join events.",
     "signOut": "Log out",
     "mockNote": "Dev mode: this account is a local mock.",
-    "plan": "Plan and Premium"
+    "plan": "Plan and Premium",
+    "card": {
+      "title": "Card",
+      "none": "No card yet. Add one to join events with a deposit or tickets.",
+      "number": "Card number",
+      "hint": "Test mode: enter any 16 digits, for example 4242 4242 4242 4242. Nothing is charged.",
+      "invalid": "Enter 16 digits.",
+      "add": "Add card",
+      "replace": "Replace card",
+      "replaceSave": "Save new card",
+      "cancel": "Cancel",
+      "remove": "Remove card",
+      "verified": "Verified by bank"
+    }
   },
   "onboarding": {
     "strength": "Profile strength {value}%",
@@ -576,7 +589,10 @@
       "full": "Full",
       "free": "Free",
       "price": "{price} zł",
-      "minutes": "{min} min"
+      "minutes": "{min} min",
+      "match": "Matches you",
+      "joined": "You’re in",
+      "hosting": "You’re hosting"
     },
     "detail": {
       "when": "When",
@@ -727,6 +743,12 @@
       "thanks": "Thanks for your review!",
       "invalid": "Pick a rating from 1 to 5.",
       "failed": "Could not send it. Try again."
+    },
+    "mine": {
+      "tab": "My events",
+      "empty": "You haven’t joined anything yet.",
+      "emptyHint": "Pick an event in the “All” tab and join with one tap.",
+      "past": "Past"
     }
   },
   "communities": {

@@ -24,7 +24,9 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const price = pick("price");
   const language = pick("language");
   const when = isWhenFilter(pick("when")) ? (pick("when") as (typeof WHEN_FILTERS)[number]) : "";
-  const sort = pick("sort") === "forYou" ? "forYou" : "soon";
+  const view = signedIn && pick("view") === "mine" ? "mine" : "all";
+  // Для тих, хто увійшов, спершу події за його інтересами.
+  const sort = pick("sort") === "soon" || !signedIn ? "soon" : "forYou";
 
   const t = await getTranslations("events");
   const ot = await getTranslations("onboarding");
@@ -36,11 +38,27 @@ export default async function EventsPage(props: PageProps<"/events">) {
     (e) =>
       e.status === "published" && new Date(e.startsAt).getTime() > now && (signedIn || !isFree(e)),
   );
-  const attendeesByEvent = new Map(
-    await Promise.all(all.map(async (e) => [e.id, await store.listAttendees(e.id)] as const)),
-  );
 
   const mine = new Set((profile?.activities ?? []).map((a) => a.key));
+  const user = signedIn ? await getCurrentUser() : null;
+  const myAttendance = new Map(
+    user
+      ? (await store.listUserAttendees(user.id))
+          .filter((a) => a.status === "joined" || a.status === "attended")
+          .map((a) => [a.eventId, a.status] as const)
+      : [],
+  );
+  const mineList = view === "mine" ? await myEvents() : [];
+  async function myEvents() {
+    const published = (await store.listEvents()).filter((e) => e.status === "published");
+    return published
+      .filter((e) => myAttendance.has(e.id) || e.hostId === user?.id)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  }
+  const upcomingMine = mineList.filter((e) => new Date(e.startsAt).getTime() > now);
+  const pastMine = mineList.filter((e) => new Date(e.startsAt).getTime() <= now).reverse();
+  const badgeOf = (e: (typeof all)[number]) =>
+    e.hostId === user?.id ? "hosting" : myAttendance.has(e.id) ? "joined" : undefined;
   const events = all
     .filter((e) => !activity || e.activity === activity)
     .filter((e) => !district || e.district === district)
@@ -53,6 +71,22 @@ export default async function EventsPage(props: PageProps<"/events">) {
           a.startsAt.localeCompare(b.startsAt)
         : a.startsAt.localeCompare(b.startsAt),
     );
+
+  const shown = view === "mine" ? mineList : events;
+  const shownAttendees = await store.listAttendeesForEvents(shown.map((e) => e.id));
+  const renderCard = (e: (typeof all)[number]) => (
+    <EventCard
+      key={e.id}
+      event={e}
+      whenLabel={formatWarsaw(e.startsAt, locale)}
+      spotsLeft={spotsLeft(
+        e,
+        shownAttendees.filter((a) => a.eventId === e.id),
+      )}
+      match={view === "all" && mine.has(e.activity)}
+      badge={badgeOf(e)}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -82,14 +116,17 @@ export default async function EventsPage(props: PageProps<"/events">) {
         </p>
       )}
 
-      <nav aria-label={t("when.label")} className="border-border flex gap-5 border-b">
+      <nav
+        aria-label={t("when.label")}
+        className="border-border flex gap-5 overflow-x-auto border-b"
+      >
         {(["", ...WHEN_FILTERS] as const).map((w) => {
           const q = new URLSearchParams(
             Object.entries({ activity, district, price, language, sort, when: w }).filter(
               ([, v]) => v,
             ),
           ).toString();
-          const active = w === when;
+          const active = w === when && view === "all";
           return (
             <Link
               key={w || "all"}
@@ -103,90 +140,111 @@ export default async function EventsPage(props: PageProps<"/events">) {
             </Link>
           );
         })}
+        {signedIn && (
+          <Link
+            href="/events?view=mine"
+            aria-current={view === "mine" ? "page" : undefined}
+            className={`-mb-px border-b-2 pb-2 text-sm font-semibold whitespace-nowrap ${
+              view === "mine" ? "border-ink text-ink" : "text-muted border-transparent"
+            }`}
+          >
+            {t("mine.tab")}
+          </Link>
+        )}
       </nav>
 
-      <form method="get" className="flex flex-wrap gap-2" aria-label={t("title")}>
-        {when && <input type="hidden" name="when" value={when} />}
-        <select
-          name="activity"
-          defaultValue={activity}
-          className={select}
-          aria-label={t("filters.activity")}
-        >
-          <option value="">
-            {t("filters.activity")}: {t("filters.any")}
-          </option>
-          {ACTIVITIES.map((a) => (
-            <option key={a} value={a}>
-              {ot(`options.activity.${a}`)}
+      {view === "all" && (
+        <form method="get" className="flex flex-wrap gap-2" aria-label={t("title")}>
+          {when && <input type="hidden" name="when" value={when} />}
+          <select
+            name="activity"
+            defaultValue={activity}
+            className={select}
+            aria-label={t("filters.activity")}
+          >
+            <option value="">
+              {t("filters.activity")}: {t("filters.any")}
             </option>
-          ))}
-        </select>
-        <select
-          name="district"
-          defaultValue={district}
-          className={select}
-          aria-label={t("filters.district")}
-        >
-          <option value="">
-            {t("filters.district")}: {t("filters.any")}
-          </option>
-          {DISTRICTS.map((d) => (
-            <option key={d} value={d}>
-              {ot(`options.district.${d}`)}
+            {ACTIVITIES.map((a) => (
+              <option key={a} value={a}>
+                {ot(`options.activity.${a}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            name="district"
+            defaultValue={district}
+            className={select}
+            aria-label={t("filters.district")}
+          >
+            <option value="">
+              {t("filters.district")}: {t("filters.any")}
             </option>
-          ))}
-        </select>
-        <select
-          name="language"
-          defaultValue={language}
-          className={select}
-          aria-label={t("filters.language")}
-        >
-          <option value="">
-            {t("filters.language")}: {t("filters.any")}
-          </option>
-          {LANGUAGE_CODES.map((c) => (
-            <option key={c} value={c}>
-              {languageNames.of(c) ?? c}
+            {DISTRICTS.map((d) => (
+              <option key={d} value={d}>
+                {ot(`options.district.${d}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            name="language"
+            defaultValue={language}
+            className={select}
+            aria-label={t("filters.language")}
+          >
+            <option value="">
+              {t("filters.language")}: {t("filters.any")}
             </option>
-          ))}
-        </select>
-        <select
-          name="price"
-          defaultValue={price}
-          className={select}
-          aria-label={t("filters.price")}
-        >
-          <option value="">
-            {t("filters.price")}: {t("filters.any")}
-          </option>
-          <option value="free">{t("filters.free")}</option>
-          <option value="paid">{t("filters.paid")}</option>
-        </select>
-        <select name="sort" defaultValue={sort} className={select} aria-label={t("sort.soon")}>
-          <option value="soon">{t("sort.soon")}</option>
-          <option value="forYou">{t("sort.forYou")}</option>
-        </select>
-        <button className="bg-ink text-bg rounded-xl px-4 py-2 text-sm font-semibold">OK</button>
-      </form>
+            {LANGUAGE_CODES.map((c) => (
+              <option key={c} value={c}>
+                {languageNames.of(c) ?? c}
+              </option>
+            ))}
+          </select>
+          <select
+            name="price"
+            defaultValue={price}
+            className={select}
+            aria-label={t("filters.price")}
+          >
+            <option value="">
+              {t("filters.price")}: {t("filters.any")}
+            </option>
+            <option value="free">{t("filters.free")}</option>
+            <option value="paid">{t("filters.paid")}</option>
+          </select>
+          <select name="sort" defaultValue={sort} className={select} aria-label={t("sort.soon")}>
+            <option value="soon">{t("sort.soon")}</option>
+            <option value="forYou">{t("sort.forYou")}</option>
+          </select>
+          <button className="bg-ink text-bg rounded-xl px-4 py-2 text-sm font-semibold">OK</button>
+        </form>
+      )}
 
-      {events.length === 0 ? (
+      {view === "mine" ? (
+        mineList.length === 0 ? (
+          <div className="bg-surface border-border rounded-2xl border p-6 text-center">
+            <p className="font-semibold">{t("mine.empty")}</p>
+            <p className="text-muted mt-1 text-sm">{t("mine.emptyHint")}</p>
+          </div>
+        ) : (
+          <>
+            <ul className="flex flex-col gap-3">{upcomingMine.map(renderCard)}</ul>
+            {pastMine.length > 0 && (
+              <>
+                <h2 className="font-display text-lg font-bold">{t("mine.past")}</h2>
+                <ul className="flex flex-col gap-3">{pastMine.map(renderCard)}</ul>
+              </>
+            )}
+          </>
+        )
+      ) : events.length === 0 ? (
         <div className="bg-surface border-border rounded-2xl border p-6 text-center">
           <p className="font-semibold">{t("empty")}</p>
           <p className="text-muted mt-1 text-sm">{t("emptyHint")}</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {events.map((e) => (
-            <EventCard
-              key={e.id}
-              event={e}
-              whenLabel={formatWarsaw(e.startsAt, locale)}
-              spotsLeft={spotsLeft(e, attendeesByEvent.get(e.id) ?? [])}
-            />
-          ))}
-        </ul>
+        <ul className="flex flex-col gap-3">{events.map(renderCard)}</ul>
       )}
     </div>
   );

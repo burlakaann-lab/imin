@@ -311,3 +311,20 @@ describe("місця", () => {
     expect(await join(d, "u2")).toEqual({ ok: false, error: "full" });
   });
 });
+
+describe("картка людини", () => {
+  it("можна замінити на нову, видалити й додати знову", async () => {
+    const store = memoryEventsStore(emptyEventsData());
+    await store.saveCard("u1", {
+      brand: "visa",
+      last4: "4242",
+      verifiedAt: "2026-11-01T00:00:00Z",
+    });
+    await store.saveCard("u1", { brand: "card", last4: "1111", verifiedAt: null });
+    expect(await store.getCard("u1")).toEqual({ brand: "card", last4: "1111", verifiedAt: null });
+    await store.removeCard("u1");
+    expect(await store.getCard("u1")).toBeNull();
+    await store.saveCard("u1", { brand: "visa", last4: "4242" });
+    expect((await store.getCard("u1"))?.last4).toBe("4242");
+  });
+});

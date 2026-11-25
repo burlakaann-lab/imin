@@ -311,6 +311,10 @@ export function supabaseEventsStore(): EventsStore {
         });
       fail("save card", error);
     },
+    async removeCard(userId) {
+      const { error } = await db().from("payment_methods").delete().eq("user_id", userId);
+      fail("remove card", error);
+    },
     async addReview(review) {
       const { error } = await db().from("host_reviews").insert({
         id: review.id,

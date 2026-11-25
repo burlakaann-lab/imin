@@ -114,6 +114,10 @@ export function memoryEventsStore(
       data.cards[userId] = card;
       await done(null);
     },
+    async removeCard(userId) {
+      delete data.cards[userId];
+      await done(null);
+    },
     async saveImage(eventId, image) {
       images.set(eventId, image);
       const e = data.events.find((x) => x.id === eventId);

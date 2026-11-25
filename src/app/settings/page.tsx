@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CardManager } from "@/components/account/card-manager";
 import { DeleteAccountForm } from "@/components/account/delete-form";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2, CircleAlert } from "lucide-react";
@@ -7,6 +8,7 @@ import { primaryButtonClass } from "@/components/auth/field";
 import { signOut } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { mockAuthEnabled } from "@/lib/auth/mode";
+import { getEventsStore } from "@/lib/events/store";
 
 function Status({ ok, label }: { ok: boolean; label: string }) {
   const Icon = ok ? CheckCircle2 : CircleAlert;
@@ -28,6 +30,7 @@ export default async function SettingsPage() {
   const ta = await getTranslations("account");
   const user = await getCurrentUser();
   if (!user) return null; // proxy.ts уже відправив би на /login
+  const card = await (await getEventsStore()).getCard(user.id).catch(() => null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,6 +88,17 @@ export default async function SettingsPage() {
           <PhoneForm mode="link" next="/settings" />
         </section>
       )}
+
+      <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">
+        <h2 className="font-display text-lg font-bold">{t("card.title")}</h2>
+        <CardManager
+          card={
+            card
+              ? { brand: card.brand, last4: card.last4, verified: Boolean(card.verifiedAt) }
+              : null
+          }
+        />
+      </section>
 
       <form action={signOut}>
         <button type="submit" className={primaryButtonClass}>

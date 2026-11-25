@@ -153,7 +153,22 @@ export async function saveTestCardAction(number: string): Promise<{ ok: boolean 
   if (!/^\d{16}$/.test(digits)) return { ok: false };
   await (
     await getEventsStore()
-  ).saveCard(user.id, { brand: digits.startsWith("4") ? "visa" : "card", last4: digits.slice(-4) });
+  ).saveCard(user.id, {
+    brand: digits.startsWith("4") ? "visa" : "card",
+    last4: digits.slice(-4),
+    // Нова картка ще не підтверджена банком, навіть якщо попередня була.
+    verifiedAt: null,
+  });
+  revalidatePath("/settings");
+  return { ok: true };
+}
+
+/** Видаляє збережену картку. Нову можна додати в налаштуваннях або під час запису на подію. */
+export async function removeCardAction(): Promise<{ ok: true }> {
+  const user = await me();
+  await (await getEventsStore()).removeCard(user.id);
+  revalidatePath("/settings");
+  revalidatePath("/events", "layout");
   return { ok: true };
 }
 

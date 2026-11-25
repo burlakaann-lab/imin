@@ -9,10 +9,15 @@ export function EventCard({
   event,
   whenLabel,
   spotsLeft,
+  match = false,
+  badge,
 }: {
   event: EventItem;
   whenLabel: string;
   spotsLeft: number;
+  /** Підходить під інтереси людини: підсвічуємо. */
+  match?: boolean;
+  badge?: "joined" | "hosting";
 }) {
   const t = useTranslations("events");
   const ot = useTranslations("onboarding");
@@ -23,7 +28,9 @@ export function EventCard({
     <li>
       <Link
         href={`/events/${event.id}`}
-        className="bg-surface border-border flex flex-col gap-2 overflow-hidden rounded-2xl border transition-colors hover:border-current"
+        className={`bg-surface flex flex-col gap-2 overflow-hidden rounded-2xl border transition-colors hover:border-current ${
+          match ? "border-primary ring-primary/20 ring-2" : "border-border"
+        }`}
       >
         {event.imageType && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -35,6 +42,20 @@ export function EventCard({
           />
         )}
         <div className="flex flex-col gap-2 p-4">
+          {(match || badge) && (
+            <div className="flex flex-wrap gap-2">
+              {badge && (
+                <span className="bg-mint text-mint-ink rounded-full px-2.5 py-0.5 text-xs font-bold">
+                  {t(`card.${badge}`)}
+                </span>
+              )}
+              {match && !badge && (
+                <span className="bg-accent-soft text-accent-ink rounded-full px-2.5 py-0.5 text-xs font-bold">
+                  {t("card.match")}
+                </span>
+              )}
+            </div>
+          )}
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-display text-xl leading-tight font-extrabold">{event.title}</h2>
             <span
