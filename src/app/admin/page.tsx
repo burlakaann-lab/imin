@@ -7,6 +7,7 @@ import {
   setSuspendedAction,
 } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/guard";
+import { countReferrals, listReferrals } from "@/lib/admin/referrals";
 import { searchUsers } from "@/lib/admin/users";
 import { getCommunitiesStore } from "@/lib/communities/store";
 import { formatPln } from "@/lib/events/format";
@@ -22,6 +23,7 @@ const btn = "border-border rounded-lg border px-3 py-1.5 text-sm font-semibold";
 export default async function AdminPage(props: PageProps<"/admin">) {
   await requireAdmin();
   const t = await getTranslations("admin");
+  const ot = await getTranslations("onboarding");
   const locale = await getLocale();
   const params = await props.searchParams;
   const q = typeof params.q === "string" ? params.q : "";
@@ -37,6 +39,8 @@ export default async function AdminPage(props: PageProps<"/admin">) {
     (await getPlansStore()).founderCount(),
     (await getNotificationsStore()).listRecent(15),
   ]);
+
+  const referrals = countReferrals(await listReferrals());
 
   // Огляд платежів: сума комісії й виплат організаторам.
   const ledger = await events.ledgerAll();
@@ -62,6 +66,36 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             </p>
           </div>
         ))}
+      </section>
+
+      <section className={box} data-testid="referrals">
+        <h2 className="font-display text-lg font-bold">{t("referrals.title")}</h2>
+        {referrals.total === 0 ? (
+          <p className="text-muted text-sm">{t("referrals.empty")}</p>
+        ) : (
+          <ul className="flex flex-col gap-1.5 text-sm">
+            {Object.entries(referrals.counts)
+              .filter(([, n]) => n > 0)
+              .sort((a, b) => b[1] - a[1])
+              .map(([source, n]) => (
+                <li key={source} className="flex justify-between gap-3">
+                  <span>
+                    {source === "other" ? t("referrals.other") : ot(`options.referral.${source}`)}
+                  </span>
+                  <span className="font-semibold">
+                    {n} · {Math.round((n / referrals.total) * 100)}%
+                  </span>
+                </li>
+              ))}
+            <li className="text-muted flex justify-between gap-3">
+              <span>{t("referrals.none")}</span>
+              <span>{referrals.none}</span>
+            </li>
+          </ul>
+        )}
+        <a href="/api/admin/referrals" download className={`${btn} w-fit`}>
+          {t("referrals.csv")}
+        </a>
       </section>
 
       <section className={box}>

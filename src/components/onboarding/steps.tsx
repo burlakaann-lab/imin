@@ -22,6 +22,8 @@ import {
   MAX_TOPICS,
   MIN_AGE,
   REASONS,
+  REFERRAL_OTHER_MAX,
+  REFERRAL_SOURCES,
   SKILL_LEVELS,
   SLOTS,
   POPULAR_ACTIVITIES,
@@ -36,16 +38,9 @@ import {
 import { ACTIVITY_EMOJI, GROUP_EMOJI, TOPIC_EMOJI } from "@/config/emoji";
 import { compressImage } from "@/lib/chat/compress-image";
 import { deletePhotoAction, uploadPhotoAction } from "@/lib/profile/actions";
+import { STYLE_VALUES, styleChoiceOf } from "@/lib/profile/style";
 import type { ProfileData } from "@/lib/profile/types";
-import {
-  Chip,
-  MultiChoice,
-  Section,
-  SingleChoice,
-  SliderRow,
-  fieldLabel,
-  inputBase,
-} from "./controls";
+import { Chip, MultiChoice, Section, SingleChoice, fieldLabel, inputBase } from "./controls";
 
 export type StepProps = { draft: ProfileData; update: (patch: Partial<ProfileData>) => void };
 
@@ -178,6 +173,25 @@ export function StepBasics(props: StepProps) {
         />
       </Section>
       <PhotoUploader {...props} />
+      <Section title={t("fields.referral")}>
+        <SingleChoice
+          options={REFERRAL_SOURCES}
+          value={draft.referralSource}
+          onChange={(referralSource) => update({ referralSource })}
+          label={(o) => t(`options.referral.${o}`)}
+          allowClear
+        />
+        {draft.referralSource === "other" && (
+          <input
+            className={inputBase}
+            value={draft.referralOther ?? ""}
+            maxLength={REFERRAL_OTHER_MAX}
+            aria-label={t("fields.referralOther")}
+            placeholder={t("fields.referralOther")}
+            onChange={(e) => update({ referralOther: e.target.value })}
+          />
+        )}
+      </Section>
     </div>
   );
 }
@@ -574,28 +588,37 @@ export function StepFormat({ draft, update }: StepProps) {
   );
 }
 
+const STYLE_QUESTIONS = [
+  { key: "styleCalm", id: "calm" },
+  { key: "styleSocial", id: "social" },
+  { key: "stylePlan", id: "plan" },
+] as const;
+
 export function StepStyle({ draft, update }: StepProps) {
   const t = useTranslations("onboarding");
   return (
-    <div className="flex flex-col gap-6">
-      <SliderRow
-        left={t("style.calm")}
-        right={t("style.active")}
-        value={draft.styleCalm}
-        onChange={(v) => update({ styleCalm: v })}
-      />
-      <SliderRow
-        left={t("style.introvert")}
-        right={t("style.extrovert")}
-        value={draft.styleSocial}
-        onChange={(v) => update({ styleSocial: v })}
-      />
-      <SliderRow
-        left={t("style.planned")}
-        right={t("style.spontaneous")}
-        value={draft.stylePlan}
-        onChange={(v) => update({ stylePlan: v })}
-      />
+    <div className="flex flex-col gap-7">
+      {STYLE_QUESTIONS.map(({ key, id }) => {
+        const chosen = styleChoiceOf(draft[key]);
+        return (
+          <fieldset key={id} className="flex flex-col gap-2.5">
+            <legend className={`${fieldLabel} mb-1`}>{t(`style.${id}.question`)}</legend>
+            {STYLE_VALUES.map((value, index) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={chosen === index}
+                onClick={() => update({ [key]: value })}
+                className={`rounded-2xl border px-4 py-3 text-left text-base font-medium transition-colors ${
+                  chosen === index ? "border-primary bg-accent-soft" : "border-border bg-surface"
+                }`}
+              >
+                {t(`style.${id}.options.${index}`)}
+              </button>
+            ))}
+          </fieldset>
+        );
+      })}
       <Section title={t("fields.alcohol")}>
         <SingleChoice
           options={ALCOHOL}

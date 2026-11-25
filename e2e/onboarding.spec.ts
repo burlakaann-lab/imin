@@ -40,6 +40,8 @@ test("нова людина проходить обовʼязкові кроки
     buffer: Buffer.from("<svg onload=alert(1)>"),
   });
   await expect(page.getByText("Use a JPG, PNG or WebP photo.")).toBeVisible();
+  // Питання «звідки дізналась» необов'язкове, але відповідь зберігається.
+  await page.getByRole("button", { name: "TikTok" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Крок 2
@@ -96,6 +98,20 @@ test("нова людина проходить обовʼязкові кроки
   await page.goto("/discover");
   await expect(page).toHaveURL(/\/discover$/);
 
+  // Стиль: три питання з готовими відповідями замість повзунків, вибір збережений.
+  await page.goto("/onboarding?step=10");
+  await expect(page.getByRole("heading", { name: "What you’re like at meetups" })).toBeVisible();
+  await expect(page.locator('input[type="range"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Calm: coffee, a chat, no noise" }).click();
+  await page.getByRole("button", { name: "It varies, depends on the people" }).click();
+  await page.getByRole("button", { name: "I can jump in with half an hour’s notice" }).click();
+  await page.getByRole("button", { name: "Sometimes" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.goto("/onboarding?step=10");
+  await expect(
+    page.getByRole("button", { name: "I can jump in with half an hour’s notice" }),
+  ).toHaveAttribute("aria-pressed", "true");
+
   // Перші 200 із заповненим профілем отримують номер засновника й Premium.
   await page.goto("/premium");
   await expect(page.getByTestId("founder-badge")).toContainText("among the first 200");
@@ -119,4 +135,22 @@ test("сторінка верифікації показує стан email і �
 test("фото недоступне без входу", async ({ request }) => {
   const response = await request.get("/api/photos/00000000-0000-0000-0000-000000000000");
   expect(response.status()).toBe(401);
+});
+
+test("адмінка показує, звідки люди дізнались про Imin", async ({ page }) => {
+  await ensureUser("admin@example.com");
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await page.goto("/admin");
+  await expect(page.getByTestId("referrals")).toContainText("TikTok");
+  const csv = await page.request.get("/api/admin/referrals");
+  expect(csv.status()).toBe(200);
+  expect(await csv.text()).toContain("created_at,source,other");
+});
+
+test("CSV зі статистикою недоступний без входу", async ({ request }) => {
+  expect((await request.get("/api/admin/referrals")).status()).toBe(404);
 });

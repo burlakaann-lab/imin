@@ -318,3 +318,17 @@ export const POPULAR_TOPICS: readonly Topic[] = [
   "pets",
   "careers",
 ];
+
+/** Звідки людина дізналась про Imin. Питаємо один раз у першому кроці анкети. */
+export const REFERRAL_SOURCES = [
+  "instagram",
+  "tiktok",
+  "facebook",
+  "telegram",
+  "google",
+  "friend",
+  "event",
+  "other",
+] as const;
+export type ReferralSource = (typeof REFERRAL_SOURCES)[number];
+export const REFERRAL_OTHER_MAX = 100;

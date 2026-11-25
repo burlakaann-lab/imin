@@ -16,6 +16,8 @@ import {
   MAX_MATTERS,
   MAX_TOPICS,
   REASONS,
+  REFERRAL_OTHER_MAX,
+  REFERRAL_SOURCES,
   SKILL_LEVELS,
   SLOTS,
   SPORT_ACTIVITIES,
@@ -41,6 +43,8 @@ export const stepSchemas: Record<number, z.ZodType<Record<string, unknown>>> = {
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .refine((v) => isAdult(v), { message: "underage" }),
     gender: z.enum(GENDERS).nullable(),
+    referralSource: z.enum(REFERRAL_SOURCES).nullable().optional(),
+    referralOther: text(REFERRAL_OTHER_MAX).optional(),
   }),
   2: z.object({ district: z.enum(DISTRICTS) }),
   3: z.object({

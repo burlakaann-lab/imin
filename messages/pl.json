@@ -179,8 +179,8 @@
         "hint": "W jakiej grupie czujesz się dobrze i gdzie."
       },
       "10": {
-        "title": "Twój styl",
-        "hint": "Przesuń suwaki. Nie ma złych odpowiedzi."
+        "title": "Jaki jesteś na spotkaniach",
+        "hint": "Trzy szybkie pytania, aby dobrać ludzi o podobnym rytmie. Nie ma złych odpowiedzi."
       },
       "11": {
         "title": "Co ważne w towarzystwie",
@@ -235,15 +235,35 @@
       "tagNoResults": "Nic nie znaleziono. Spróbuj innego słowa.",
       "tagSearchHint": "Więcej opcji w wyszukiwarce",
       "photoRequired": "Zdjęcie jest wymagane. Bez niego nie zobaczysz dopasowań i nie zapiszesz się na spotkania.",
-      "photoOk": "Zdjęcie dodane. Jesteś teraz widoczna w dopasowaniach."
+      "photoOk": "Zdjęcie dodane. Jesteś teraz widoczna w dopasowaniach.",
+      "referral": "Skąd dowiedziałaś/eś się o nas? Opcjonalnie",
+      "referralOther": "Napisz skąd"
     },
     "style": {
-      "calm": "Spokojnie",
-      "active": "Aktywnie",
-      "introvert": "Introwertyk",
-      "extrovert": "Ekstrawertyk",
-      "planned": "Planuję z wyprzedzeniem",
-      "spontaneous": "Spontanicznie"
+      "calm": {
+        "question": "Jaki wieczór jest ci bliższy?",
+        "options": [
+          "Spokojny: kawa, rozmowa, bez hałasu",
+          "Zależy od nastroju",
+          "Aktywny: ruch, muzyka, energia"
+        ]
+      },
+      "social": {
+        "question": "Jak się czujesz w nowym towarzystwie?",
+        "options": [
+          "Najpierw się przyglądam, otwieram się powoli",
+          "Różnie, zależy od ludzi",
+          "Łatwo nawiązuję kontakt i zaczynam rozmowę"
+        ]
+      },
+      "plan": {
+        "question": "Jak chodzisz na wydarzenia?",
+        "options": [
+          "Umawiam się z wyprzedzeniem i lubię plan",
+          "Różnie",
+          "Mogę wyskoczyć z pół godziny wyprzedzenia"
+        ]
+      }
     },
     "options": {
       "gender": {
@@ -460,6 +480,16 @@
         "new_places": "Nowe miejsca",
         "calm": "Spokój",
         "ambition": "Ambicja"
+      },
+      "referral": {
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "facebook": "Facebook",
+        "telegram": "Telegram",
+        "google": "Wyszukiwarka Google",
+        "friend": "Od znajomych",
+        "event": "Na wydarzeniu lub w społeczności",
+        "other": "Inne"
       }
     }
   },
@@ -1033,7 +1063,14 @@
     "notificationLog": "Dziennik powiadomień",
     "pushSent": "push wysłany",
     "pushPending": "push oczekuje",
-    "auditLog": "Działania administratorów"
+    "auditLog": "Działania administratorów",
+    "referrals": {
+      "title": "Skąd ludzie znają Imin",
+      "empty": "Na razie brak odpowiedzi.",
+      "csv": "Pobierz CSV",
+      "other": "Inne (wolny tekst)",
+      "none": "Brak odpowiedzi"
+    }
   },
   "account": {
     "title": "Twoje dane",

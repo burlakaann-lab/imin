@@ -99,6 +99,18 @@ describe("перевірка даних кроку", () => {
       patch: { firstName: "Anna", birthDate: "1990-01-01", gender: "woman" },
     });
   });
+  it("крок 1 зберігає, звідки людина дізналась, і відкидає невідоме джерело", () => {
+    const base = { firstName: "Anna", birthDate: "1990-01-01", gender: null };
+    expect(parseStep(1, { ...base, referralSource: "tiktok", referralOther: "" })).toEqual({
+      ok: true,
+      patch: { ...base, referralSource: "tiktok", referralOther: null },
+    });
+    expect(parseStep(1, { ...base, referralSource: "other", referralOther: " Reddit " })).toEqual({
+      ok: true,
+      patch: { ...base, referralSource: "other", referralOther: "Reddit" },
+    });
+    expect(parseStep(1, { ...base, referralSource: "pigeon" }).ok).toBe(false);
+  });
   it("відкидає невідомі райони й дубль мов", () => {
     expect(parseStep(2, { district: "narnia" }).ok).toBe(false);
     expect(

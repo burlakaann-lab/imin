@@ -179,8 +179,8 @@
         "hint": "How many people feel comfortable, and where."
       },
       "10": {
-        "title": "Your style",
-        "hint": "Move the sliders. There are no right answers."
+        "title": "What you’re like at meetups",
+        "hint": "Three quick questions to match you with people on a similar wavelength. There are no right answers."
       },
       "11": {
         "title": "What matters in company",
@@ -235,15 +235,35 @@
       "tagNoResults": "Nothing found. Try another word.",
       "tagSearchHint": "More options: use search",
       "photoRequired": "A photo is required. Without one you won’t see any matches and can’t sign up for meetups.",
-      "photoOk": "Photo added. You’re now visible in matching."
+      "photoOk": "Photo added. You’re now visible in matching.",
+      "referral": "How did you hear about us? Optional",
+      "referralOther": "Tell us where"
     },
     "style": {
-      "calm": "Calm",
-      "active": "Active",
-      "introvert": "Introvert",
-      "extrovert": "Extrovert",
-      "planned": "Plan ahead",
-      "spontaneous": "Spontaneous"
+      "calm": {
+        "question": "Which kind of evening suits you more?",
+        "options": [
+          "Calm: coffee, a chat, no noise",
+          "Depends on my mood",
+          "Active: movement, music, energy"
+        ]
+      },
+      "social": {
+        "question": "How do you feel in a new group?",
+        "options": [
+          "I watch first and open up slowly",
+          "It varies, depends on the people",
+          "I meet people easily and start the conversation"
+        ]
+      },
+      "plan": {
+        "question": "How do you go to events?",
+        "options": [
+          "I agree in advance and like a plan",
+          "It varies",
+          "I can jump in with half an hour’s notice"
+        ]
+      }
     },
     "options": {
       "gender": {
@@ -460,6 +480,16 @@
         "new_places": "New places",
         "calm": "Calm",
         "ambition": "Ambition"
+      },
+      "referral": {
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "facebook": "Facebook",
+        "telegram": "Telegram",
+        "google": "Google search",
+        "friend": "From friends",
+        "event": "At an event or community",
+        "other": "Other"
       }
     }
   },
@@ -1033,7 +1063,14 @@
     "notificationLog": "Notification log",
     "pushSent": "push sent",
     "pushPending": "push pending",
-    "auditLog": "Admin actions"
+    "auditLog": "Admin actions",
+    "referrals": {
+      "title": "How people found Imin",
+      "empty": "No answers yet.",
+      "csv": "Download CSV",
+      "other": "Other (free text)",
+      "none": "Didn’t answer"
+    }
   },
   "account": {
     "title": "Your data",

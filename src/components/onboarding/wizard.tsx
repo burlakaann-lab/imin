@@ -51,7 +51,14 @@ const BODIES: Record<number, (props: StepProps) => React.ReactNode> = {
 
 /** Що саме відправляємо на сервер для кожного кроку. */
 const PAYLOAD: Record<number, (p: ProfileData) => Record<string, unknown>> = {
-  1: (p) => ({ firstName: p.firstName ?? "", birthDate: p.birthDate ?? "", gender: p.gender }),
+  1: (p) => ({
+    firstName: p.firstName ?? "",
+    birthDate: p.birthDate ?? "",
+    gender: p.gender,
+    referralSource: p.referralSource,
+    // «Інше» без тексту й будь-який інший варіант не зберігають зайвого.
+    referralOther: p.referralSource === "other" ? (p.referralOther ?? "") : "",
+  }),
   2: (p) => ({ district: p.district }),
   3: (p) => ({ languages: p.languages }),
   4: (p) => ({ timeInCity: p.timeInCity, reason: p.reason }),

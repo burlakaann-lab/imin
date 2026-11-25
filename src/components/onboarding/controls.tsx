@@ -106,38 +106,6 @@ export function MultiChoice<T extends string>({
   );
 }
 
-export function SliderRow({
-  left,
-  right,
-  value,
-  onChange,
-}: {
-  left: string;
-  right: string;
-  value: number | null;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={value ?? 50}
-        aria-label={`${left} – ${right}`}
-        onChange={(event) => onChange(Number(event.target.value))}
-        onPointerDown={() => value === null && onChange(50)}
-        className="accent-primary w-full"
-      />
-      <div className="text-muted flex justify-between text-xs">
-        <span>{left}</span>
-        <span>{right}</span>
-      </div>
-    </div>
-  );
-}
-
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">

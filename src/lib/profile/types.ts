@@ -11,6 +11,7 @@ import type {
   LookingFor,
   Matter,
   Reason,
+  ReferralSource,
   Slot,
   SkillLevel,
   TimeInCity,
@@ -45,6 +46,8 @@ export type ProfileData = {
   about: string | null;
   idealEvening: string | null;
   photos: { id: string; position: number }[];
+  referralSource: ReferralSource | null;
+  referralOther: string | null;
 };
 
 export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
@@ -74,4 +77,6 @@ export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
   about: null,
   idealEvening: null,
   photos: [],
+  referralSource: null,
+  referralOther: null,
 });
