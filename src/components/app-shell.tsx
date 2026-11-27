@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Bell } from "lucide-react";
+import { Bell, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -14,7 +14,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function BellLink({ unread }: { unread: number | null }) {
+function BellLink({ unread, block = false }: { unread: number | null; block?: boolean }) {
   const t = useTranslations("notifications");
   const at = useTranslations("auth");
   // Гість: замість дзвінка посилання на вхід.
@@ -22,7 +22,9 @@ function BellLink({ unread }: { unread: number | null }) {
     return (
       <Link
         href="/login"
-        className="bg-primary text-primary-ink rounded-full px-4 py-1.5 text-sm font-semibold"
+        className={`bg-primary text-primary-ink rounded-full px-4 py-1.5 text-center text-sm font-semibold ${
+          block ? "w-full py-2.5" : ""
+        }`}
       >
         {at("signIn")}
       </Link>
@@ -127,7 +129,7 @@ export function AppShell({
         <Link href="/" aria-label="Home">
           <Wordmark />
         </Link>
-        <nav aria-label={t("nav.main")} className="flex flex-1 flex-col gap-1">
+        <nav aria-label={t("nav.main")} className="flex flex-col gap-1">
           {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
@@ -146,12 +148,12 @@ export function AppShell({
             );
           })}
         </nav>
-        <div className="flex items-center justify-between gap-2">
+        <div className="border-border flex flex-col gap-3 border-t pt-4">
+          <BellLink unread={unread} block />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <LanguageSwitcher />
           </div>
-          <BellLink unread={unread} />
         </div>
       </aside>
 
@@ -173,10 +175,10 @@ export function AppShell({
 
       <nav
         aria-label={t("nav.main")}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden"
       >
         <div className="bg-fill pointer-events-auto flex items-center gap-0.5 rounded-full p-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.4)]">
-          {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+          {NAV_ITEMS.filter((item) => item.key !== "discover").map(({ href, key, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
               <Link
@@ -195,6 +197,17 @@ export function AppShell({
             );
           })}
         </div>
+        {/* Кругла кнопка зі зірочками веде до підбору людей (метчів). */}
+        <Link
+          href="/discover"
+          aria-label={t("nav.discover")}
+          aria-current={isActive(pathname, "/discover") ? "page" : undefined}
+          className={`pointer-events-auto flex size-[3.75rem] shrink-0 items-center justify-center rounded-full shadow-[0_10px_24px_-10px_rgba(217,72,43,0.7)] transition-transform active:scale-95 ${
+            isActive(pathname, "/discover") ? "bg-ink text-bg" : "bg-primary text-primary-ink"
+          }`}
+        >
+          <Sparkles className="size-6" aria-hidden />
+        </Link>
       </nav>
     </div>
   );
