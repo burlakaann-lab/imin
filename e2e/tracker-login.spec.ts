@@ -18,9 +18,14 @@ test("трекер реклами: окрема сторінка входу з �
   // Можна внести витрату, а адмінка застосунку цим входом не відкривається.
   const campaign = `e2e_team_${Date.now()}`;
   await page.getByLabel(/^Name \(utm_campaign/).fill(campaign);
-  await page.getByLabel(/amount/i).fill("12,5");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByTestId("ads-table")).toContainText(campaign);
+  await page.getByLabel("Amount, zł", { exact: true }).fill("12,5");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const row = page.getByTestId("ads-table").getByRole("row", { name: new RegExp(campaign) });
+  await expect(row).toContainText("12.50 zł");
+  // Далі суму можна змінити прямо в рядку таблиці, без вписування назви.
+  await row.getByLabel(/^Amount, zł:/).fill("20");
+  await row.getByRole("button", { name: /^Save:/ }).click();
+  await expect(row).toContainText("20 zł");
   const admin = await page.request.get("/admin", { maxRedirects: 0 });
   expect(admin.status()).toBe(307);
 

@@ -111,6 +111,7 @@ export async function AdsView({
                       {t(`cols.${c}`)}
                     </th>
                   ))}
+                  <th className={cell}>{t("cols.enterSpend")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -128,6 +129,30 @@ export async function AdsView({
                     <td className={cell}>{money(r.spendGrosze)}</td>
                     <td className={cell}>{money(r.perRegistration)}</td>
                     <td className={cell}>{money(r.perProfileReady)}</td>
+                    <td className={cell}>
+                      <form action={setSpendAction} className="flex justify-end gap-1">
+                        <input type="hidden" name="campaign" value={r.campaign} />
+                        <input
+                          name="amount"
+                          required
+                          inputMode="decimal"
+                          placeholder="zł"
+                          defaultValue={
+                            r.spendGrosze === null
+                              ? ""
+                              : String(r.spendGrosze / 100).replace(".", ",")
+                          }
+                          aria-label={`${t("amountField")}: ${r.campaign}`}
+                          className="border-border bg-bg w-20 rounded-lg border px-2 py-1 text-right"
+                        />
+                        <button
+                          aria-label={`${t("save")}: ${r.campaign}`}
+                          className="bg-ink text-bg rounded-lg px-3 py-1 text-xs font-semibold"
+                        >
+                          {t("save")}
+                        </button>
+                      </form>
+                    </td>
                   </tr>
                 ))}
               </tbody>

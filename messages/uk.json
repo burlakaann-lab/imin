@@ -1495,7 +1495,8 @@
       "claimed": "Забрали Premium",
       "spend": "Витрати",
       "perRegistration": "За реєстрацію",
-      "perProfileReady": "За готовий профіль"
+      "perProfileReady": "За готовий профіль",
+      "enterSpend": "Внести витрати"
     },
     "steps": {
       "intro": "Заставка",

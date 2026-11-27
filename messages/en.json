@@ -1495,7 +1495,8 @@
       "claimed": "Claimed Premium",
       "spend": "Spend",
       "perRegistration": "Per registration",
-      "perProfileReady": "Per ready profile"
+      "perProfileReady": "Per ready profile",
+      "enterSpend": "Enter spend"
     },
     "steps": {
       "intro": "Intro",

@@ -1495,7 +1495,8 @@
       "claimed": "Odebrali Premium",
       "spend": "Wydatki",
       "perRegistration": "Za rejestrację",
-      "perProfileReady": "Za gotowy profil"
+      "perProfileReady": "Za gotowy profil",
+      "enterSpend": "Wpisz wydatki"
     },
     "steps": {
       "intro": "Ekran startowy",
