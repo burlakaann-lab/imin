@@ -316,6 +316,8 @@ test("мої записи, підсвітка за інтересами, зам�
   }
   await expect(guest.getByText("You’re in · Joined")).toBeVisible();
 
+  // «Запросити друга» є на сторінці події, а дата на картці показується кружечком.
+  await expect(guest.getByRole("button", { name: "Invite a friend" })).toBeVisible();
   await guest.goto("/events?view=mine");
   await expect(guest.getByRole("link", { name: /Padel Mine/ })).toBeVisible();
   await expect(guest.getByText("You’re in").first()).toBeVisible();

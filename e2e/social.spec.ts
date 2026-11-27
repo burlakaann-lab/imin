@@ -87,6 +87,9 @@ test("запит, ліміт, прийняття й чат між двома л�
   const chatUrl = bob.url();
   // Вступне повідомлення із запиту вже перше в чаті.
   await expect(bob.getByText("Hi! Padel on Thursday?")).toBeVisible();
+  // Поки розмова не почалась, є підказки: клік вставляє текст у поле.
+  await bob.getByRole("button", { name: "How long have you been in Warsaw?" }).click();
+  await expect(bob.getByLabel("Write a message")).toHaveValue("How long have you been in Warsaw?");
   await bob.getByLabel("Write a message").fill("Sure, 19:00 works");
   await bob.getByRole("button", { name: "Send" }).click();
   await expect(bob.getByText("Sure, 19:00 works")).toBeVisible();

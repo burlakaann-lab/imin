@@ -480,6 +480,27 @@ export function Thread(props: ThreadProps) {
         </p>
       )}
 
+      {snap.messages.length <= 2 && !text && !pollOpen && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-muted text-xs font-semibold">{t("icebreakers")}</span>
+          <div className="flex flex-wrap gap-2">
+            {(["ice1", "ice2", "ice3"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setText(t(key));
+                  textInput.current?.focus();
+                }}
+                className="border-border bg-surface rounded-full border px-3 py-1.5 text-left text-sm"
+              >
+                {t(key)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

@@ -1,3 +1,4 @@
+import { InviteButton } from "@/components/events/invite-button";
 import { MeetupReminder } from "@/components/safety/meetup-reminder";
 import { ReportBlock } from "@/components/safety/report-block";
 import Link from "next/link";
@@ -122,6 +123,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         >
           {free ? t("card.free") : t("card.price", { price: formatPln(event.priceGrosze) })}
         </span>
+        {event.status === "published" && <InviteButton title={event.title} />}
       </header>
 
       {signedIn && !isHost && <MeetupReminder />}

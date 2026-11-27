@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, CalendarDays, Coffee, MapPin, Sparkles, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Sparkles } from "lucide-react";
 import { InstallPrompt } from "@/components/install-prompt";
 import { getCurrentUser } from "@/lib/auth/session";
 import { nowMs } from "@/lib/events/clock";
@@ -38,32 +38,39 @@ export default async function Home() {
   return (
     <div className="flex flex-col gap-7">
       {user && <InstallPrompt />}
-      <section className="rise bg-primary text-primary-ink relative overflow-hidden rounded-[2rem] px-6 py-8 md:px-10 md:py-12">
-        <div
-          aria-hidden
-          className="absolute -top-10 -right-10 size-48 rounded-full bg-white/15 blur-2xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-16 left-10 size-40 rounded-full bg-white/10 blur-2xl"
-        />
-        <Users aria-hidden className="absolute top-6 right-6 size-14 rotate-12 text-white/20" />
-        <Coffee
-          aria-hidden
-          className="absolute right-20 bottom-6 size-10 -rotate-12 text-white/20"
-        />
+      <section className="rise bg-surface border-border relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 md:px-10 md:py-12">
+        <div aria-hidden className="wash" />
+        {upcoming.length > 0 && (
+          <div aria-hidden className="relative -mb-2 h-52 md:hidden">
+            {upcoming.slice(0, 3).map((e, n) => (
+              <div
+                key={e.id}
+                className="bg-surface text-muted absolute w-56 rounded-2xl px-4 py-3 text-xs shadow-[0_16px_32px_-14px_rgba(0,0,0,0.3)]"
+                style={{
+                  top: `${n * 62}px`,
+                  left: n === 1 ? "auto" : `${n * 6}px`,
+                  right: n === 1 ? "0" : "auto",
+                  transform: `rotate(${[-5, 4, -2][n]}deg)`,
+                }}
+              >
+                {formatWarsaw(e.startsAt, locale)} · {ot(`options.district.${e.district}`)}
+                <b className="text-ink mt-1 block truncate text-base">{e.title}</b>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="relative flex flex-col gap-3">
-          <p className="w-fit rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">
+          <p className="bg-accent-soft text-accent-ink w-fit rounded-full px-3 py-1 text-xs font-bold">
             {t("secondary")}
           </p>
           <h1 className="font-display text-4xl leading-[1.02] font-extrabold tracking-tight md:text-6xl">
             {t("headline")}
           </h1>
-          <p className="max-w-md text-lg text-white/90">{t("subline")}</p>
-          <p className="max-w-md text-sm font-semibold text-white/80">{t("nameMeaning")}</p>
+          <p className="text-body max-w-md text-lg">{t("subline")}</p>
+          <p className="text-muted max-w-md text-sm font-semibold">{t("nameMeaning")}</p>
           <Link
             href="/discover"
-            className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-bold text-[#8f2a5f] shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            className="bg-ink text-bg mt-2 inline-flex w-fit items-center gap-2 rounded-full px-6 py-3 text-base font-bold transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
             <Sparkles aria-hidden className="size-5" />
             {t("findSomeone")}

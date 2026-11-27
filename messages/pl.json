@@ -796,6 +796,11 @@
     "map": {
       "label": "Mapa wydarzeń w Warszawie",
       "note": "Mapa pokazuje dzielnicę, a nie dokładny adres: adres odkrywa się po zapisaniu."
+    },
+    "invite": {
+      "button": "Zaproś znajomą/ego",
+      "copied": "Link skopiowany",
+      "shareText": "Chodźmy razem: {title}"
     }
   },
   "communities": {
@@ -1241,7 +1246,11 @@
     "planQuestion": "Kiedy się spotkamy?",
     "planOptions": ["W ten weekend", "W przyszłym tygodniu", "Inny termin, napiszę"],
     "createEvent": "Utwórz wydarzenie",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "icebreakers": "Na początek rozmowy",
+    "ice1": "Co robisz w wolnym czasie?",
+    "ice2": "Jak długo jesteś w Warszawie?",
+    "ice3": "Jakie jest twoje ulubione miejsce w mieście?"
   },
   "host": {
     "title": "Panel organizatora",

@@ -796,6 +796,11 @@
     "map": {
       "label": "Map of events in Warsaw",
       "note": "The map shows the district, not the exact address: the address opens after you join."
+    },
+    "invite": {
+      "button": "Invite a friend",
+      "copied": "Link copied",
+      "shareText": "Come with me: {title}"
     }
   },
   "communities": {
@@ -1241,7 +1246,11 @@
     "planQuestion": "When shall we meet?",
     "planOptions": ["This weekend", "Next week", "Another time, I’ll write"],
     "createEvent": "Create an event",
-    "close": "Close"
+    "close": "Close",
+    "icebreakers": "Ways to start",
+    "ice1": "What do you do in your free time?",
+    "ice2": "How long have you been in Warsaw?",
+    "ice3": "What’s your favourite place in the city?"
   },
   "host": {
     "title": "Host dashboard",

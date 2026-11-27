@@ -164,31 +164,28 @@ export function AppShell({
 
       <nav
         aria-label={t("nav.main")}
-        className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-40 flex border-t pt-1 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden"
       >
-        {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
-          const active = isActive(pathname, href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                active ? "text-primary" : "text-muted"
-              }`}
-            >
-              <span
-                className={`relative flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                  active ? "bg-primary/15" : ""
+        <div className="bg-fill pointer-events-auto flex items-center gap-0.5 rounded-full p-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.4)]">
+          {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-label={t(`nav.${key}`)}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all ${
+                  active ? "bg-ink text-bg px-4" : "text-body min-w-12 px-2"
                 }`}
               >
                 <Icon className="size-5" aria-hidden />
+                {active && <span>{t(`nav.${key}`)}</span>}
                 <NavBadge count={badgeOf(key)} floating />
-              </span>
-              {t(`nav.${key}`)}
-            </Link>
-          );
-        })}
+              </Link>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

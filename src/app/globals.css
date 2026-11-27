@@ -7,6 +7,11 @@
   --surface: #ffffff;
   --ink: #17171b;
   --muted: #65635d;
+  --fill: #efece6;
+  --w1: #c9b8f5;
+  --w2: #f4a08a;
+  --w3: #f8d9b8;
+  --body: #3d3b37;
   --border: #e8e5dd;
   --primary: #d9482b;
   --primary-2: #d9482b;
@@ -29,6 +34,11 @@
   --surface: #1d1d21;
   --ink: #f4f1ea;
   --muted: #b3b0a8;
+  --fill: #26262b;
+  --w1: #3a2f66;
+  --w2: #6a3324;
+  --w3: #5a4328;
+  --body: #d6d2c9;
   --border: #323238;
   --primary: #ff7a59;
   --primary-2: #ff7a59;
@@ -50,6 +60,8 @@
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-fill: var(--fill);
+  --color-body: var(--body);
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-2: var(--primary-2);
@@ -156,4 +168,17 @@ body {
 }
 .imin-map-count::before {
   display: none;
+}
+
+/* Акварельна заливка за привітальним блоком. */
+.wash {
+  position: absolute;
+  inset: -100px -80px auto;
+  height: 360px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 28% 50%, var(--w1), transparent 75%),
+    radial-gradient(42% 52% at 62% 42%, var(--w2), transparent 75%),
+    radial-gradient(36% 44% at 82% 62%, var(--w3), transparent 75%);
 }
