@@ -780,6 +780,22 @@
       "empty": "You haven’t joined anything yet.",
       "emptyHint": "Pick an event in the “All” tab and join with one tap.",
       "past": "Past"
+    },
+    "layout": {
+      "label": "View",
+      "list": "List",
+      "calendar": "Calendar",
+      "map": "Map"
+    },
+    "calendar": {
+      "prev": "Previous month",
+      "next": "Next month",
+      "none": "No events on this day.",
+      "eventsOn": "{date}: {count} events"
+    },
+    "map": {
+      "label": "Map of events in Warsaw",
+      "note": "The map shows the district, not the exact address: the address opens after you join."
     }
   },
   "communities": {

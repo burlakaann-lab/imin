@@ -330,3 +330,29 @@ test("мої записи, підсвітка за інтересами, зам�
   await guest.getByRole("button", { name: "Remove card" }).click();
   await expect(guest.getByText("No card yet.", { exact: false })).toBeVisible();
 });
+
+test("календар і карта подій: день із подією, список дня, район на карті", async ({ browser }) => {
+  const organizer = await loginAs(browser, "guest");
+  const url = await createEvent(organizer, "Padel Calendar", "", 6);
+  const date = startIn(6).slice(0, 10);
+
+  await organizer.goto(`/events?layout=calendar&m=${date.slice(0, 7)}&d=${date}`);
+  const calendar = organizer.getByTestId("events-calendar");
+  await expect(calendar).toBeVisible();
+  await expect(calendar.getByTestId("calendar-day-with-events").first()).toBeVisible();
+  await expect(organizer.getByRole("link", { name: /Padel Calendar/ })).toBeVisible();
+  // Інший день того ж місяця без подій показує порожній стан.
+  await organizer.goto(`/events?layout=calendar&m=${date.slice(0, 7)}&d=${date.slice(0, 8)}01`);
+  if (date.slice(8) !== "01")
+    await expect(organizer.getByRole("link", { name: /Padel Calendar/ })).toHaveCount(0);
+  // Наступний місяць відкривається кнопкою.
+  await organizer.getByRole("link", { name: "Next month" }).click();
+  await expect(organizer).toHaveURL(/m=\d{4}-\d{2}/);
+
+  await organizer.goto("/events?layout=map");
+  await expect(organizer.getByTestId("events-map")).toBeVisible();
+  await expect(organizer.locator(".leaflet-container")).toBeVisible();
+  await expect(organizer.getByText("not the exact address", { exact: false })).toBeVisible();
+  await expect(organizer.getByRole("link", { name: /Padel Calendar/ })).toBeVisible();
+  void url;
+});

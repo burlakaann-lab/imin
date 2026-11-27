@@ -780,6 +780,22 @@
       "empty": "Nigdzie jeszcze nie jesteś zapisana/y.",
       "emptyHint": "Wybierz wydarzenie w zakładce „Wszystkie” i dołącz jednym dotknięciem.",
       "past": "Minione"
+    },
+    "layout": {
+      "label": "Widok",
+      "list": "Lista",
+      "calendar": "Kalendarz",
+      "map": "Mapa"
+    },
+    "calendar": {
+      "prev": "Poprzedni miesiąc",
+      "next": "Następny miesiąc",
+      "none": "W tym dniu nie ma wydarzeń.",
+      "eventsOn": "{date}: wydarzeń {count}"
+    },
+    "map": {
+      "label": "Mapa wydarzeń w Warszawie",
+      "note": "Mapa pokazuje dzielnicę, a nie dokładny adres: adres odkrywa się po zapisaniu."
     }
   },
   "communities": {

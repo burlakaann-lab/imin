@@ -145,3 +145,15 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Підписи з кількістю подій на карті. */
+.imin-map-count {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #fff;
+  font-weight: 800;
+}
+.imin-map-count::before {
+  display: none;
+}

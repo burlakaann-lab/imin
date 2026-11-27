@@ -2,6 +2,9 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Plus } from "lucide-react";
 import { EventCard } from "@/components/events/event-card";
+import { EventsCalendar, type DayInfo } from "@/components/events/events-calendar";
+import { EventsMap, type MapPoint } from "@/components/events/events-map";
+import { monthKey, monthOf, parseMonth, warsawDate } from "@/lib/events/calendar";
 import { ACTIVITIES, DISTRICTS, LANGUAGE_CODES } from "@/config/taxonomy";
 import { formatWarsaw } from "@/lib/events/time";
 import { isFree, spotsLeft } from "@/lib/events/rules";
@@ -24,6 +27,8 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const price = pick("price");
   const language = pick("language");
   const when = isWhenFilter(pick("when")) ? (pick("when") as (typeof WHEN_FILTERS)[number]) : "";
+  const layout =
+    pick("layout") === "calendar" ? "calendar" : pick("layout") === "map" ? "map" : "list";
   const view = signedIn && pick("view") === "mine" ? "mine" : "all";
   // Для тих, хто увійшов, спершу події за його інтересами.
   const sort = pick("sort") === "soon" || !signedIn ? "soon" : "forYou";
@@ -34,10 +39,10 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const languageNames = new Intl.DisplayNames([locale], { type: "language" });
   const store = await getEventsStore();
   const now = nowMs();
-  const all = (await store.listEvents()).filter(
-    (e) =>
-      e.status === "published" && new Date(e.startsAt).getTime() > now && (signedIn || !isFree(e)),
+  const visible = (await store.listEvents()).filter(
+    (e) => e.status === "published" && (signedIn || !isFree(e)),
   );
+  const all = visible.filter((e) => new Date(e.startsAt).getTime() > now);
 
   const mine = new Set((profile?.activities ?? []).map((a) => a.key));
   const user = signedIn ? await getCurrentUser() : null;
@@ -59,12 +64,14 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const pastMine = mineList.filter((e) => new Date(e.startsAt).getTime() <= now).reverse();
   const badgeOf = (e: (typeof all)[number]) =>
     e.hostId === user?.id ? "hosting" : myAttendance.has(e.id) ? "joined" : undefined;
+  const passes = (e: (typeof all)[number]) =>
+    (!activity || e.activity === activity) &&
+    (!district || e.district === district) &&
+    (!language || e.language === language) &&
+    (!price || (price === "free" ? isFree(e) : !isFree(e)));
   const events = all
-    .filter((e) => !activity || e.activity === activity)
-    .filter((e) => !district || e.district === district)
-    .filter((e) => !language || e.language === language)
+    .filter(passes)
     .filter((e) => !when || matchesWhen(e.startsAt, when, now))
-    .filter((e) => !price || (price === "free" ? isFree(e) : !isFree(e)))
     .sort((a, b) =>
       sort === "forYou"
         ? Number(mine.has(b.activity)) - Number(mine.has(a.activity)) ||
@@ -72,7 +79,53 @@ export default async function EventsPage(props: PageProps<"/events">) {
         : a.startsAt.localeCompare(b.startsAt),
     );
 
-  const shown = view === "mine" ? mineList : events;
+  // Календар: події місяця з усіх дат (фільтри за заняттям, районом, мовою й ціною діють), день відкриває список.
+  const today = warsawDate(now);
+  const month = parseMonth(pick("m")) ?? parseMonth(monthOf(today))!;
+  const dayEvents = (date: string) =>
+    visible
+      .filter(passes)
+      .filter((e) => warsawDate(Date.parse(e.startsAt)) === date)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const days: Record<string, DayInfo> = {};
+  if (layout === "calendar" && view === "all") {
+    for (const e of visible.filter(passes)) {
+      const date = warsawDate(Date.parse(e.startsAt));
+      if (monthOf(date) !== monthKey(month)) continue;
+      const own = myAttendance.has(e.id) || e.hostId === user?.id;
+      days[date] = {
+        count: (days[date]?.count ?? 0) + 1,
+        mine: (days[date]?.mine ?? false) || own,
+      };
+    }
+  }
+  const askedDay = pick("d");
+  const selectedDay =
+    /^\d{4}-\d{2}-\d{2}$/.test(askedDay) && monthOf(askedDay) === monthKey(month)
+      ? askedDay
+      : monthOf(today) === monthKey(month)
+        ? today
+        : null;
+  const calendarList = layout === "calendar" && selectedDay ? dayEvents(selectedDay) : [];
+  const query = (extra: Record<string, string>) =>
+    new URLSearchParams(
+      Object.entries({ activity, district, price, language, sort, when, layout, ...extra }).filter(
+        ([, v]) => v,
+      ),
+    ).toString();
+  const mapPoints: MapPoint[] = [];
+  if (layout === "map" && view === "all") {
+    for (const e of events) {
+      let point = mapPoints.find((p) => p.district === e.district);
+      if (!point) {
+        point = { district: e.district, label: ot(`options.district.${e.district}`), events: [] };
+        mapPoints.push(point);
+      }
+      point.events.push({ id: e.id, title: e.title, when: formatWarsaw(e.startsAt, locale) });
+    }
+  }
+
+  const shown = view === "mine" ? mineList : layout === "calendar" ? calendarList : events;
   const shownAttendees = await store.listAttendeesForEvents(shown.map((e) => e.id));
   const renderCard = (e: (typeof all)[number]) => (
     <EventCard
@@ -154,8 +207,26 @@ export default async function EventsPage(props: PageProps<"/events">) {
       </nav>
 
       {view === "all" && (
+        <nav aria-label={t("layout.label")} className="bg-fill flex w-fit gap-1 rounded-full p-1">
+          {(["list", "calendar", "map"] as const).map((l) => (
+            <Link
+              key={l}
+              href={`/events?${query({ layout: l === "list" ? "" : l, d: "", m: "" })}`}
+              aria-current={layout === l ? "page" : undefined}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+                layout === l ? "bg-ink text-bg" : "text-body"
+              }`}
+            >
+              {t(`layout.${l}`)}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {view === "all" && (
         <form method="get" className="flex flex-wrap gap-2" aria-label={t("title")}>
           {when && <input type="hidden" name="when" value={when} />}
+          {layout !== "list" && <input type="hidden" name="layout" value={layout} />}
           <select
             name="activity"
             defaultValue={activity}
@@ -238,6 +309,44 @@ export default async function EventsPage(props: PageProps<"/events">) {
             )}
           </>
         )
+      ) : layout === "calendar" ? (
+        <>
+          <EventsCalendar
+            month={month}
+            locale={locale}
+            days={days}
+            selected={selectedDay}
+            today={today}
+            hrefDay={(date) => `/events?${query({ m: monthKey(month), d: date })}`}
+            hrefMonth={(m) => `/events?${query({ m: monthKey(m), d: "" })}`}
+            labels={{
+              prev: t("calendar.prev"),
+              next: t("calendar.next"),
+              eventsOn: (date, count) => t("calendar.eventsOn", { date, count }),
+            }}
+          />
+          {selectedDay &&
+            (calendarList.length === 0 ? (
+              <p className="text-muted text-sm">{t("calendar.none")}</p>
+            ) : (
+              <ul className="flex flex-col gap-3">{calendarList.map(renderCard)}</ul>
+            ))}
+        </>
+      ) : layout === "map" ? (
+        <>
+          {mapPoints.length === 0 ? (
+            <div className="bg-surface border-border rounded-2xl border p-6 text-center">
+              <p className="font-semibold">{t("empty")}</p>
+              <p className="text-muted mt-1 text-sm">{t("emptyHint")}</p>
+            </div>
+          ) : (
+            <>
+              <EventsMap points={mapPoints} ariaLabel={t("map.label")} />
+              <p className="text-muted text-xs">{t("map.note")}</p>
+              <ul className="flex flex-col gap-3">{events.map(renderCard)}</ul>
+            </>
+          )}
+        </>
       ) : events.length === 0 ? (
         <div className="bg-surface border-border rounded-2xl border p-6 text-center">
           <p className="font-semibold">{t("empty")}</p>
