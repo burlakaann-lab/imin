@@ -1512,6 +1512,14 @@
       "campaignOne": "Campaign",
       "adsetOne": "Ad set (campaign / ad set)",
       "adOne": "Ad (campaign / ad set / ad)"
+    },
+    "login": {
+      "title": "Ad tracker",
+      "login": "Login",
+      "password": "Password",
+      "submit": "Sign in",
+      "wrong": "Wrong login or password",
+      "logout": "Sign out"
     }
   }
 }

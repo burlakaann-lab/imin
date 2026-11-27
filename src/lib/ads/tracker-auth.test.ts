@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { trackerAuthOk } from "./tracker-auth";
-
-const basic = (v: string) => `Basic ${btoa(v)}`;
+import { trackerCredentialsOk, trackerSessionOk, trackerToken } from "./tracker-auth";
 
 describe("вхід у трекер", () => {
   beforeEach(() => {
@@ -12,17 +10,28 @@ describe("вхід у трекер", () => {
     delete process.env.TRACKER_LOGIN;
     delete process.env.TRACKER_PASSWORD;
   });
-  it("пускає з правильними логіном і паролем, навіть із двокрапкою в паролі", () => {
-    expect(trackerAuthOk(basic("team:s3cret:pass"))).toBe(true);
+  it("пускає з правильними логіном і паролем (пробіли навколо логіна не заважають)", () => {
+    expect(trackerCredentialsOk("team", "s3cret:pass")).toBe(true);
+    expect(trackerCredentialsOk(" team ", "s3cret:pass")).toBe(true);
   });
-  it("не пускає з неправильним паролем, логіном чи без заголовка", () => {
-    expect(trackerAuthOk(basic("team:wrong"))).toBe(false);
-    expect(trackerAuthOk(basic("other:s3cret:pass"))).toBe(false);
-    expect(trackerAuthOk(null)).toBe(false);
-    expect(trackerAuthOk("Basic !!!")).toBe(false);
+  it("не пускає з неправильним паролем чи логіном", () => {
+    expect(trackerCredentialsOk("team", "wrong")).toBe(false);
+    expect(trackerCredentialsOk("other", "s3cret:pass")).toBe(false);
+    expect(trackerCredentialsOk("", "")).toBe(false);
   });
-  it("без налаштованих змінних не пускає нікого", () => {
+  it("без налаштованих змінних не пускає нікого", async () => {
     delete process.env.TRACKER_PASSWORD;
-    expect(trackerAuthOk(basic("team:"))).toBe(false);
+    expect(trackerCredentialsOk("team", "")).toBe(false);
+    expect(await trackerToken()).toBeNull();
+    expect(await trackerSessionOk("anything")).toBe(false);
+  });
+  it("сесія: правильний токен проходить, чужий і порожній ні, зміна пароля скидає сесію", async () => {
+    const token = await trackerToken();
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+    expect(await trackerSessionOk(token!)).toBe(true);
+    expect(await trackerSessionOk("deadbeef")).toBe(false);
+    expect(await trackerSessionOk(undefined)).toBe(false);
+    process.env.TRACKER_PASSWORD = "another";
+    expect(await trackerSessionOk(token!)).toBe(false);
   });
 });

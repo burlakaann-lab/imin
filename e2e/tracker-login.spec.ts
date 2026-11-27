@@ -1,27 +1,32 @@
 import { expect, test } from "@playwright/test";
 
-test("трекер реклами: окремий логін і пароль для команди", async ({ browser, request }) => {
-  // Без пароля або з чужим пароль не пускає.
-  expect((await request.get("/tracker")).status()).toBe(401);
-  const wrong = await browser.newContext({
-    httpCredentials: { username: "team", password: "nope" },
-  });
-  expect((await wrong.request.get("/tracker")).status()).toBe(401);
-  await wrong.close();
-
-  // З правильним бачить таблицю, може вносити витрати й не бачить адмінки застосунку.
-  const ctx = await browser.newContext({
-    httpCredentials: { username: "team", password: "e2e-pass" },
-  });
-  const page = await ctx.newPage();
+test("трекер реклами: окрема сторінка входу з логіном і паролем для команди", async ({ page }) => {
+  // Без входу кидає на сторінку входу.
   await page.goto("/tracker");
-  await expect(page.getByRole("heading", { name: /Ad|Реклам|Reklam/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/tracker\/login$/);
+
+  // Логін не email: слово без «@» приймається, а неправильний пароль не пускає.
+  await page.getByLabel("Login").fill("team");
+  await page.getByLabel("Password").fill("nope");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Wrong login or password")).toBeVisible();
+
+  await page.getByLabel("Password").fill("e2e-pass");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/tracker$/);
+
+  // Можна внести витрату, а адмінка застосунку цим входом не відкривається.
   const campaign = `e2e_team_${Date.now()}`;
-  await page.getByLabel(/campaign|кампані|kampani/i).fill(campaign);
-  await page.getByLabel(/amount|сума|kwota/i).fill("12,5");
-  await page.getByRole("button", { name: /save|зберегти|zapisz/i }).click();
+  await page.getByLabel(/^Name \(utm_campaign/).fill(campaign);
+  await page.getByLabel(/amount/i).fill("12,5");
+  await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("ads-table")).toContainText(campaign);
-  // Адмінка застосунку цим логіном не відкривається: кидає на вхід.
-  expect((await ctx.request.get("/admin", { maxRedirects: 0 })).status()).toBe(307);
-  await ctx.close();
+  const admin = await page.request.get("/admin", { maxRedirects: 0 });
+  expect(admin.status()).toBe(307);
+
+  // Вихід закриває трекер.
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/tracker\/login$/);
+  await page.goto("/tracker");
+  await expect(page).toHaveURL(/\/tracker\/login$/);
 });
