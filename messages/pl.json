@@ -1525,6 +1525,27 @@
     },
     "dayField": "Data",
     "byDay": "Dzień po dniu",
-    "byDayHint": "Quiz liczy się w dniu rozpoczęcia, rejestracja, gotowy profil i Premium w dniu rejestracji. Dni według czasu warszawskiego. Aby wpisywać wydatki dzień po dniu, otwórz kampanię, zestaw lub reklamę kliknięciem w nazwę."
+    "byDayHint": "Quiz liczy się w dniu rozpoczęcia, rejestracja, gotowy profil i Premium w dniu rejestracji. Dni według czasu warszawskiego. Aby wpisywać wydatki dzień po dniu, otwórz kampanię, zestaw lub reklamę kliknięciem w nazwę.",
+    "period": {
+      "label": "Okres",
+      "to": "Do",
+      "apply": "Pokaż",
+      "today": "Dziś",
+      "days7": "7 dni",
+      "days30": "30 dni",
+      "all": "Cały czas",
+      "allTime": "Cały czas",
+      "from": "Od"
+    },
+    "stages": {
+      "title": "Etapy i konwersja",
+      "spent": "wydano",
+      "stage": "Etap",
+      "count": "Liczba",
+      "cost": "Koszt jednego",
+      "fromPrev": "Z poprzedniego etapu",
+      "fromStart": "Od startu quizu",
+      "note": "Quiz liczy się w dniu startu, rejestracja i profil w dniu rejestracji, więc na krótkich okresach konwersja między quizem a rejestracją jest przybliżona. Koszt jednego = wydatki w okresie ÷ liczba na tym etapie."
+    }
   }
 }

@@ -1,13 +1,26 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { setSpendAction } from "@/lib/ads/actions";
-import { buildReport, dailyReport, funnel, LEVELS, type Level } from "@/lib/ads/report";
+import {
+  buildReport,
+  dailyReport,
+  filterPeriod,
+  funnel,
+  LEVELS,
+  summarize,
+  type Level,
+  type Period,
+} from "@/lib/ads/report";
 import { warsawDate } from "@/lib/events/calendar";
 import { getAdsStore } from "@/lib/ads/store";
 import { formatPln } from "@/lib/events/format";
 
 const box = "bg-surface border-border flex flex-col gap-3 rounded-2xl border p-4";
 const warsawToday = () => warsawDate(Date.now());
+const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 1000) / 10}%`);
+function shiftDay(date: string, delta: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + delta * 86_400_000).toISOString().slice(0, 10);
+}
 const cell = "px-3 py-2 text-right whitespace-nowrap";
 const money = (grosze: number | null) => (grosze === null ? "—" : `${formatPln(grosze)} zł`);
 
@@ -15,32 +28,59 @@ export async function AdsView({
   basePath,
   campaign,
   level,
+  period,
   backHref,
 }: {
   basePath: string;
   campaign: string | null;
   level: Level;
+  period: Period;
   backHref?: string;
 }) {
   const t = await getTranslations("ads");
   const chosen = campaign;
-  const query = (key: string) =>
-    new URLSearchParams({ ...(level === "campaign" ? {} : { level }), campaign: key }).toString();
+  // Адреса зі збереженням рівня й періоду; `extra` додає або перекриває параметри.
+  const href = (extra: Record<string, string | null> = {}) => {
+    const p = new URLSearchParams();
+    const all: Record<string, string | null> = {
+      level: level === "campaign" ? null : level,
+      from: period.from,
+      to: period.to,
+      campaign: chosen,
+      ...extra,
+    };
+    for (const [k, v] of Object.entries(all)) if (v) p.set(k, v);
+    const q = p.toString();
+    return q ? `${basePath}?${q}` : basePath;
+  };
 
   const store = getAdsStore();
-  const [events, people, legacySpend, daily] = await Promise.all([
+  const [allEvents, allPeople, legacySpend, allDaily] = await Promise.all([
     store.listQuizEvents(),
     store.people(),
     store.spend(),
     store.spendDaily(),
   ]);
-  // Усього витрачено на рядок = старі суми без розбивки + витрати по днях.
-  const spend = { ...legacySpend };
+  const { events, people, daily } = filterPeriod(
+    { events: allEvents, people: allPeople, daily: allDaily },
+    period,
+  );
+  const periodSet = Boolean(period.from || period.to);
+  // Усього витрачено на рядок = витрати по днях у періоді (+ старі суми без дат, коли період не вибрано).
+  const spend: Record<string, number> = periodSet ? {} : { ...legacySpend };
   for (const d of daily) spend[d.key] = (spend[d.key] ?? 0) + d.grosze;
   const today = warsawToday();
   const rows = buildReport({ events, people, spend, level });
   const steps = funnel(events, chosen, level);
   const days = dailyReport({ events, people, daily, level, key: chosen });
+  const legacyForSummary = periodSet
+    ? 0
+    : Object.entries(legacySpend)
+        .filter(([k]) =>
+          chosen ? k === chosen : k.split(" / ").length === LEVELS.indexOf(level) + 1,
+        )
+        .reduce((s, [, v]) => s + v, 0);
+  const summary = summarize(days, legacyForSummary);
   // Для вибраного рядка завжди є сьогоднішній день, щоб було куди вписати витрати.
   if (chosen && !days.some((d) => d.day === today))
     days.unshift({
@@ -53,6 +93,7 @@ export async function AdsView({
       claimed: 0,
       spendGrosze: null,
       perRegistration: null,
+      perProfileReady: null,
     });
   const total = rows.reduce(
     (s, r) => ({
@@ -80,7 +121,7 @@ export async function AdsView({
         {LEVELS.map((l) => (
           <Link
             key={l}
-            href={l === "campaign" ? basePath : `${basePath}?level=${l}`}
+            href={href({ level: l === "campaign" ? null : l, campaign: null })}
             aria-current={level === l ? "page" : undefined}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
               level === l ? "bg-ink text-bg" : "text-body"
@@ -90,6 +131,74 @@ export async function AdsView({
           </Link>
         ))}
       </nav>
+
+      <form method="get" action={basePath} className="flex flex-wrap items-end gap-2">
+        {level !== "campaign" && <input type="hidden" name="level" value={level} />}
+        {chosen && <input type="hidden" name="campaign" value={chosen} />}
+        <label className="text-muted flex flex-col gap-1 text-xs font-semibold">
+          {t("period.from")}
+          <input
+            type="date"
+            name="from"
+            defaultValue={period.from ?? ""}
+            className="border-border bg-bg rounded-xl border px-3 py-2 text-sm"
+          />
+        </label>
+        <label className="text-muted flex flex-col gap-1 text-xs font-semibold">
+          {t("period.to")}
+          <input
+            type="date"
+            name="to"
+            defaultValue={period.to ?? ""}
+            className="border-border bg-bg rounded-xl border px-3 py-2 text-sm"
+          />
+        </label>
+        <button className="bg-ink text-bg rounded-xl px-4 py-2 text-sm font-semibold">
+          {t("period.apply")}
+        </button>
+        <span className="text-primary flex flex-wrap gap-3 pb-2 text-sm font-semibold">
+          <Link href={href({ from: today, to: today })}>{t("period.today")}</Link>
+          <Link href={href({ from: shiftDay(today, -6), to: today })}>{t("period.days7")}</Link>
+          <Link href={href({ from: shiftDay(today, -29), to: today })}>{t("period.days30")}</Link>
+          <Link href={href({ from: null, to: null })}>{t("period.all")}</Link>
+        </span>
+      </form>
+
+      <section className={box} aria-label={t("stages.title")}>
+        <h2 className="font-display text-lg font-bold">
+          {t("stages.title")}
+          {chosen ? `: ${chosen}` : ""}
+        </h2>
+        <p className="text-muted text-xs">
+          {periodSet ? `${period.from ?? "…"} — ${period.to ?? "…"}` : t("period.allTime")} ·{" "}
+          {t("stages.spent")}: {money(summary.spendGrosze)}
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="stages-table">
+            <thead className="text-muted text-xs">
+              <tr>
+                <th className="px-3 py-2 text-left">{t("stages.stage")}</th>
+                <th className={cell}>{t("stages.count")}</th>
+                <th className={cell}>{t("stages.cost")}</th>
+                <th className={cell}>{t("stages.fromPrev")}</th>
+                <th className={cell}>{t("stages.fromStart")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.stages.map((st) => (
+                <tr key={st.key} className="border-border border-t">
+                  <td className="px-3 py-2 font-semibold">{t(`cols.${st.key}`)}</td>
+                  <td className={cell}>{st.count}</td>
+                  <td className={cell}>{money(st.cost)}</td>
+                  <td className={cell}>{pct(st.fromPrev)}</td>
+                  <td className={cell}>{pct(st.fromStart)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-muted text-xs">{t("stages.note")}</p>
+      </section>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={t("totals")}>
         {[
@@ -138,7 +247,7 @@ export async function AdsView({
                 {rows.map((r) => (
                   <tr key={r.campaign} className="border-border border-t">
                     <td className="px-3 py-2 font-semibold">
-                      <Link href={`${basePath}?${query(r.campaign)}`}>{r.campaign}</Link>
+                      <Link href={href({ campaign: r.campaign })}>{r.campaign}</Link>
                     </td>
                     <td className={cell}>{r.quizStarted}</td>
                     <td className={cell}>{r.quizOffer}</td>
@@ -205,7 +314,7 @@ export async function AdsView({
           </h2>
           {chosen && (
             <Link
-              href={level === "campaign" ? basePath : `${basePath}?level=${level}`}
+              href={href({ campaign: null })}
               className="text-primary text-sm font-semibold underline"
             >
               {t("allCampaigns")}
@@ -259,6 +368,7 @@ export async function AdsView({
                       "claimed",
                       "spend",
                       "perRegistration",
+                      "perProfileReady",
                     ] as const
                   ).map((c) => (
                     <th key={c} className={cell}>
@@ -280,6 +390,7 @@ export async function AdsView({
                     <td className={cell}>{d.claimed}</td>
                     <td className={cell}>{money(d.spendGrosze)}</td>
                     <td className={cell}>{money(d.perRegistration)}</td>
+                    <td className={cell}>{money(d.perProfileReady)}</td>
                     {chosen && (
                       <td className={cell}>
                         <form action={setSpendAction} className="flex justify-end gap-1">

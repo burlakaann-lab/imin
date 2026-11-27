@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildReport, dailyReport, funnel, keyOf, type QuizEvent } from "./report";
+import {
+  buildReport,
+  dailyReport,
+  filterPeriod,
+  funnel,
+  keyOf,
+  summarize,
+  type QuizEvent,
+} from "./report";
 
 const ev = (session: string, step: string, campaign: string | null = "c1", source = "meta") =>
   ({ session, step, campaign, source }) as QuizEvent;
@@ -185,6 +193,72 @@ describe("звіт по рекламі", () => {
       expect(
         dailyReport({ events: noDate, people: [], daily: [], level: "campaign", key: null }),
       ).toEqual([]);
+    });
+  });
+
+  describe("період і конверсії", () => {
+    const ev = (session: string, step: string, at: string) =>
+      ({ session, step, campaign: "c1", source: "meta", at }) as QuizEvent;
+    const events = [
+      ev("a", "intro", "2026-11-25T10:00:00Z"),
+      ev("b", "intro", "2026-11-26T10:00:00Z"),
+      ev("b", "offer", "2026-11-26T10:10:00Z"),
+      ev("c", "intro", "2026-11-27T10:00:00Z"),
+      ev("c", "offer", "2026-11-27T10:10:00Z"),
+      ev("c", "cta", "2026-11-27T10:12:00Z"),
+    ];
+    const people = [
+      {
+        source: "meta",
+        campaign: "c1",
+        profileReady: true,
+        claimed: false,
+        at: "2026-11-27T12:00:00Z",
+      },
+      {
+        source: "meta",
+        campaign: "c1",
+        profileReady: false,
+        claimed: false,
+        at: "2026-11-26T12:00:00Z",
+      },
+    ];
+    const daily = [
+      { day: "2026-11-26", key: "c1", grosze: 4000 },
+      { day: "2026-11-27", key: "c1", grosze: 6000 },
+    ];
+    it("період відсікає все поза межами, включно з обома днями", () => {
+      const r = filterPeriod({ events, people, daily }, { from: "2026-11-26", to: "2026-11-27" });
+      expect(new Set(r.events.map((e) => e.session))).toEqual(new Set(["b", "c"]));
+      expect(r.people).toHaveLength(2);
+      expect(r.daily).toHaveLength(2);
+      const one = filterPeriod({ events, people, daily }, { from: "2026-11-27", to: "2026-11-27" });
+      expect(one.events.every((e) => e.session === "c")).toBe(true);
+      expect(one.people).toHaveLength(1);
+      expect(one.daily).toEqual([daily[1]]);
+    });
+    it("без періоду нічого не відсікається", () => {
+      expect(filterPeriod({ events, people, daily }, { from: null, to: null }).events).toHaveLength(
+        6,
+      );
+    });
+    it("ціна й конверсія кожного етапу за вибраний період", () => {
+      const f = filterPeriod({ events, people, daily }, { from: "2026-11-26", to: "2026-11-27" });
+      const days = dailyReport({ ...f, level: "campaign", key: null });
+      const { spendGrosze, stages } = summarize(days);
+      expect(spendGrosze).toBe(10000);
+      const by = Object.fromEntries(stages.map((s) => [s.key, s]));
+      expect(by.quizStarted).toMatchObject({ count: 2, cost: 5000, fromPrev: null });
+      expect(by.quizOffer).toMatchObject({ count: 2, cost: 5000, fromPrev: 1, fromStart: 1 });
+      expect(by.quizCta).toMatchObject({ count: 1, cost: 10000, fromPrev: 0.5, fromStart: 0.5 });
+      expect(by.registered).toMatchObject({ count: 2, cost: 5000, fromPrev: 2 });
+      expect(by.profileReady).toMatchObject({ count: 1, cost: 10000, fromPrev: 0.5 });
+      expect(by.claimed).toMatchObject({ count: 0, cost: null });
+    });
+    it("без витрат ціни немає, без людей конверсії немає", () => {
+      const { spendGrosze, stages } = summarize([]);
+      expect(spendGrosze).toBeNull();
+      expect(stages.every((s) => s.cost === null && s.fromPrev === null)).toBe(true);
     });
   });
 });

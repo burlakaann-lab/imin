@@ -1525,6 +1525,27 @@
     },
     "dayField": "Date",
     "byDay": "By day",
-    "byDayHint": "The quiz counts on the day it was started; registration, ready profile and Premium count on the registration day. Days are in Warsaw time. To enter spend per day, open a campaign, ad set or ad by clicking its name."
+    "byDayHint": "The quiz counts on the day it was started; registration, ready profile and Premium count on the registration day. Days are in Warsaw time. To enter spend per day, open a campaign, ad set or ad by clicking its name.",
+    "period": {
+      "label": "Period",
+      "to": "To",
+      "apply": "Show",
+      "today": "Today",
+      "days7": "7 days",
+      "days30": "30 days",
+      "all": "All time",
+      "allTime": "All time",
+      "from": "From"
+    },
+    "stages": {
+      "title": "Stages and conversion",
+      "spent": "spent",
+      "stage": "Stage",
+      "count": "Count",
+      "cost": "Cost of one",
+      "fromPrev": "From previous stage",
+      "fromStart": "From quiz start",
+      "note": "The quiz counts on the day it started, registration and profile on the registration day, so on short periods the conversion between quiz and registration is approximate. Cost of one = spend in the period ÷ the number at that stage."
+    }
   }
 }

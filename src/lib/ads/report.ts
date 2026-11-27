@@ -155,6 +155,7 @@ export type DayRow = {
   claimed: number;
   spendGrosze: number | null;
   perRegistration: number | null;
+  perProfileReady: number | null;
 };
 
 const dayOf = (iso: string | undefined) => (iso ? warsawDate(Date.parse(iso)) : null);
@@ -187,6 +188,7 @@ export function dailyReport(input: {
         claimed: 0,
         spendGrosze: null,
         perRegistration: null,
+        perProfileReady: null,
       };
       rows.set(day, r);
     }
@@ -225,6 +227,76 @@ export function dailyReport(input: {
     r.spendGrosze = (r.spendGrosze ?? 0) + s.grosze;
   }
   return [...rows.values()]
-    .map((r) => ({ ...r, perRegistration: per(r.spendGrosze, r.registered) }))
+    .map((r) => ({
+      ...r,
+      perRegistration: per(r.spendGrosze, r.registered),
+      perProfileReady: per(r.spendGrosze, r.profileReady),
+    }))
     .sort((a, b) => b.day.localeCompare(a.day));
+}
+
+export type Period = { from: string | null; to: string | null };
+export const NO_PERIOD: Period = { from: null, to: null };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+export const parseDay = (v: unknown): string | null =>
+  typeof v === "string" && DAY.test(v) ? v : null;
+
+const inRange = (day: string | null, { from, to }: Period) =>
+  day !== null && (!from || day >= from) && (!to || day <= to);
+
+/** Залишає лише те, що сталося в період (включно з обома межами, дні за варшавським часом). Квіз за днем першої події сесії. */
+export function filterPeriod<E extends QuizEvent, P extends AdPerson>(
+  input: { events: E[]; people: P[]; daily: DailySpend[] },
+  period: Period,
+) {
+  if (!period.from && !period.to) return input;
+  const sessionDay = new Map<string, string>();
+  for (const e of [...input.events].sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""))) {
+    const day = dayOf(e.at);
+    if (day && !sessionDay.has(e.session)) sessionDay.set(e.session, day);
+  }
+  return {
+    events: input.events.filter((e) => inRange(sessionDay.get(e.session) ?? null, period)),
+    people: input.people.filter((p) => inRange(dayOf(p.at), period)),
+    daily: input.daily.filter((d) => inRange(d.day, period)),
+  };
+}
+
+export type StageRow = {
+  key: "quizStarted" | "quizOffer" | "quizCta" | "registered" | "profileReady" | "claimed";
+  count: number;
+  /** Скільки коштував один такий результат, у groszach. */
+  cost: number | null;
+  /** Яка частка дійшла з попереднього етапу й від початку квізу (0..1). */
+  fromPrev: number | null;
+  fromStart: number | null;
+};
+
+/** Підсумок етапів за набором днів: скільки коштував кожен етап і яка конверсія між етапами. */
+export function summarize(
+  days: DayRow[],
+  extraSpendGrosze = 0,
+): { spendGrosze: number | null; stages: StageRow[] } {
+  const sum = (f: (d: DayRow) => number) => days.reduce((s, d) => s + f(d), 0);
+  const spendKnown = days.some((d) => d.spendGrosze !== null) || extraSpendGrosze > 0;
+  const spendGrosze = spendKnown ? sum((d) => d.spendGrosze ?? 0) + extraSpendGrosze : null;
+  const counts: [StageRow["key"], number][] = [
+    ["quizStarted", sum((d) => d.quizStarted)],
+    ["quizOffer", sum((d) => d.quizOffer)],
+    ["quizCta", sum((d) => d.quizCta)],
+    ["registered", sum((d) => d.registered)],
+    ["profileReady", sum((d) => d.profileReady)],
+    ["claimed", sum((d) => d.claimed)],
+  ];
+  const first = counts[0][1];
+  return {
+    spendGrosze,
+    stages: counts.map(([key, count], i) => ({
+      key,
+      count,
+      cost: per(spendGrosze, count),
+      fromPrev: i === 0 ? null : counts[i - 1][1] > 0 ? count / counts[i - 1][1] : null,
+      fromStart: i === 0 ? null : first > 0 ? count / first : null,
+    })),
+  };
 }

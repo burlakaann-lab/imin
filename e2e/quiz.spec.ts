@@ -118,4 +118,14 @@ test("трекер реклами: кампанія, воронка квізу �
   await expect(
     page.getByTestId("ads-table").getByRole("row", { name: `${CAMPAIGN} / women_25-35 / video1` }),
   ).toBeVisible();
+
+  // Етапи за період: ціна кожного етапу з витрат і конверсія між етапами.
+  await page.goto(`/admin/ads?campaign=${CAMPAIGN}&from=2000-01-01&to=2100-01-01`);
+  const stages = page.getByTestId("stages-table");
+  await expect(stages.getByRole("row", { name: /Started quiz/ })).toContainText("50.50 zł");
+  await expect(stages.getByRole("row", { name: /Registered/ })).toContainText("50.50 zł");
+  await expect(stages.getByRole("row", { name: /Clicked button/ })).toContainText("100%");
+  // Період у минулому порожній: ні людей, ні витрат.
+  await page.goto(`/admin/ads?campaign=${CAMPAIGN}&from=2000-01-01&to=2000-01-02`);
+  await expect(stages.getByRole("row", { name: /Started quiz/ })).not.toContainText("50.50 zł");
 });

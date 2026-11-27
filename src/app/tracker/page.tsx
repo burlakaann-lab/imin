@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isLevel } from "@/lib/ads/report";
+import { isLevel, parseDay } from "@/lib/ads/report";
 import { getTranslations } from "next-intl/server";
 import { trackerLogoutAction } from "@/lib/ads/tracker-actions";
 import { AdsView } from "@/components/admin/ads-view";
@@ -20,6 +20,7 @@ export default async function TrackerPage(props: PageProps<"/tracker">) {
         basePath="/tracker"
         campaign={typeof params.campaign === "string" ? params.campaign : null}
         level={isLevel(params.level) ? params.level : "campaign"}
+        period={{ from: parseDay(params.from), to: parseDay(params.to) }}
       />
     </>
   );
