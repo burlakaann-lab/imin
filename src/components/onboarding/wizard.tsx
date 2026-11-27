@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { trackPixel } from "@/components/meta-pixel";
+import { trackPixel, trackPixelCustom } from "@/components/meta-pixel";
 import { saveStepAction } from "@/lib/profile/actions";
 import {
   REQUIRED_STEPS,
@@ -85,7 +85,15 @@ function canSubmit(step: number, draft: ProfileData) {
   return isStepComplete(step, draft);
 }
 
-export function Wizard({ initial, startStep }: { initial: ProfileData; startStep: number }) {
+export function Wizard({
+  initial,
+  startStep,
+  registered = false,
+}: {
+  initial: ProfileData;
+  startStep: number;
+  registered?: boolean;
+}) {
   const t = useTranslations("onboarding");
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -95,16 +103,12 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Реєстрація для реклами: одна подія на браузер, коли людина вперше доходить до анкети.
+  // Справжня реєстрація: сюди веде лише успішна реєстрація поштою (адреса з ?registered=1).
   useEffect(() => {
-    try {
-      if (localStorage.getItem("imin-pixel-reg")) return;
-      localStorage.setItem("imin-pixel-reg", "1");
-    } catch {
-      return;
-    }
+    if (!registered) return;
     trackPixel("CompleteRegistration");
-  }, []);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [registered]);
 
   const required = REQUIRED_STEPS.includes(step);
   const Body = BODIES[step];
@@ -126,8 +130,13 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
         return;
       }
       setDraft(result.profile);
-      if (step === STEP_COUNT) router.push("/me");
-      else go(step + 1);
+      // Власні події для реклами: профіль уже потрапляє в підбір, і остання кнопка анкети.
+      if (!requiredStepsDone(draft) && requiredStepsDone(result.profile))
+        trackPixelCustom("ProfileReady");
+      if (step === STEP_COUNT) {
+        trackPixelCustom("OnboardingComplete");
+        router.push("/me");
+      } else go(step + 1);
     });
   }
 

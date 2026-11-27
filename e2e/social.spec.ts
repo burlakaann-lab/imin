@@ -82,7 +82,7 @@ test("запит, ліміт, прийняття й чат між двома л�
   const bob = await loginAs(browser, "bob");
   await bob.goto("/requests");
   await expect(bob.getByText("Hi! Padel on Thursday?")).toBeVisible();
-  await bob.getByRole("button", { name: "Accept" }).click();
+  await bob.getByRole("button", { name: "Accept", exact: true }).click();
   await expect(bob).toHaveURL(/\/requests\/[0-9a-f-]{36}$/);
   const chatUrl = bob.url();
   // Вступне повідомлення із запиту вже перше в чаті.

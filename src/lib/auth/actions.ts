@@ -89,11 +89,11 @@ export async function signUpWithEmail(_prev: AuthState, formData: FormData): Pro
     });
     if (error) return { error: errorKey(error), email: typed };
     // Якщо підтвердження пошти вимкнене, Supabase одразу дає сесію.
-    if (data.session) redirect("/onboarding");
+    if (data.session) redirect("/onboarding?registered=1");
     return { notice: "checkEmail", email: typed };
   }
   await setMockUser({ email: email.data, phone: null });
-  redirect("/onboarding");
+  redirect("/onboarding?registered=1");
 }
 
 export async function requestPhoneCode(_prev: AuthState, formData: FormData): Promise<AuthState> {

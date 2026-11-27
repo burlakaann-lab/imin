@@ -27,5 +27,5 @@ export default async function OnboardingPage(props: PageProps<"/onboarding">) {
   const asked = typeof params.step === "string" ? Number(params.step) : NaN;
   const start =
     Number.isInteger(asked) && asked >= 1 && asked <= STEP_COUNT ? asked : nextStep(profile);
-  return <Wizard initial={profile} startStep={start} />;
+  return <Wizard initial={profile} startStep={start} registered={params.registered === "1"} />;
 }
