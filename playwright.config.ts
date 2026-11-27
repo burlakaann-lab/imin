@@ -14,11 +14,13 @@ export default defineConfig({
     timeout: 120_000,
     // E2E_LIVE=1 проганяє тести на справжньому Supabase з .env.local, інакше мок-режим.
     env: process.env.E2E_LIVE
-      ? { ADMIN_EMAILS: "admin@example.com" }
+      ? { ADMIN_EMAILS: "admin@example.com", TRACKER_LOGIN: "team", TRACKER_PASSWORD: "e2e-pass" }
       : {
           NEXT_PUBLIC_SUPABASE_URL: "",
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
           ADMIN_EMAILS: "admin@example.com",
+          TRACKER_LOGIN: "team",
+          TRACKER_PASSWORD: "e2e-pass",
         },
   },
 });

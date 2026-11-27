@@ -1,10 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MOCK_COOKIE, isProtectedPath, mockAuthEnabled, supabaseConfigured } from "@/lib/auth/mode";
 import { updateSession } from "@/lib/supabase/proxy";
+import { trackerAuthOk, trackerConfigured } from "@/lib/ads/tracker-auth";
 import { cleanUtm, packUtm, UTM_COOKIE } from "@/lib/utm";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Трекер реклами для команди: свій логін і пароль, без акаунта в застосунку.
+  if (pathname === "/tracker" || pathname.startsWith("/tracker/")) {
+    if (!trackerConfigured()) return new NextResponse("Not found", { status: 404 });
+    if (!trackerAuthOk(request.headers.get("authorization")))
+      return new NextResponse("Authentication required", {
+        status: 401,
+        headers: { "WWW-Authenticate": 'Basic realm="Imin ad tracker", charset="UTF-8"' },
+      });
+  }
   let response = NextResponse.next();
   let signedIn = false;
 
