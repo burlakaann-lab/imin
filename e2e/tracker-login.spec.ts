@@ -22,10 +22,19 @@ test("трекер реклами: окрема сторінка входу з �
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const row = page.getByTestId("ads-table").getByRole("row", { name: new RegExp(campaign) });
   await expect(row).toContainText("12.50 zł");
-  // Далі суму можна змінити прямо в рядку таблиці, без вписування назви.
-  await row.getByLabel(/^Amount, zł:/).fill("20");
-  await row.getByRole("button", { name: /^Save:/ }).click();
-  await expect(row).toContainText("20 zł");
+  // По днях: відкриваємо кампанію, вписуємо суму на сьогодні прямо в рядку дня, без назви кампанії.
+  await row.getByRole("link", { name: campaign }).click();
+  const days = page.getByTestId("days-table");
+  await expect(days).toBeVisible();
+  await days
+    .getByLabel(/^Amount, zł:/)
+    .first()
+    .fill("20");
+  await days
+    .getByRole("button", { name: /^Save:/ })
+    .first()
+    .click();
+  await expect(days.getByRole("row").nth(1)).toContainText("20 zł");
   const admin = await page.request.get("/admin", { maxRedirects: 0 });
   expect(admin.status()).toBe(307);
 

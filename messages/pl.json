@@ -1482,7 +1482,7 @@
     "campaignField": "Nazwa (utm_campaign; dla zestawu „kampania / zestaw”, dla reklamy „kampania / zestaw / reklama”)",
     "amountField": "Kwota, zł",
     "save": "Zapisz",
-    "spendHint": "Wpisz, ile wydano w Meta dokładnie na ten wiersz. Wydatki kampanii i zestawu nie sumują się: wpisuj na poziomie, na którym chcesz widzieć cenę. Nowa liczba zastępuje starą.",
+    "spendHint": "Wpisz, ile wydano w Meta na ten wiersz w wybranym dniu. Nowa liczba dla tej samej daty zastępuje starą. Wydatki kampanii i zestawu nie sumują się: wpisuj na poziomie, na którym chcesz widzieć cenę.",
     "funnel": "Lejek quizu",
     "allCampaigns": "Wszystkie kampanie",
     "cols": {
@@ -1496,7 +1496,8 @@
       "spend": "Wydatki",
       "perRegistration": "Za rejestrację",
       "perProfileReady": "Za gotowy profil",
-      "enterSpend": "Wpisz wydatki"
+      "enterSpend": "Wpisz wydatki",
+      "day": "Dzień"
     },
     "steps": {
       "intro": "Ekran startowy",
@@ -1521,6 +1522,9 @@
       "submit": "Zaloguj",
       "wrong": "Zły login lub hasło",
       "logout": "Wyloguj"
-    }
+    },
+    "dayField": "Data",
+    "byDay": "Dzień po dniu",
+    "byDayHint": "Quiz liczy się w dniu rozpoczęcia, rejestracja, gotowy profil i Premium w dniu rejestracji. Dni według czasu warszawskiego. Aby wpisywać wydatki dzień po dniu, otwórz kampanię, zestaw lub reklamę kliknięciem w nazwę."
   }
 }

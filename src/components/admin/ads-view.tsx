@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { setSpendAction } from "@/lib/ads/actions";
-import { buildReport, funnel, LEVELS, type Level } from "@/lib/ads/report";
+import { buildReport, dailyReport, funnel, LEVELS, type Level } from "@/lib/ads/report";
+import { warsawDate } from "@/lib/events/calendar";
 import { getAdsStore } from "@/lib/ads/store";
 import { formatPln } from "@/lib/events/format";
 
 const box = "bg-surface border-border flex flex-col gap-3 rounded-2xl border p-4";
+const warsawToday = () => warsawDate(Date.now());
 const cell = "px-3 py-2 text-right whitespace-nowrap";
 const money = (grosze: number | null) => (grosze === null ? "—" : `${formatPln(grosze)} zł`);
 
@@ -26,13 +28,32 @@ export async function AdsView({
     new URLSearchParams({ ...(level === "campaign" ? {} : { level }), campaign: key }).toString();
 
   const store = getAdsStore();
-  const [events, people, spend] = await Promise.all([
+  const [events, people, legacySpend, daily] = await Promise.all([
     store.listQuizEvents(),
     store.people(),
     store.spend(),
+    store.spendDaily(),
   ]);
+  // Усього витрачено на рядок = старі суми без розбивки + витрати по днях.
+  const spend = { ...legacySpend };
+  for (const d of daily) spend[d.key] = (spend[d.key] ?? 0) + d.grosze;
+  const today = warsawToday();
   const rows = buildReport({ events, people, spend, level });
   const steps = funnel(events, chosen, level);
+  const days = dailyReport({ events, people, daily, level, key: chosen });
+  // Для вибраного рядка завжди є сьогоднішній день, щоб було куди вписати витрати.
+  if (chosen && !days.some((d) => d.day === today))
+    days.unshift({
+      day: today,
+      quizStarted: 0,
+      quizOffer: 0,
+      quizCta: 0,
+      registered: 0,
+      profileReady: 0,
+      claimed: 0,
+      spendGrosze: null,
+      perRegistration: null,
+    });
   const total = rows.reduce(
     (s, r) => ({
       started: s.started + r.quizStarted,
@@ -111,7 +132,6 @@ export async function AdsView({
                       {t(`cols.${c}`)}
                     </th>
                   ))}
-                  <th className={cell}>{t("cols.enterSpend")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -129,30 +149,6 @@ export async function AdsView({
                     <td className={cell}>{money(r.spendGrosze)}</td>
                     <td className={cell}>{money(r.perRegistration)}</td>
                     <td className={cell}>{money(r.perProfileReady)}</td>
-                    <td className={cell}>
-                      <form action={setSpendAction} className="flex justify-end gap-1">
-                        <input type="hidden" name="campaign" value={r.campaign} />
-                        <input
-                          name="amount"
-                          required
-                          inputMode="decimal"
-                          placeholder="zł"
-                          defaultValue={
-                            r.spendGrosze === null
-                              ? ""
-                              : String(r.spendGrosze / 100).replace(".", ",")
-                          }
-                          aria-label={`${t("amountField")}: ${r.campaign}`}
-                          className="border-border bg-bg w-20 rounded-lg border px-2 py-1 text-right"
-                        />
-                        <button
-                          aria-label={`${t("save")}: ${r.campaign}`}
-                          className="bg-ink text-bg rounded-lg px-3 py-1 text-xs font-semibold"
-                        >
-                          {t("save")}
-                        </button>
-                      </form>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -178,6 +174,14 @@ export async function AdsView({
               <option key={r.campaign} value={r.campaign} />
             ))}
           </datalist>
+          <input
+            name="day"
+            type="date"
+            required
+            defaultValue={today}
+            aria-label={t("dayField")}
+            className="border-border bg-bg rounded-xl border px-3 py-2"
+          />
           <input
             name="amount"
             required
@@ -230,6 +234,85 @@ export async function AdsView({
             </li>
           ))}
         </ul>
+      </section>
+      <section className={box}>
+        <h2 className="font-display text-lg font-bold">
+          {t("byDay")}
+          {chosen ? `: ${chosen}` : ""}
+        </h2>
+        <p className="text-muted text-xs">{t("byDayHint")}</p>
+        {days.length === 0 ? (
+          <p className="text-muted text-sm">{t("empty")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm" data-testid="days-table">
+              <thead className="text-muted text-xs">
+                <tr>
+                  <th className="px-3 py-2 text-left">{t("cols.day")}</th>
+                  {(
+                    [
+                      "quizStarted",
+                      "quizOffer",
+                      "quizCta",
+                      "registered",
+                      "profileReady",
+                      "claimed",
+                      "spend",
+                      "perRegistration",
+                    ] as const
+                  ).map((c) => (
+                    <th key={c} className={cell}>
+                      {t(`cols.${c}`)}
+                    </th>
+                  ))}
+                  {chosen && <th className={cell}>{t("cols.enterSpend")}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {days.map((d) => (
+                  <tr key={d.day} className="border-border border-t">
+                    <td className="px-3 py-2 font-semibold whitespace-nowrap">{d.day}</td>
+                    <td className={cell}>{d.quizStarted}</td>
+                    <td className={cell}>{d.quizOffer}</td>
+                    <td className={cell}>{d.quizCta}</td>
+                    <td className={cell}>{d.registered}</td>
+                    <td className={cell}>{d.profileReady}</td>
+                    <td className={cell}>{d.claimed}</td>
+                    <td className={cell}>{money(d.spendGrosze)}</td>
+                    <td className={cell}>{money(d.perRegistration)}</td>
+                    {chosen && (
+                      <td className={cell}>
+                        <form action={setSpendAction} className="flex justify-end gap-1">
+                          <input type="hidden" name="campaign" value={chosen} />
+                          <input type="hidden" name="day" value={d.day} />
+                          <input
+                            name="amount"
+                            required
+                            inputMode="decimal"
+                            placeholder="zł"
+                            defaultValue={
+                              d.spendGrosze === null
+                                ? ""
+                                : String(d.spendGrosze / 100).replace(".", ",")
+                            }
+                            aria-label={`${t("amountField")}: ${d.day}`}
+                            className="border-border bg-bg w-20 rounded-lg border px-2 py-1 text-right"
+                          />
+                          <button
+                            aria-label={`${t("save")}: ${d.day}`}
+                            className="bg-ink text-bg rounded-lg px-3 py-1 text-xs font-semibold"
+                          >
+                            {t("save")}
+                          </button>
+                        </form>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

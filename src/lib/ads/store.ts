@@ -4,7 +4,7 @@ import { supabaseConfigured } from "@/lib/auth/mode";
 import { loadProfile } from "@/lib/profile/supabase-store";
 import { requiredStepsDone } from "@/lib/profile/steps";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { AdPerson, QuizEvent } from "./report";
+import type { AdPerson, DailySpend, QuizEvent } from "./report";
 
 /** Дані трекера реклами. У мок-режимі лежать у .data/mock-ads.json, у живому режимі в Supabase. */
 export interface AdsStore {
@@ -13,16 +13,18 @@ export interface AdsStore {
   people(): Promise<AdPerson[]>;
   spend(): Promise<Record<string, number>>;
   setSpend(campaign: string, grosze: number): Promise<void>;
+  spendDaily(): Promise<DailySpend[]>;
+  setSpendDay(day: string, key: string, grosze: number): Promise<void>;
 }
 
-type MockData = { events: QuizEvent[]; spend: Record<string, number> };
+type MockData = { events: QuizEvent[]; spend: Record<string, number>; daily: DailySpend[] };
 const FILE = path.join(process.cwd(), ".data", "mock-ads.json");
 
 async function readMock(): Promise<MockData> {
   try {
-    return { events: [], spend: {}, ...JSON.parse(await readFile(FILE, "utf8")) };
+    return { events: [], spend: {}, daily: [], ...JSON.parse(await readFile(FILE, "utf8")) };
   } catch {
-    return { events: [], spend: {} };
+    return { events: [], spend: {}, daily: [] };
   }
 }
 async function writeMock(data: MockData) {
@@ -35,7 +37,7 @@ function mockAdsStore(): AdsStore {
     async recordQuizEvent(event) {
       const data = await readMock();
       if (data.events.some((e) => e.session === event.session && e.step === event.step)) return;
-      data.events.push(event);
+      data.events.push({ ...event, at: event.at ?? new Date().toISOString() });
       await writeMock(data);
     },
     async listQuizEvents() {
@@ -53,6 +55,7 @@ function mockAdsStore(): AdsStore {
           campaign: p.utmCampaign ?? null,
           adset: p.utmAdset ?? null,
           ad: p.utmAd ?? null,
+          at: new Date().toISOString(), // у мок-режимі дати реєстрації нема, беремо сьогодні
           profileReady: requiredStepsDone(p),
           claimed: (await plans.getAccount(id)).founderNo !== null,
         });
@@ -65,6 +68,15 @@ function mockAdsStore(): AdsStore {
     async setSpend(campaign, grosze) {
       const data = await readMock();
       data.spend[campaign] = grosze;
+      await writeMock(data);
+    },
+    async spendDaily() {
+      return (await readMock()).daily;
+    },
+    async setSpendDay(day, key, grosze) {
+      const data = await readMock();
+      data.daily = data.daily.filter((d) => !(d.day === day && d.key === key));
+      data.daily.push({ day, key, grosze });
       await writeMock(data);
     },
   };
@@ -96,7 +108,7 @@ function supabaseAdsStore(): AdsStore {
     async listQuizEvents() {
       const { data, error } = await db()
         .from("quiz_events")
-        .select("session_id, step, utm_source, utm_campaign, utm_adset, utm_ad")
+        .select("session_id, step, utm_source, utm_campaign, utm_adset, utm_ad, created_at")
         .limit(100000);
       fail("quiz events", error);
       return (data ?? []).map((r) => ({
@@ -106,13 +118,14 @@ function supabaseAdsStore(): AdsStore {
         campaign: (r.utm_campaign as string) ?? null,
         adset: (r.utm_adset as string) ?? null,
         ad: (r.utm_ad as string) ?? null,
+        at: r.created_at as string,
       }));
     },
     async people() {
       const admin = db();
       const { data, error } = await admin
         .from("profiles")
-        .select("id, utm_source, utm_campaign, utm_adset, utm_ad, founder_no")
+        .select("id, utm_source, utm_campaign, utm_adset, utm_ad, founder_no, created_at")
         .eq("is_demo", false)
         .not("utm_source", "is", null)
         .limit(2000);
@@ -123,6 +136,7 @@ function supabaseAdsStore(): AdsStore {
           campaign: (r.utm_campaign as string) ?? null,
           adset: (r.utm_adset as string) ?? null,
           ad: (r.utm_ad as string) ?? null,
+          at: r.created_at as string,
           profileReady: requiredStepsDone(await loadProfile(admin, r.id as string)),
           claimed: r.founder_no !== null,
         })),
@@ -134,6 +148,25 @@ function supabaseAdsStore(): AdsStore {
       return Object.fromEntries(
         (data ?? []).map((r) => [r.campaign as string, r.spend_grosze as number]),
       );
+    },
+    async spendDaily() {
+      const { data, error } = await db()
+        .from("ad_spend_daily")
+        .select("day, campaign, spend_grosze")
+        .limit(100000);
+      // Поки міграцію не запущено, таблиці нема: звіт просто без денних витрат.
+      if (error) return [];
+      return (data ?? []).map((r) => ({
+        day: r.day as string,
+        key: r.campaign as string,
+        grosze: r.spend_grosze as number,
+      }));
+    },
+    async setSpendDay(day, key, grosze) {
+      const { error } = await db()
+        .from("ad_spend_daily")
+        .upsert({ day, campaign: key, spend_grosze: grosze, updated_at: new Date().toISOString() });
+      fail("set spend day", error);
     },
     async setSpend(campaign, grosze) {
       const { error } = await db()

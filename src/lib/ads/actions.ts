@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { requireAdmin } from "@/lib/admin/guard";
+import { warsawDate } from "@/lib/events/calendar";
 import { cleanSpendKey } from "@/lib/utm";
 import { getAdsStore } from "./store";
 import { TRACKER_COOKIE, trackerSessionOk } from "./tracker-auth";
@@ -14,7 +15,10 @@ export async function setSpendAction(formData: FormData) {
   const campaign = cleanSpendKey(String(formData.get("campaign") ?? ""));
   const amount = Number(String(formData.get("amount") ?? "").replace(",", "."));
   if (!campaign || !Number.isFinite(amount) || amount < 0 || amount > 10_000_000) return;
-  await getAdsStore().setSpend(campaign, Math.round(amount * 100));
+  // Витрати ведуться по днях. Без дати (або з неправильною) беремо сьогодні за варшавським часом.
+  const asked = String(formData.get("day") ?? "");
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : warsawDate(Date.now());
+  await getAdsStore().setSpendDay(day, campaign, Math.round(amount * 100));
   revalidatePath("/admin/ads");
   revalidatePath("/tracker");
 }

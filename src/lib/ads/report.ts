@@ -1,3 +1,4 @@
+import { warsawDate } from "@/lib/events/calendar";
 import { NO_CAMPAIGN, QUIZ_STEPS } from "./steps";
 
 export type QuizEvent = {
@@ -7,6 +8,8 @@ export type QuizEvent = {
   campaign: string | null;
   adset?: string | null;
   ad?: string | null;
+  /** Момент події (ISO), потрібен для звіту по днях. */
+  at?: string;
 };
 
 /** Рівень звіту: кампанія, адсет усередині кампанії або окреме оголошення. */
@@ -20,6 +23,8 @@ export type AdPerson = {
   campaign: string | null;
   adset?: string | null;
   ad?: string | null;
+  /** Коли зареєструвалась (ISO). */
+  at?: string;
   profileReady: boolean;
   claimed: boolean;
 };
@@ -136,4 +141,90 @@ export function funnel(events: QuizEvent[], campaign: string | null, level: Leve
     const count = reached.get(step)?.size ?? 0;
     return { step, count, share: first > 0 ? count / first : 0 };
   });
+}
+
+export type DailySpend = { day: string; key: string; grosze: number };
+
+export type DayRow = {
+  day: string;
+  quizStarted: number;
+  quizOffer: number;
+  quizCta: number;
+  registered: number;
+  profileReady: number;
+  claimed: number;
+  spendGrosze: number | null;
+  perRegistration: number | null;
+};
+
+const dayOf = (iso: string | undefined) => (iso ? warsawDate(Date.parse(iso)) : null);
+
+/**
+ * Звіт по днях (за варшавським часом). `key` null означає весь рівень, інакше один рядок звіту.
+ * Квіз рахується за днем першої події сесії, реєстрація за днем реєстрації (готовий профіль і Premium теж за днем реєстрації).
+ */
+export function dailyReport(input: {
+  events: QuizEvent[];
+  people: AdPerson[];
+  daily: DailySpend[];
+  level: Level;
+  key: string | null;
+}): DayRow[] {
+  const { level, key } = input;
+  const parts = LEVELS.indexOf(level) + 1;
+  const sessions = sessionKeys(input.events, level);
+  const rows = new Map<string, DayRow>();
+  const row = (day: string): DayRow => {
+    let r = rows.get(day);
+    if (!r) {
+      r = {
+        day,
+        quizStarted: 0,
+        quizOffer: 0,
+        quizCta: 0,
+        registered: 0,
+        profileReady: 0,
+        claimed: 0,
+        spendGrosze: null,
+        perRegistration: null,
+      };
+      rows.set(day, r);
+    }
+    return r;
+  };
+
+  // День сесії квізу = день її першої події.
+  const sessionDay = new Map<string, string>();
+  for (const e of [...input.events].sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""))) {
+    const day = dayOf(e.at);
+    if (day && !sessionDay.has(e.session)) sessionDay.set(e.session, day);
+  }
+  const seen = new Set<string>();
+  for (const e of input.events) {
+    const k = sessions.get(e.session);
+    const day = sessionDay.get(e.session);
+    if (!k || !day || (key && k !== key)) continue;
+    const id = `${e.session}|${e.step}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (e.step === "intro") row(day).quizStarted += 1;
+    if (e.step === "offer") row(day).quizOffer += 1;
+    if (e.step === "cta") row(day).quizCta += 1;
+  }
+  for (const p of input.people) {
+    const day = dayOf(p.at);
+    if (!day || (key && keyOf(level, p) !== key)) continue;
+    const r = row(day);
+    r.registered += 1;
+    if (p.profileReady) r.profileReady += 1;
+    if (p.claimed) r.claimed += 1;
+  }
+  for (const s of input.daily) {
+    if (key ? s.key !== key : s.key.split(" / ").length !== parts) continue;
+    const r = row(s.day);
+    r.spendGrosze = (r.spendGrosze ?? 0) + s.grosze;
+  }
+  return [...rows.values()]
+    .map((r) => ({ ...r, perRegistration: per(r.spendGrosze, r.registered) }))
+    .sort((a, b) => b.day.localeCompare(a.day));
 }

@@ -1482,7 +1482,7 @@
     "campaignField": "Name (utm_campaign; for an ad set “campaign / ad set”, for an ad “campaign / ad set / ad”)",
     "amountField": "Amount, zł",
     "save": "Save",
-    "spendHint": "Enter what you spent in Meta on exactly this row. Campaign and ad set spend are not added together: enter it at the level where you want to see the price. A new number replaces the old one.",
+    "spendHint": "Enter what you spent in Meta on this row on the chosen date. A new number for the same date replaces the old one. Campaign and ad set spend are not added together: enter it at the level where you want to see the price.",
     "funnel": "Quiz funnel",
     "allCampaigns": "All campaigns",
     "cols": {
@@ -1496,7 +1496,8 @@
       "spend": "Spend",
       "perRegistration": "Per registration",
       "perProfileReady": "Per ready profile",
-      "enterSpend": "Enter spend"
+      "enterSpend": "Enter spend",
+      "day": "Day"
     },
     "steps": {
       "intro": "Intro",
@@ -1521,6 +1522,9 @@
       "submit": "Sign in",
       "wrong": "Wrong login or password",
       "logout": "Sign out"
-    }
+    },
+    "dayField": "Date",
+    "byDay": "By day",
+    "byDayHint": "The quiz counts on the day it was started; registration, ready profile and Premium count on the registration day. Days are in Warsaw time. To enter spend per day, open a campaign, ad set or ad by clicking its name."
   }
 }

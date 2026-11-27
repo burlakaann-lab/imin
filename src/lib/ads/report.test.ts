@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReport, funnel, keyOf, type QuizEvent } from "./report";
+import { buildReport, dailyReport, funnel, keyOf, type QuizEvent } from "./report";
 
 const ev = (session: string, step: string, campaign: string | null = "c1", source = "meta") =>
   ({ session, step, campaign, source }) as QuizEvent;
@@ -108,6 +108,83 @@ describe("звіт по рекламі", () => {
     });
     it("воронка адсета рахує лише його сесії", () => {
       expect(funnel(evs, "c1 / w25", "adset").find((s) => s.step === "intro")!.count).toBe(2);
+    });
+  });
+
+  describe("по днях", () => {
+    const at = (iso: string) => iso;
+    const e = (session: string, step: string, day: string, adset = "w25") =>
+      ({
+        session,
+        step,
+        campaign: "c1",
+        source: "meta",
+        adset,
+        ad: "v1",
+        at: at(day),
+      }) as QuizEvent;
+    const evs = [
+      e("a", "intro", "2026-11-26T10:00:00Z"),
+      e("a", "offer", "2026-11-26T10:05:00Z"),
+      e("b", "intro", "2026-11-26T23:30:00Z"), // це вже 27-ге у Варшаві
+      e("c", "intro", "2026-11-27T09:00:00Z", "m30"),
+    ];
+    const ppl = [
+      {
+        source: "meta",
+        campaign: "c1",
+        adset: "w25",
+        ad: "v1",
+        profileReady: true,
+        claimed: true,
+        at: "2026-11-27T12:00:00Z",
+      },
+      {
+        source: "meta",
+        campaign: "c1",
+        adset: "m30",
+        ad: "v1",
+        profileReady: false,
+        claimed: false,
+        at: "2026-11-27T13:00:00Z",
+      },
+    ];
+    const daily = [
+      { day: "2026-11-26", key: "c1", grosze: 3000 },
+      { day: "2026-11-27", key: "c1", grosze: 5000 },
+      { day: "2026-11-27", key: "c1 / w25", grosze: 2000 },
+    ];
+    it("квіз рахується за днем першої події (за варшавським часом), реєстрація за днем реєстрації", () => {
+      const rows = dailyReport({ events: evs, people: ppl, daily, level: "campaign", key: null });
+      expect(rows.map((r) => r.day)).toEqual(["2026-11-27", "2026-11-26"]);
+      expect(rows[1]).toMatchObject({
+        quizStarted: 1,
+        quizOffer: 1,
+        registered: 0,
+        spendGrosze: 3000,
+      });
+      expect(rows[0]).toMatchObject({ quizStarted: 2, registered: 2, profileReady: 1, claimed: 1 });
+      expect(rows[0].spendGrosze).toBe(5000);
+      expect(rows[0].perRegistration).toBe(2500);
+    });
+    it("рівень адсета й вибраний рядок беруть лише свої витрати й людей", () => {
+      const rows = dailyReport({
+        events: evs,
+        people: ppl,
+        daily,
+        level: "adset",
+        key: "c1 / w25",
+      });
+      expect(rows).toHaveLength(2);
+      const d27 = rows.find((r) => r.day === "2026-11-27")!;
+      expect(d27).toMatchObject({ quizStarted: 1, registered: 1, spendGrosze: 2000 });
+      expect(d27.perRegistration).toBe(2000);
+    });
+    it("події без дати не потрапляють у звіт по днях", () => {
+      const noDate = [{ session: "z", step: "intro", campaign: "c1", source: "meta" } as QuizEvent];
+      expect(
+        dailyReport({ events: noDate, people: [], daily: [], level: "campaign", key: null }),
+      ).toEqual([]);
     });
   });
 });
