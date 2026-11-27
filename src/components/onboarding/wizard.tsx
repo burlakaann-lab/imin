@@ -85,15 +85,7 @@ function canSubmit(step: number, draft: ProfileData) {
   return isStepComplete(step, draft);
 }
 
-export function Wizard({
-  initial,
-  startStep,
-  registered = false,
-}: {
-  initial: ProfileData;
-  startStep: number;
-  registered?: boolean;
-}) {
+export function Wizard({ initial, startStep }: { initial: ProfileData; startStep: number }) {
   const t = useTranslations("onboarding");
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -103,12 +95,18 @@ export function Wizard({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Справжня реєстрація: сюди веде лише успішна реєстрація поштою (адреса з ?registered=1).
+  // Реєстрація будь-яким способом (пошта, телефон, Google): новий акаунт приходить до анкети з порожнім профілем.
+  // Подія одна на браузер, щоб повторний вхід із недописаною анкетою її не дублював.
   useEffect(() => {
-    if (!registered) return;
+    if (isStepComplete(1, initial)) return;
+    try {
+      if (localStorage.getItem("imin-pixel-reg")) return;
+      localStorage.setItem("imin-pixel-reg", "1");
+    } catch {
+      return;
+    }
     trackPixel("CompleteRegistration");
-    window.history.replaceState(null, "", window.location.pathname);
-  }, [registered]);
+  }, [initial]);
 
   const required = REQUIRED_STEPS.includes(step);
   const Body = BODIES[step];

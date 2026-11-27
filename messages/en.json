@@ -837,7 +837,7 @@
       "filters": "Advanced filters and priority placement"
     },
     "compare": "Free plan: {events} free events a month, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
-    "foundersLeft": "Special offer: {left} of {limit} spots left. Complete your profile to get Premium free for 3 months.",
+    "foundersLeft": "Special offer: {left} of {limit} spots left. Complete your profile and press “Claim” to get Premium free for 3 months.",
     "founderBadge": "You’re among the first {limit}: Premium is free for {months} months.",
     "activeUntil": "Premium is active until {date}",
     "activeForever": "Premium is active",
@@ -867,6 +867,16 @@
       "requests": "Write to more people at once",
       "matches": "More options every day",
       "filters": "And higher in search"
+    },
+    "claim": {
+      "title": "Claim {months} months of Premium free",
+      "text": "Your profile is ready, so the offer is available. Press the button and Premium turns on right away. No card needed.",
+      "button": "Claim {months} months free",
+      "done": "Premium is active until {date}.",
+      "errors": {
+        "incomplete": "Complete the required profile steps to claim Premium.",
+        "soldOut": "Sorry, the offer spots are gone."
+      }
     }
   },
   "notifications": {
@@ -1416,7 +1426,7 @@
         "matches": "Up to 100 matches a day",
         "filters": "Advanced filters and priority placement"
       },
-      "noCard": "No card. Just sign up and get access right away.",
+      "noCard": "No card. Sign up, fill in your profile, press one button, and Premium is yours for {months} months.",
       "cta": "Get {months} months free",
       "ctaSignedIn": "Claim the offer",
       "ctaSignUp": "Create an account",

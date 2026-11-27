@@ -9,6 +9,9 @@ import { formatWarsaw } from "@/lib/events/time";
 import { cancelPremiumAction } from "@/lib/plans/actions";
 import { effectivePlan, founderSpotsLeft } from "@/lib/plans/rules";
 import { getPlansStore } from "@/lib/plans/store";
+import { ClaimOffer } from "@/components/premium/claim-offer";
+import { offerState } from "@/lib/plans/offer";
+import { getStore } from "@/lib/profile/store";
 import { redirect } from "next/navigation";
 
 export default async function PremiumPage() {
@@ -25,6 +28,7 @@ export default async function PremiumPage() {
   const active = effectivePlan(account) === "premium";
   const until = account.premiumUntil ? formatWarsaw(account.premiumUntil, locale) : null;
   const left = founderSpotsLeft(founders);
+  const offer = await offerState(plans, user.id, await (await getStore()).get(user.id));
   const hasCard = Boolean(await (await getEventsStore()).getCard(user.id));
 
   const perks = [
@@ -39,6 +43,7 @@ export default async function PremiumPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      {offer.status === "available" && <ClaimOffer months={FOUNDERS.premiumMonths} />}
       {account.founderNo !== null && (
         <p
           className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium"
@@ -55,7 +60,8 @@ export default async function PremiumPage() {
           {until ? t("activeUntil", { date: until }) : t("activeForever")}
         </p>
       ) : (
-        left > 0 && (
+        left > 0 &&
+        offer.status !== "available" && (
           <p className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium">
             {t("foundersLeft", { left, limit: FOUNDERS.limit })}
           </p>

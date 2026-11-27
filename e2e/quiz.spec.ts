@@ -56,7 +56,7 @@ test("квіз-воронка: питання, підсумок, пропози�
   await expect(page.getByText("No card.", { exact: false })).toBeVisible();
   await page.getByRole("link", { name: /Get 3 months free/ }).click();
 
-  // Лише реєстрація: Premium відкривається одразу, ще до анкети.
+  // Лише реєстрація, Premium сам не вмикається: його забирають кнопкою після анкети.
   await expect(page).toHaveURL(/\/signup/);
   const email = `quiz${Date.now()}@example.com`;
   await page.getByLabel("Email").fill(email);
@@ -65,5 +65,6 @@ test("квіз-воронка: питання, підсумок, пропози�
   await page.getByRole("button", { name: "Sign up" }).click();
   await expect(page).toHaveURL(/\/onboarding/);
   await page.goto("/premium");
-  await expect(page.getByTestId("premium-active")).toBeVisible();
+  await expect(page.getByTestId("premium-active")).toHaveCount(0);
+  await expect(page.getByTestId("claim-offer")).toHaveCount(0); // анкета ще не заповнена
 });

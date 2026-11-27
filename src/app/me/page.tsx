@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CheckCircle2, Circle, LayoutDashboard, ShieldCheck, Settings } from "lucide-react";
 import { ProgressRing } from "@/components/onboarding/progress-ring";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -14,12 +14,20 @@ import {
   requiredStepsDone,
 } from "@/lib/profile/steps";
 import { getStore } from "@/lib/profile/store";
+import { ClaimOffer } from "@/components/premium/claim-offer";
+import { FOUNDERS } from "@/config/plans";
+import { formatWarsaw } from "@/lib/events/time";
+import { offerState } from "@/lib/plans/offer";
+import { getPlansStore } from "@/lib/plans/store";
 
 export default async function MePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/me");
   const profile = await (await getStore()).get(user.id);
   const t = await getTranslations("me");
+  const pt = await getTranslations("premium");
+  const locale = await getLocale();
+  const offer = await offerState(await getPlansStore(), user.id, profile);
   const ot = await getTranslations("onboarding");
   const strength = profileStrength(profile);
   const visible = isVisibleInMatching(profile);
@@ -53,6 +61,16 @@ export default async function MePage() {
           )}
         </div>
       </header>
+
+      {offer.status === "available" && <ClaimOffer months={FOUNDERS.premiumMonths} />}
+      {offer.status === "claimed" && offer.until && (
+        <p
+          data-testid="offer-claimed"
+          className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-semibold"
+        >
+          {pt("claim.done", { date: formatWarsaw(offer.until, locale) })}
+        </p>
+      )}
 
       <section className="bg-surface border-border flex items-center gap-4 rounded-2xl border p-4">
         <ProgressRing value={strength} label={`${t("strength")} ${strength}%`} />

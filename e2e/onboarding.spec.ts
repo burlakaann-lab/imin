@@ -114,10 +114,15 @@ test("нова людина проходить обовʼязкові кроки
     page.getByRole("button", { name: "I can jump in with half an hour’s notice" }),
   ).toHaveAttribute("aria-pressed", "true");
 
-  // Перші 200 із заповненим профілем отримують номер засновника й Premium.
+  // Premium не видається сам: після заповнення анкети з'являється кнопка «Забрати».
   await page.goto("/premium");
+  await expect(page.getByTestId("premium-active")).toHaveCount(0);
+  await page.getByRole("button", { name: "Claim 3 months free" }).click();
+  await expect(page.getByTestId("premium-active")).toContainText("Premium is active until");
   await expect(page.getByTestId("founder-badge")).toContainText("among the first 200");
-  await expect(page.getByTestId("premium-active")).toBeVisible();
+  await expect(page.getByTestId("claim-offer")).toHaveCount(0);
+  await page.goto("/me");
+  await expect(page.getByTestId("offer-claimed")).toContainText("Premium is active until");
 });
 
 test("сторінка верифікації показує стан email і телефону", async ({ page }) => {

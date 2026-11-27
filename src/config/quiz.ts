@@ -41,5 +41,3 @@ export const EVENINGS_PER_MONTH: Record<string, number> = {
 
 /** Теми, що найчастіше заважають, у порядку важливості для пояснення «як Imin це закриває». */
 export const BLOCKER_PRIORITY = ["nobody", "shy", "time", "events", "trust", "language"] as const;
-
-export const OFFER_COOKIE = "imin-offer";

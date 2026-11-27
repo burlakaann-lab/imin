@@ -7,7 +7,10 @@ import { requireActive } from "@/lib/safety/guard";
 import { notify } from "@/lib/notifications";
 import { getEventsStore } from "@/lib/events/store";
 import { isVerified } from "@/lib/social/verified";
-import { planDeps } from "./index";
+import { getStore } from "@/lib/profile/store";
+import { requiredStepsDone } from "@/lib/profile/steps";
+import { FOUNDERS } from "@/config/plans";
+import { claimFounderFor, planDeps } from "./index";
 import { cancelPremium, startPremium, type StartResult } from "./service";
 
 async function me() {
@@ -48,5 +51,25 @@ export async function saveTestCardForPremiumAction(number: string): Promise<{ ok
   await (
     await getEventsStore()
   ).saveCard(user.id, { brand: digits.startsWith("4") ? "visa" : "card", last4: digits.slice(-4) });
+  return { ok: true };
+}
+
+/** Кнопка «Забрати 3 місяці Premium»: працює лише коли обов'язкові кроки анкети пройдені й місця є. */
+export async function claimOfferAction(): Promise<
+  { ok: true } | { ok: false; error: "incomplete" | "soldOut" }
+> {
+  const user = await me();
+  if (!requiredStepsDone(await (await getStore()).get(user.id)))
+    return { ok: false, error: "incomplete" };
+  const no = await claimFounderFor(user.id);
+  if (no === null) return { ok: false, error: "soldOut" };
+  await notify({
+    userId: user.id,
+    type: "founder",
+    params: { no, months: FOUNDERS.premiumMonths },
+    url: "/premium",
+    dedupeKey: "founder",
+  });
+  revalidatePath("/", "layout");
   return { ok: true };
 }

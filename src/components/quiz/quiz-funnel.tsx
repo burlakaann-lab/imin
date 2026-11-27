@@ -228,7 +228,7 @@ export function QuizFunnel({
           {spotsLeft > 0 && (
             <p className="bg-mint text-mint-ink flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-medium">
               <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {t("offer.noCard")}
+              {t("offer.noCard", { months })}
             </p>
           )}
           <Link href="/start/go" onClick={() => trackPixel("Lead")} className={primary}>
