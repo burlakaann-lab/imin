@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { META_PIXEL_ID } from "@/config/analytics";
+import { META_PIXEL_ID, PIXEL_REQUIRES_CONSENT } from "@/config/analytics";
 import { readConsent, subscribeConsent } from "@/lib/consent";
 
 type Fbq = (command: string, ...args: unknown[]) => void;
@@ -20,20 +20,20 @@ export function trackPixelCustom(event: string) {
 
 const SNIPPET = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`;
 
-/** Піксель Meta вантажиться лише після згоди «Прийняти всі». Перехід між сторінками теж рахується. */
+/** Піксель Meta. Якщо вимкнено режим без згоди, вантажиться лише після «Прийняти всі». Переходи між сторінками теж рахуються. */
 export function MetaPixel() {
   const consent = useSyncExternalStore(subscribeConsent, readConsent, () => "none" as const);
   const pathname = usePathname();
   const first = useRef(true);
 
   useEffect(() => {
-    if (consent !== "all") return;
+    if (PIXEL_REQUIRES_CONSENT && consent !== "all") return;
     // Перший PageView надсилає сам скрипт, далі лише зміна адреси.
     if (first.current) first.current = false;
     else trackPixel("PageView");
   }, [pathname, consent]);
 
-  if (consent !== "all") return null;
+  if (PIXEL_REQUIRES_CONSENT && consent !== "all") return null;
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">

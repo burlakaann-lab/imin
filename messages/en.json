@@ -1082,7 +1082,8 @@
       "other": "Other (free text)",
       "none": "Didn’t answer",
       "utm": "Ad tags from links (utm_source)"
-    }
+    },
+    "adsLink": "Ad tracker: campaigns, quiz funnel, cost per registration"
   },
   "account": {
     "title": "Your data",
@@ -1108,7 +1109,9 @@
       "text": "We use necessary cookies: sign-in and language. With your consent, also the Meta pixel, so we can tell whether our ads work.",
       "more": "Details",
       "accept": "Accept all",
-      "necessary": "Necessary only"
+      "necessary": "Necessary only",
+      "textTracking": "We use cookies for sign-in and language, and the Meta pixel to see which ads bring people to the site.",
+      "ok": "OK"
     },
     "terms": {
       "title": "Terms of Service",
@@ -1181,11 +1184,11 @@
       "sections": [
         {
           "title": "What we use",
-          "body": "Necessary storage: a sign-in session, your language choice and your answer to this notice. Nothing else is switched on without your consent."
+          "body": "Storage for sign-in, your language choice and your answer to this notice."
         },
         {
           "title": "Advertising",
-          "body": "If you choose “Accept all”, the Meta pixel (Facebook, Instagram) is switched on. It shows us which ads brought people to the site and helps show ads to people who may find them interesting. If you choose “Necessary only”, the pixel is not loaded. You can change your choice by clearing the site data in your browser."
+          "body": "We use the Meta pixel (Facebook, Instagram). It shows us which ads brought people to the site and helps show ads to people who may find them interesting. The pixel does not receive the personal details from your profile."
         },
         {
           "title": "Your choice",
@@ -1442,5 +1445,39 @@
     "ios2": "Choose “Add to Home Screen”",
     "close": "Close",
     "other": "To add it to your home screen, open your browser menu and choose “Install app” or “Add to Home screen”. If Imin is already on your screen, there’s nothing to do."
+  },
+  "ads": {
+    "title": "Ad tracker",
+    "back": "Back to admin",
+    "hint": "We count people who came through links with a utm_campaign tag. You enter campaign spend by hand below.",
+    "totals": "Totals",
+    "campaigns": "Campaigns",
+    "empty": "No data yet. Open the quiz through a link with utm_campaign.",
+    "spendTitle": "Campaign spend",
+    "campaignField": "Campaign name (utm_campaign)",
+    "amountField": "Amount, zł",
+    "save": "Save",
+    "spendHint": "Enter the total you spent in Meta on this campaign. A new number replaces the old one.",
+    "funnel": "Quiz funnel",
+    "allCampaigns": "All campaigns",
+    "cols": {
+      "campaign": "Campaign",
+      "quizStarted": "Started quiz",
+      "quizOffer": "Reached offer",
+      "quizCta": "Clicked button",
+      "registered": "Registered",
+      "profileReady": "Profile ready",
+      "claimed": "Claimed Premium",
+      "spend": "Spend",
+      "perRegistration": "Per registration",
+      "perProfileReady": "Per ready profile"
+    },
+    "steps": {
+      "intro": "Intro",
+      "question": "Question: {id}",
+      "mirror": "Summary",
+      "offer": "Offer",
+      "cta": "Clicked the offer button"
+    }
   }
 }

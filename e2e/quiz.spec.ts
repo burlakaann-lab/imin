@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+// Своя кампанія на кожен запуск, щоб лічильники не накопичувались між прогонами.
+const CAMPAIGN = `e2e_quiz_${Date.now()}`;
+
 test("квіз-воронка: питання, підсумок, пропозиція й Premium одразу після реєстрації без картки", async ({
   page,
 }) => {
-  await page.goto("/start");
+  await page.goto(`/start?utm_source=meta&utm_campaign=${CAMPAIGN}`);
   await expect(page.getByRole("heading", { name: /Ever cancelled plans/ })).toBeVisible();
   await page.getByRole("button", { name: "Take the quiz" }).click();
 
@@ -67,4 +70,38 @@ test("квіз-воронка: питання, підсумок, пропози�
   await page.goto("/premium");
   await expect(page.getByTestId("premium-active")).toHaveCount(0);
   await expect(page.getByTestId("claim-offer")).toHaveCount(0); // анкета ще не заповнена
+});
+
+test("трекер реклами: кампанія, воронка квізу й ціна за реєстрацію з внесених витрат", async ({
+  page,
+  request,
+}) => {
+  // Випадкові й невідомі кроки не приймаються.
+  const bad = await request.post("/api/quiz-event", { data: { session: "x", step: "hack" } });
+  expect(bad.status()).toBe(400);
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+
+  await page.goto("/admin/ads");
+  const row = page.getByTestId("ads-table").getByRole("row", { name: new RegExp(CAMPAIGN) });
+  await expect(row).toBeVisible();
+  // Квіз пройдено до кнопки пропозиції, і зареєструвалась одна людина з цієї кампанії.
+  await expect(row.getByRole("cell").nth(1)).toHaveText("1");
+  await expect(row.getByRole("cell").nth(3)).toHaveText("1");
+  await expect(row.getByRole("cell").nth(4)).toHaveText("1");
+
+  await page.getByLabel("Campaign name (utm_campaign)").fill(CAMPAIGN);
+  await page.getByLabel("Amount, zł").fill("50,5");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(row.getByRole("cell").nth(7)).toHaveText("50.50 zł");
+  await expect(row.getByRole("cell").nth(8)).toHaveText("50.50 zł");
+
+  // Воронка: усі 9 питань пройдені одним сеансом.
+  await page.getByRole("link", { name: CAMPAIGN }).click();
+  await expect(page.getByTestId("funnel")).toContainText("Question: time");
+  await expect(page.getByTestId("funnel").getByRole("listitem").first()).toContainText("100%");
 });

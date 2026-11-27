@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FOUNDERS } from "@/config/plans";
 import {
@@ -69,6 +70,13 @@ export default async function AdminPage(props: PageProps<"/admin">) {
           </div>
         ))}
       </section>
+
+      <Link
+        href="/admin/ads"
+        className="bg-surface border-border rounded-2xl border px-4 py-3 font-semibold underline"
+      >
+        {t("adsLink")}
+      </Link>
 
       <section className={box} data-testid="referrals">
         <h2 className="font-display text-lg font-bold">{t("referrals.title")}</h2>

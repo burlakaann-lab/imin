@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { trackPixel } from "@/components/meta-pixel";
 import { ArrowLeft, Check, ShieldCheck, Sparkles } from "lucide-react";
@@ -35,6 +35,36 @@ const STEPS: Step[] = [
 
 type Answers = Record<string, string[]>;
 
+const SESSION_KEY = "imin-quiz-session";
+
+/** Надсилає крок квізу один раз на сесію вкладки. Мітки беремо з адреси, куди прийшла людина. */
+function sendQuizStep(step: string) {
+  try {
+    let session = sessionStorage.getItem(SESSION_KEY);
+    if (!session) {
+      session = crypto.randomUUID();
+      sessionStorage.setItem(SESSION_KEY, session);
+    }
+    const sent = `${SESSION_KEY}:${step}`;
+    if (sessionStorage.getItem(sent)) return;
+    sessionStorage.setItem(sent, "1");
+    const params = new URLSearchParams(window.location.search);
+    void fetch("/api/quiz-event", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        session,
+        step,
+        source: params.get("utm_source"),
+        campaign: params.get("utm_campaign"),
+      }),
+    }).catch(() => undefined);
+  } catch {
+    // Без sessionStorage статистику просто не збираємо.
+  }
+}
+
 export function QuizFunnel({
   spotsLeft,
   limit,
@@ -52,6 +82,14 @@ export function QuizFunnel({
   const [position, setPosition] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const step = STEPS[position];
+
+  // Анонімна статистика воронки: на якому кроці квізу люди відвалюються. Особистих даних тут немає.
+  const stepKey =
+    step.kind === "question" ? `q:${step.question.id}` : step.kind === "insight" ? null : step.kind;
+  useEffect(() => {
+    if (!stepKey) return;
+    sendQuizStep(stepKey);
+  }, [stepKey]);
 
   const go = (delta: number) =>
     setPosition((p) => Math.max(0, Math.min(STEPS.length - 1, p + delta)));
@@ -231,7 +269,14 @@ export function QuizFunnel({
               {t("offer.noCard", { months })}
             </p>
           )}
-          <Link href="/start/go" onClick={() => trackPixel("Lead")} className={primary}>
+          <Link
+            href="/start/go"
+            onClick={() => {
+              trackPixel("Lead");
+              sendQuizStep("cta");
+            }}
+            className={primary}
+          >
             {signedIn
               ? t("offer.ctaSignedIn")
               : spotsLeft > 0

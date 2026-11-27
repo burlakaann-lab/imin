@@ -1082,7 +1082,8 @@
       "other": "Inne (wolny tekst)",
       "none": "Brak odpowiedzi",
       "utm": "Znaczniki reklamowe z linków (utm_source)"
-    }
+    },
+    "adsLink": "Tracker reklam: kampanie, lejek quizu, koszt rejestracji"
   },
   "account": {
     "title": "Twoje dane",
@@ -1108,7 +1109,9 @@
       "text": "Używamy niezbędnych plików cookie: logowanie i język. Za twoją zgodą także piksela Meta, aby wiedzieć, czy nasze reklamy działają.",
       "more": "Szczegóły",
       "accept": "Akceptuj wszystkie",
-      "necessary": "Tylko niezbędne"
+      "necessary": "Tylko niezbędne",
+      "textTracking": "Używamy plików cookie do logowania i języka oraz piksela Meta, aby widzieć, które reklamy przyprowadzają ludzi.",
+      "ok": "OK"
     },
     "terms": {
       "title": "Regulamin",
@@ -1181,11 +1184,11 @@
       "sections": [
         {
           "title": "Czego używamy",
-          "body": "Niezbędne dane: sesja logowania, wybór języka i odpowiedź na to powiadomienie. Bez twojej zgody nic więcej nie jest włączane."
+          "body": "Dane do logowania, wyboru języka i odpowiedzi na to powiadomienie."
         },
         {
           "title": "Reklama",
-          "body": "Jeśli wybierzesz „Akceptuj wszystkie”, włączy się piksel Meta (Facebook, Instagram). Pokazuje nam, które reklamy przyprowadziły ludzi na stronę, i pomaga wyświetlać reklamy osobom, które mogą być nimi zainteresowane. Przy „Tylko niezbędne” piksel się nie ładuje. Wybór zmienisz, czyszcząc dane strony w przeglądarce."
+          "body": "Używamy piksela Meta (Facebook, Instagram). Pokazuje nam, które reklamy przyprowadziły ludzi na stronę, i pomaga wyświetlać reklamy osobom, które mogą być nimi zainteresowane. Piksel nie otrzymuje danych osobowych z profilu."
         },
         {
           "title": "Twój wybór",
@@ -1442,5 +1445,39 @@
     "ios2": "Wybierz „Do ekranu początkowego”",
     "close": "Zamknij",
     "other": "Aby dodać na ekran główny, otwórz menu przeglądarki i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli Imin jest już na ekranie, nic nie trzeba robić."
+  },
+  "ads": {
+    "title": "Tracker reklam",
+    "back": "Do panelu",
+    "hint": "Liczymy osoby, które weszły z linków ze znacznikiem utm_campaign. Wydatki na kampanię wpisujesz ręcznie poniżej.",
+    "totals": "Razem",
+    "campaigns": "Kampanie",
+    "empty": "Brak danych. Otwórz quiz przez link z utm_campaign.",
+    "spendTitle": "Wydatki na kampanię",
+    "campaignField": "Nazwa kampanii (utm_campaign)",
+    "amountField": "Kwota, zł",
+    "save": "Zapisz",
+    "spendHint": "Wpisz łączną kwotę wydaną w Meta na tę kampanię. Nowa liczba zastępuje starą.",
+    "funnel": "Lejek quizu",
+    "allCampaigns": "Wszystkie kampanie",
+    "cols": {
+      "campaign": "Kampania",
+      "quizStarted": "Zaczęli quiz",
+      "quizOffer": "Doszli do oferty",
+      "quizCta": "Kliknęli przycisk",
+      "registered": "Zarejestrowani",
+      "profileReady": "Profil gotowy",
+      "claimed": "Odebrali Premium",
+      "spend": "Wydatki",
+      "perRegistration": "Za rejestrację",
+      "perProfileReady": "Za gotowy profil"
+    },
+    "steps": {
+      "intro": "Ekran startowy",
+      "question": "Pytanie: {id}",
+      "mirror": "Podsumowanie",
+      "offer": "Oferta",
+      "cta": "Kliknęli przycisk oferty"
+    }
   }
 }
