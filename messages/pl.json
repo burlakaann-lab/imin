@@ -1095,9 +1095,10 @@
     "updated": "Wersja robocza, nie jest wiążąca prawnie.",
     "banner": {
       "label": "Pliki cookie",
-      "text": "Używamy tylko plików cookie potrzebnych do działania aplikacji: logowanie i język.",
+      "text": "Używamy niezbędnych plików cookie: logowanie i język. Za twoją zgodą także piksela Meta, aby wiedzieć, czy nasze reklamy działają.",
       "more": "Szczegóły",
-      "accept": "OK"
+      "accept": "Akceptuj wszystkie",
+      "necessary": "Tylko niezbędne"
     },
     "terms": {
       "title": "Regulamin",
@@ -1170,11 +1171,15 @@
       "sections": [
         {
           "title": "Czego używamy",
-          "body": "Tylko niezbędnych danych: sesji logowania, wyboru języka i odpowiedzi na to powiadomienie. Nie używamy reklamowych ani śledzących plików cookie."
+          "body": "Niezbędne dane: sesja logowania, wybór języka i odpowiedź na to powiadomienie. Bez twojej zgody nic więcej nie jest włączane."
+        },
+        {
+          "title": "Reklama",
+          "body": "Jeśli wybierzesz „Akceptuj wszystkie”, włączy się piksel Meta (Facebook, Instagram). Pokazuje nam, które reklamy przyprowadziły ludzi na stronę, i pomaga wyświetlać reklamy osobom, które mogą być nimi zainteresowane. Przy „Tylko niezbędne” piksel się nie ładuje. Wybór zmienisz, czyszcząc dane strony w przeglądarce."
         },
         {
           "title": "Twój wybór",
-          "body": "Możesz wyczyścić pliki cookie w przeglądarce. Logowanie i wybór języka zostaną wtedy zapomniane."
+          "body": "Możesz wyczyścić pliki cookie w przeglądarce. Logowanie, język i twoja zgoda zostaną wtedy zapomniane."
         }
       ]
     }

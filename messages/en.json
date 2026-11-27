@@ -1095,9 +1095,10 @@
     "updated": "Draft version, not legally binding.",
     "banner": {
       "label": "Cookies",
-      "text": "We only use cookies that the app needs to work: sign-in and language.",
+      "text": "We use necessary cookies: sign-in and language. With your consent, also the Meta pixel, so we can tell whether our ads work.",
       "more": "Details",
-      "accept": "OK"
+      "accept": "Accept all",
+      "necessary": "Necessary only"
     },
     "terms": {
       "title": "Terms of Service",
@@ -1170,11 +1171,15 @@
       "sections": [
         {
           "title": "What we use",
-          "body": "Only strictly necessary storage: a sign-in session, your language choice and your answer to this notice. We don’t use advertising or tracking cookies."
+          "body": "Necessary storage: a sign-in session, your language choice and your answer to this notice. Nothing else is switched on without your consent."
+        },
+        {
+          "title": "Advertising",
+          "body": "If you choose “Accept all”, the Meta pixel (Facebook, Instagram) is switched on. It shows us which ads brought people to the site and helps show ads to people who may find them interesting. If you choose “Necessary only”, the pixel is not loaded. You can change your choice by clearing the site data in your browser."
         },
         {
           "title": "Your choice",
-          "body": "You can clear cookies in your browser. Signing in and the language choice will then be forgotten."
+          "body": "You can clear cookies in your browser. Signing in, your language and your consent will then be forgotten."
         }
       ]
     }

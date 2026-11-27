@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { trackPixel } from "@/components/meta-pixel";
 import { ArrowLeft, Check, ShieldCheck, Sparkles } from "lucide-react";
 import {
   BLOCKER_PRIORITY,
@@ -230,7 +231,7 @@ export function QuizFunnel({
               {t("offer.noCard")}
             </p>
           )}
-          <Link href="/start/go" className={primary}>
+          <Link href="/start/go" onClick={() => trackPixel("Lead")} className={primary}>
             {signedIn
               ? t("offer.ctaSignedIn")
               : spotsLeft > 0

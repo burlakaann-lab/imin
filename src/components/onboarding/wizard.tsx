@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import { trackPixel } from "@/components/meta-pixel";
 import { saveStepAction } from "@/lib/profile/actions";
 import {
   REQUIRED_STEPS,
@@ -93,6 +94,17 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
   const [direction, setDirection] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  // Реєстрація для реклами: одна подія на браузер, коли людина вперше доходить до анкети.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("imin-pixel-reg")) return;
+      localStorage.setItem("imin-pixel-reg", "1");
+    } catch {
+      return;
+    }
+    trackPixel("CompleteRegistration");
+  }, []);
 
   const required = REQUIRED_STEPS.includes(step);
   const Body = BODIES[step];
