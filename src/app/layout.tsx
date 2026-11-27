@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: APP_NAME,
     icons: { apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+    // Підтвердження домену в Meta Business (мета-тег, який дає Meta).
+    other: { "facebook-domain-verification": "woo9qo7og7l815cfwxb48urysl6cfc" },
   };
 }
 

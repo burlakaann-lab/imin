@@ -34,3 +34,11 @@ test("реєстрація надсилає подію CompleteRegistration у �
     )
     .toContain("CompleteRegistration");
 });
+
+test("сторінка містить мета-тег підтвердження домену для Meta", async ({ page }) => {
+  await page.goto("/start");
+  await expect(page.locator('meta[name="facebook-domain-verification"]')).toHaveAttribute(
+    "content",
+    "woo9qo7og7l815cfwxb48urysl6cfc",
+  );
+});
