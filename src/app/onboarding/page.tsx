@@ -15,9 +15,20 @@ export default async function OnboardingPage(props: PageProps<"/onboarding">) {
   const utm = unpackUtm((await cookies()).get(UTM_COOKIE)?.value);
   if (utm && !profile.utmSource) {
     await store
-      .save(user.id, { utmSource: utm.source, utmCampaign: utm.campaign })
+      .save(user.id, {
+        utmSource: utm.source,
+        utmCampaign: utm.campaign,
+        utmAdset: utm.adset,
+        utmAd: utm.ad,
+      })
       .catch(() => null);
-    profile = { ...profile, utmSource: utm.source, utmCampaign: utm.campaign };
+    profile = {
+      ...profile,
+      utmSource: utm.source,
+      utmCampaign: utm.campaign,
+      utmAdset: utm.adset,
+      utmAd: utm.ad,
+    };
   }
   const params = await props.searchParams;
   const asked = typeof params.step === "string" ? Number(params.step) : NaN;

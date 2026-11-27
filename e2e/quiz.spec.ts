@@ -6,7 +6,9 @@ const CAMPAIGN = `e2e_quiz_${Date.now()}`;
 test("квіз-воронка: питання, підсумок, пропозиція й Premium одразу після реєстрації без картки", async ({
   page,
 }) => {
-  await page.goto(`/start?utm_source=meta&utm_campaign=${CAMPAIGN}`);
+  await page.goto(
+    `/start?utm_source=meta&utm_campaign=${CAMPAIGN}&utm_term=Women%2025-35&utm_content=video1`,
+  );
   await expect(page.getByRole("heading", { name: /Ever cancelled plans/ })).toBeVisible();
   await page.getByRole("button", { name: "Take the quiz" }).click();
 
@@ -94,7 +96,7 @@ test("трекер реклами: кампанія, воронка квізу �
   await expect(row.getByRole("cell").nth(3)).toHaveText("1");
   await expect(row.getByRole("cell").nth(4)).toHaveText("1");
 
-  await page.getByLabel("Campaign name (utm_campaign)").fill(CAMPAIGN);
+  await page.getByLabel(/^Name \(utm_campaign/).fill(CAMPAIGN);
   await page.getByLabel("Amount, zł").fill("50,5");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(row.getByRole("cell").nth(7)).toHaveText("50.50 zł");
@@ -104,4 +106,16 @@ test("трекер реклами: кампанія, воронка квізу �
   await page.getByRole("link", { name: CAMPAIGN }).click();
   await expect(page.getByTestId("funnel")).toContainText("Question: time");
   await expect(page.getByTestId("funnel").getByRole("listitem").first()).toContainText("100%");
+
+  // Той самий трафік на рівні адсета й оголошення (назви з пробілами стають підкресленням).
+  await page.goto("/admin/ads?level=adset");
+  const adset = page
+    .getByTestId("ads-table")
+    .getByRole("row", { name: `${CAMPAIGN} / women_25-35` });
+  await expect(adset.getByRole("cell").nth(1)).toHaveText("1");
+  await expect(adset.getByRole("cell").nth(4)).toHaveText("1");
+  await page.goto("/admin/ads?level=ad");
+  await expect(
+    page.getByTestId("ads-table").getByRole("row", { name: `${CAMPAIGN} / women_25-35 / video1` }),
+  ).toBeVisible();
 });

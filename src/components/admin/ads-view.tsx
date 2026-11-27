@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { setSpendAction } from "@/lib/ads/actions";
-import { buildReport, funnel } from "@/lib/ads/report";
+import { buildReport, funnel, LEVELS, type Level } from "@/lib/ads/report";
 import { getAdsStore } from "@/lib/ads/store";
 import { formatPln } from "@/lib/events/format";
 
@@ -12,14 +12,18 @@ const money = (grosze: number | null) => (grosze === null ? "—" : `${formatPln
 export async function AdsView({
   basePath,
   campaign,
+  level,
   backHref,
 }: {
   basePath: string;
   campaign: string | null;
+  level: Level;
   backHref?: string;
 }) {
   const t = await getTranslations("ads");
   const chosen = campaign;
+  const query = (key: string) =>
+    new URLSearchParams({ ...(level === "campaign" ? {} : { level }), campaign: key }).toString();
 
   const store = getAdsStore();
   const [events, people, spend] = await Promise.all([
@@ -27,8 +31,8 @@ export async function AdsView({
     store.people(),
     store.spend(),
   ]);
-  const rows = buildReport({ events, people, spend });
-  const steps = funnel(events, chosen);
+  const rows = buildReport({ events, people, spend, level });
+  const steps = funnel(events, chosen, level);
   const total = rows.reduce(
     (s, r) => ({
       started: s.started + r.quizStarted,
@@ -51,6 +55,20 @@ export async function AdsView({
         )}
       </header>
       <p className="text-muted text-sm">{t("hint")}</p>
+      <nav aria-label={t("level.label")} className="bg-fill flex w-fit gap-1 rounded-full p-1">
+        {LEVELS.map((l) => (
+          <Link
+            key={l}
+            href={l === "campaign" ? basePath : `${basePath}?level=${l}`}
+            aria-current={level === l ? "page" : undefined}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+              level === l ? "bg-ink text-bg" : "text-body"
+            }`}
+          >
+            {t(`level.${l}`)}
+          </Link>
+        ))}
+      </nav>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={t("totals")}>
         {[
@@ -67,7 +85,7 @@ export async function AdsView({
       </section>
 
       <section className={box}>
-        <h2 className="font-display text-lg font-bold">{t("campaigns")}</h2>
+        <h2 className="font-display text-lg font-bold">{t(`level.${level}`)}</h2>
         {rows.length === 0 ? (
           <p className="text-muted text-sm">{t("empty")}</p>
         ) : (
@@ -75,7 +93,7 @@ export async function AdsView({
             <table className="w-full text-sm" data-testid="ads-table">
               <thead className="text-muted text-xs">
                 <tr>
-                  <th className="px-3 py-2 text-left">{t("cols.campaign")}</th>
+                  <th className="px-3 py-2 text-left">{t(`level.${level}One`)}</th>
                   {(
                     [
                       "quizStarted",
@@ -99,9 +117,7 @@ export async function AdsView({
                 {rows.map((r) => (
                   <tr key={r.campaign} className="border-border border-t">
                     <td className="px-3 py-2 font-semibold">
-                      <Link href={`${basePath}?campaign=${encodeURIComponent(r.campaign)}`}>
-                        {r.campaign}
-                      </Link>
+                      <Link href={`${basePath}?${query(r.campaign)}`}>{r.campaign}</Link>
                     </td>
                     <td className={cell}>{r.quizStarted}</td>
                     <td className={cell}>{r.quizOffer}</td>
@@ -159,7 +175,10 @@ export async function AdsView({
             {chosen ? `: ${chosen}` : ""}
           </h2>
           {chosen && (
-            <Link href={basePath} className="text-primary text-sm font-semibold underline">
+            <Link
+              href={level === "campaign" ? basePath : `${basePath}?level=${level}`}
+              className="text-primary text-sm font-semibold underline"
+            >
               {t("allCampaigns")}
             </Link>
           )}

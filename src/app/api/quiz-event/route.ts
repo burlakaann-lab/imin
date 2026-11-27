@@ -12,6 +12,8 @@ export async function POST(request: Request) {
     step?: unknown;
     source?: unknown;
     campaign?: unknown;
+    adset?: unknown;
+    ad?: unknown;
   } | null;
   if (
     !body ||
@@ -26,6 +28,8 @@ export async function POST(request: Request) {
       step: body.step,
       source: cleanUtm(typeof body.source === "string" ? body.source : null),
       campaign: cleanUtm(typeof body.campaign === "string" ? body.campaign : null),
+      adset: cleanUtm(typeof body.adset === "string" ? body.adset : null),
+      ad: cleanUtm(typeof body.ad === "string" ? body.ad : null),
     })
     .catch((error) => console.error("quiz event failed", error));
   return new NextResponse(null, { status: 204 });

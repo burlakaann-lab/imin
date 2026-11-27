@@ -5,11 +5,21 @@ export type QuizEvent = {
   step: string;
   source: string | null;
   campaign: string | null;
+  adset?: string | null;
+  ad?: string | null;
 };
+
+/** Рівень звіту: кампанія, адсет усередині кампанії або окреме оголошення. */
+export const LEVELS = ["campaign", "adset", "ad"] as const;
+export type Level = (typeof LEVELS)[number];
+export const isLevel = (v: unknown): v is Level =>
+  typeof v === "string" && (LEVELS as readonly string[]).includes(v);
 
 export type AdPerson = {
   source: string;
   campaign: string | null;
+  adset?: string | null;
+  ad?: string | null;
   profileReady: boolean;
   claimed: boolean;
 };
@@ -31,11 +41,23 @@ export type CampaignRow = {
 const per = (spend: number | null, count: number) =>
   spend !== null && count > 0 ? Math.round(spend / count) : null;
 
-/** Кампанія сесії береться з першої події, де вона відома (мітка є в посиланні, лише на першому кроці). */
-function sessionCampaign(events: QuizEvent[]): Map<string, string | null> {
+const NONE = "—";
+
+/** Назва рядка звіту на вибраному рівні: «кампанія», «кампанія / адсет» або «кампанія / адсет / оголошення». */
+export function keyOf(
+  level: Level,
+  p: { campaign: string | null; adset?: string | null; ad?: string | null },
+): string {
+  const parts = [p.campaign ?? NO_CAMPAIGN];
+  if (level !== "campaign") parts.push(p.adset ?? NONE);
+  if (level === "ad") parts.push(p.ad ?? NONE);
+  return parts.join(" / ");
+}
+
+/** Мітки сесії беруться з першої події, де вони відомі (в посиланні вони є лише на першому кроці). */
+function sessionKeys(events: QuizEvent[], level: Level): Map<string, string | null> {
   const map = new Map<string, string | null>();
-  for (const e of events)
-    if (!map.get(e.session) && e.source) map.set(e.session, e.campaign ?? NO_CAMPAIGN);
+  for (const e of events) if (!map.get(e.session) && e.source) map.set(e.session, keyOf(level, e));
   for (const e of events) if (!map.has(e.session)) map.set(e.session, null);
   return map;
 }
@@ -44,8 +66,10 @@ export function buildReport(input: {
   events: QuizEvent[];
   people: AdPerson[];
   spend: Record<string, number>;
+  level?: Level;
 }): CampaignRow[] {
-  const sessions = sessionCampaign(input.events);
+  const level = input.level ?? "campaign";
+  const sessions = sessionKeys(input.events, level);
   const rows = new Map<string, CampaignRow>();
   const row = (campaign: string): CampaignRow => {
     let r = rows.get(campaign);
@@ -79,13 +103,14 @@ export function buildReport(input: {
     if (e.step === "cta") row(campaign).quizCta += 1;
   }
   for (const p of input.people) {
-    const r = row(p.campaign ?? NO_CAMPAIGN);
+    const r = row(keyOf(level, p));
     r.registered += 1;
     if (p.profileReady) r.profileReady += 1;
     if (p.claimed) r.claimed += 1;
   }
-  // Кампанія з витратами без трафіку теж має бути в таблиці.
-  for (const campaign of Object.keys(input.spend)) row(campaign);
+  // Рядок з витратами без трафіку теж має бути в таблиці (лише того ж рівня: у ключі стільки частин, скільки в рівні).
+  const parts = LEVELS.indexOf(level) + 1;
+  for (const key of Object.keys(input.spend)) if (key.split(" / ").length === parts) row(key);
 
   return [...rows.values()]
     .map((r) => ({
@@ -97,8 +122,8 @@ export function buildReport(input: {
 }
 
 /** Скільки сесій дійшло до кожного кроку квізу. `campaign` null означає всі кампанії з міткою. */
-export function funnel(events: QuizEvent[], campaign: string | null) {
-  const sessions = sessionCampaign(events);
+export function funnel(events: QuizEvent[], campaign: string | null, level: Level = "campaign") {
+  const sessions = sessionKeys(events, level);
   const reached = new Map<string, Set<string>>();
   for (const e of events) {
     const c = sessions.get(e.session);

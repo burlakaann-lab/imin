@@ -51,6 +51,8 @@ function mockAdsStore(): AdsStore {
         out.push({
           source: p.utmSource,
           campaign: p.utmCampaign ?? null,
+          adset: p.utmAdset ?? null,
+          ad: p.utmAd ?? null,
           profileReady: requiredStepsDone(p),
           claimed: (await plans.getAccount(id)).founderNo !== null,
         });
@@ -76,21 +78,25 @@ function supabaseAdsStore(): AdsStore {
   const db = () => createSupabaseAdminClient();
   return {
     async recordQuizEvent(event) {
-      const { error } = await db().from("quiz_events").upsert(
-        {
-          session_id: event.session,
-          step: event.step,
-          utm_source: event.source,
-          utm_campaign: event.campaign,
-        },
-        { onConflict: "session_id,step", ignoreDuplicates: true },
-      );
+      const { error } = await db()
+        .from("quiz_events")
+        .upsert(
+          {
+            session_id: event.session,
+            step: event.step,
+            utm_source: event.source,
+            utm_campaign: event.campaign,
+            utm_adset: event.adset ?? null,
+            utm_ad: event.ad ?? null,
+          },
+          { onConflict: "session_id,step", ignoreDuplicates: true },
+        );
       fail("quiz event", error);
     },
     async listQuizEvents() {
       const { data, error } = await db()
         .from("quiz_events")
-        .select("session_id, step, utm_source, utm_campaign")
+        .select("session_id, step, utm_source, utm_campaign, utm_adset, utm_ad")
         .limit(100000);
       fail("quiz events", error);
       return (data ?? []).map((r) => ({
@@ -98,13 +104,15 @@ function supabaseAdsStore(): AdsStore {
         step: r.step as string,
         source: (r.utm_source as string) ?? null,
         campaign: (r.utm_campaign as string) ?? null,
+        adset: (r.utm_adset as string) ?? null,
+        ad: (r.utm_ad as string) ?? null,
       }));
     },
     async people() {
       const admin = db();
       const { data, error } = await admin
         .from("profiles")
-        .select("id, utm_source, utm_campaign, founder_no")
+        .select("id, utm_source, utm_campaign, utm_adset, utm_ad, founder_no")
         .eq("is_demo", false)
         .not("utm_source", "is", null)
         .limit(2000);
@@ -113,6 +121,8 @@ function supabaseAdsStore(): AdsStore {
         (data ?? []).map(async (r) => ({
           source: r.utm_source as string,
           campaign: (r.utm_campaign as string) ?? null,
+          adset: (r.utm_adset as string) ?? null,
+          ad: (r.utm_ad as string) ?? null,
           profileReady: requiredStepsDone(await loadProfile(admin, r.id as string)),
           claimed: r.founder_no !== null,
         })),

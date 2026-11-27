@@ -50,6 +50,8 @@ export type ProfileData = {
   referralOther: string | null;
   utmSource: string | null;
   utmCampaign: string | null;
+  utmAdset: string | null;
+  utmAd: string | null;
 };
 
 export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
@@ -83,4 +85,6 @@ export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
   referralOther: null,
   utmSource: null,
   utmCampaign: null,
+  utmAdset: null,
+  utmAd: null,
 });

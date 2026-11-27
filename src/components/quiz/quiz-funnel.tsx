@@ -58,6 +58,8 @@ function sendQuizStep(step: string) {
         step,
         source: params.get("utm_source"),
         campaign: params.get("utm_campaign"),
+        adset: params.get("utm_term"),
+        ad: params.get("utm_content"),
       }),
     }).catch(() => undefined);
   } catch {

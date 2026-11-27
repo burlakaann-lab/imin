@@ -1474,15 +1474,15 @@
   "ads": {
     "title": "Tracker reklam",
     "back": "Do panelu",
-    "hint": "Liczymy osoby, które weszły z linków ze znacznikiem utm_campaign. Wydatki na kampanię wpisujesz ręcznie poniżej.",
+    "hint": "Liczymy osoby, które weszły z linku ze znacznikiem utm_campaign. Zestaw reklam pochodzi z utm_term, a reklama z utm_content. Wydatki wpisujesz ręcznie poniżej.",
     "totals": "Razem",
     "campaigns": "Kampanie",
     "empty": "Brak danych. Otwórz quiz przez link z utm_campaign.",
     "spendTitle": "Wydatki na kampanię",
-    "campaignField": "Nazwa kampanii (utm_campaign)",
+    "campaignField": "Nazwa (utm_campaign; dla zestawu „kampania / zestaw”, dla reklamy „kampania / zestaw / reklama”)",
     "amountField": "Kwota, zł",
     "save": "Zapisz",
-    "spendHint": "Wpisz łączną kwotę wydaną w Meta na tę kampanię. Nowa liczba zastępuje starą.",
+    "spendHint": "Wpisz, ile wydano w Meta dokładnie na ten wiersz. Wydatki kampanii i zestawu nie sumują się: wpisuj na poziomie, na którym chcesz widzieć cenę. Nowa liczba zastępuje starą.",
     "funnel": "Lejek quizu",
     "allCampaigns": "Wszystkie kampanie",
     "cols": {
@@ -1503,6 +1503,15 @@
       "mirror": "Podsumowanie",
       "offer": "Oferta",
       "cta": "Kliknęli przycisk oferty"
+    },
+    "level": {
+      "label": "Poziom raportu",
+      "campaign": "Kampanie",
+      "adset": "Zestawy reklam",
+      "ad": "Reklamy",
+      "campaignOne": "Kampania",
+      "adsetOne": "Zestaw (kampania / zestaw)",
+      "adOne": "Reklama (kampania / zestaw / reklama)"
     }
   }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isLevel } from "@/lib/ads/report";
 import { AdsView } from "@/components/admin/ads-view";
 
 // Окремий вхід для команди: логін і пароль перевіряє proxy.ts, акаунт у застосунку не потрібен.
@@ -11,6 +12,7 @@ export default async function TrackerPage(props: PageProps<"/tracker">) {
     <AdsView
       basePath="/tracker"
       campaign={typeof params.campaign === "string" ? params.campaign : null}
+      level={isLevel(params.level) ? params.level : "campaign"}
     />
   );
 }

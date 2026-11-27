@@ -43,7 +43,12 @@ export async function proxy(request: NextRequest) {
   if (utmSource && !request.cookies.has(UTM_COOKIE)) {
     response.cookies.set(
       UTM_COOKIE,
-      packUtm(utmSource, cleanUtm(request.nextUrl.searchParams.get("utm_campaign"))),
+      packUtm({
+        source: utmSource,
+        campaign: cleanUtm(request.nextUrl.searchParams.get("utm_campaign")),
+        adset: cleanUtm(request.nextUrl.searchParams.get("utm_term")),
+        ad: cleanUtm(request.nextUrl.searchParams.get("utm_content")),
+      }),
       { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true },
     );
   }

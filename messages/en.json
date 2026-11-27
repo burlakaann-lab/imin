@@ -1474,15 +1474,15 @@
   "ads": {
     "title": "Ad tracker",
     "back": "Back to admin",
-    "hint": "We count people who came through links with a utm_campaign tag. You enter campaign spend by hand below.",
+    "hint": "We count people who came through links with a utm_campaign tag. The ad set comes from utm_term and the ad from utm_content. You enter spend by hand below.",
     "totals": "Totals",
     "campaigns": "Campaigns",
     "empty": "No data yet. Open the quiz through a link with utm_campaign.",
     "spendTitle": "Campaign spend",
-    "campaignField": "Campaign name (utm_campaign)",
+    "campaignField": "Name (utm_campaign; for an ad set “campaign / ad set”, for an ad “campaign / ad set / ad”)",
     "amountField": "Amount, zł",
     "save": "Save",
-    "spendHint": "Enter the total you spent in Meta on this campaign. A new number replaces the old one.",
+    "spendHint": "Enter what you spent in Meta on exactly this row. Campaign and ad set spend are not added together: enter it at the level where you want to see the price. A new number replaces the old one.",
     "funnel": "Quiz funnel",
     "allCampaigns": "All campaigns",
     "cols": {
@@ -1503,6 +1503,15 @@
       "mirror": "Summary",
       "offer": "Offer",
       "cta": "Clicked the offer button"
+    },
+    "level": {
+      "label": "Report level",
+      "campaign": "Campaigns",
+      "adset": "Ad sets",
+      "ad": "Ads",
+      "campaignOne": "Campaign",
+      "adsetOne": "Ad set (campaign / ad set)",
+      "adOne": "Ad (campaign / ad set / ad)"
     }
   }
 }
