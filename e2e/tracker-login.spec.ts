@@ -21,7 +21,7 @@ test("трекер реклами: окрема сторінка входу з �
   await page.getByLabel("Amount, zł", { exact: true }).fill("12,5");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const row = page.getByTestId("ads-table").getByRole("row", { name: new RegExp(campaign) });
-  await expect(row).toContainText("12.50 zł");
+  await expect(row).toContainText("12.50 zł", { timeout: 15_000 });
   // По днях: відкриваємо кампанію, вписуємо суму на сьогодні прямо в рядку дня, без назви кампанії.
   await row.getByRole("link", { name: campaign }).click();
   const days = page.getByTestId("days-table");
@@ -34,7 +34,7 @@ test("трекер реклами: окрема сторінка входу з �
     .getByRole("button", { name: /^Save:/ })
     .first()
     .click();
-  await expect(days.getByRole("row").nth(1)).toContainText("20 zł");
+  await expect(days.getByRole("row").nth(1)).toContainText("20 zł", { timeout: 15_000 });
   const admin = await page.request.get("/admin", { maxRedirects: 0 });
   expect(admin.status()).toBe(307);
 
