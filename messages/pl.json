@@ -1172,30 +1172,34 @@
       "sections": [
         {
           "title": "1. Kim jesteśmy",
-          "body": "Administratorem jest operator Imin (do uzupełnienia: nazwa firmy, adres, kontakt). Polityka opiera się na RODO (UE) 2016/679."
+          "body": "Administratorem jest operator Imin (do uzupełnienia: nazwa firmy, adres). Kontakt: support@imin.example (do uzupełnienia). Polityka jest zgodna z RODO (UE) 2016/679. Usługa działa pod adresem https://imin-lilac.vercel.app."
         },
         {
           "title": "2. Co zbieramy",
-          "body": "Dane konta (e-mail lub telefon), odpowiedzi w profilu, zdjęcia, prośby i wiadomości, status wydarzeń i płatności, ustawienia powiadomień oraz dane techniczne potrzebne do działania usługi."
+          "body": "Dane konta (e-mail lub telefon), odpowiedzi w profilu, zdjęcia, prośby i wiadomości, status wydarzeń i płatności, ustawienia powiadomień oraz dane techniczne potrzebne do działania usługi (np. pliki cookie, język i źródło reklamowe wejścia)."
         },
         {
-          "title": "3. Po co i na jakiej podstawie",
-          "body": "Aby świadczyć usługę (umowa), dbać o bezpieczeństwo i zapobiegać nadużyciom (uzasadniony interes), wysyłać powiadomienia, które włączasz (zgoda) oraz wypełniać obowiązki prawne."
+          "title": "3. Logowanie przez Google",
+          "body": "Jeśli wybierzesz logowanie przez Google, Google przekaże nam Twój adres e-mail, imię i nazwisko oraz zdjęcie profilowe. Nie otrzymujemy hasła i nie prosimy o dostęp do Gmaila, Dysku, kontaktów, kalendarza ani innych usług Google. Używamy tych danych wyłącznie do utworzenia konta Imin, zalogowania Cię i wstępnego uzupełnienia profilu, który możesz edytować. Nie sprzedajemy ich, nie używamy do reklam i nie udostępniamy nikomu poza dostawcami usług wymienionymi niżej. Możesz odłączyć Imin w dowolnym momencie na myaccount.google.com/permissions oraz usunąć konto w Ustawieniach."
         },
         {
-          "title": "4. Kto to widzi",
-          "body": "Inni użytkownicy widzą tylko publiczną kartę: imię, wiek, dzielnicę, zdjęcie, zainteresowania i języki. Nigdy daty urodzenia, e-maila ani telefonu. Dane przetwarzają dla nas dostawcy: hosting i baza (Supabase, Vercel) oraz płatności (Stripe)."
+          "title": "4. Po co i na jakiej podstawie",
+          "body": "Aby świadczyć usługę (umowa), dbać o bezpieczeństwo i zapobiegać nadużyciom (prawnie uzasadniony interes), mierzyć skuteczność reklam (zgoda, gdy jest wymagana), wysyłać włączone powiadomienia (zgoda) i spełniać obowiązki prawne."
         },
         {
-          "title": "5. Jak długo",
-          "body": "Dane przechowujemy, dopóki istnieje konto. Po jego usunięciu kasujemy dane, poza tymi, które prawo każe zachować, np. rejestrami płatności."
+          "title": "5. Kto to widzi",
+          "body": "Inni użytkownicy widzą tylko Twoją publiczną kartę: imię, wiek, dzielnicę, zdjęcie, zainteresowania i języki. Nigdy daty urodzenia, e-maila ani telefonu. Dane przetwarzają dla nas dostawcy: hosting i baza (Supabase, Vercel), płatności (Stripe), logowanie (Google) oraz pomiar reklam (Meta, tylko za Twoją zgodą)."
         },
         {
-          "title": "6. Twoje prawa",
-          "body": "W Ustawieniach możesz pobrać swoje dane i usunąć konto. Możesz też żądać sprostowania lub ograniczenia przetwarzania, sprzeciwić się mu albo złożyć skargę do Prezesa UODO."
+          "title": "6. Jak długo",
+          "body": "Przechowujemy dane, dopóki istnieje konto. Po jego usunięciu kasujemy dane, także te otrzymane od Google, poza tymi, które prawo każe zachować, np. dokumentami płatności."
         },
         {
-          "title": "7. Dzieci",
+          "title": "7. Twoje prawa",
+          "body": "W Ustawieniach możesz uzyskać dostęp do danych, pobrać je i usunąć konto. Możesz też żądać sprostowania lub ograniczenia przetwarzania, sprzeciwić się mu, wycofać zgodę albo złożyć skargę do UODO."
+        },
+        {
+          "title": "8. Dzieci",
           "body": "Imin jest tylko dla osób w wieku 18 lat i więcej."
         }
       ]
