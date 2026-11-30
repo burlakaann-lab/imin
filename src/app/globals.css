@@ -220,3 +220,13 @@ button[aria-busy="true"] {
     transform: none;
   }
 }
+
+.imin-spinner {
+  opacity: 0;
+  animation: imin-fade-in 150ms ease 250ms forwards;
+}
+@keyframes imin-fade-in {
+  to {
+    opacity: 1;
+  }
+}
