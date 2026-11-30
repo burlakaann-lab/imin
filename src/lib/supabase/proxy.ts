@@ -18,8 +18,9 @@ export async function updateSession(request: NextRequest) {
       },
     },
   );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims перевіряє підпис токена на місці й ходить у Supabase лише коли токен треба оновити.
+  // Повну перевірку користувача (getUser) робить layout один раз на запит.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
   return { response, user };
 }

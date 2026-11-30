@@ -7,6 +7,7 @@ import { APP_NAME } from "@/config/app";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { MetaPixel } from "@/components/meta-pixel";
+import { NavFeedback } from "@/components/nav-feedback";
 import { AppShell } from "@/components/app-shell";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getNavBadges, type NavBadges } from "@/lib/chat/inbox";
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ServiceWorkerRegister />
           <CookieBanner />
           <MetaPixel />
+          <NavFeedback />
           <AppShell unread={unread} badges={badges}>
             {children}
           </AppShell>

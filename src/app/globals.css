@@ -182,3 +182,41 @@ body {
     radial-gradient(42% 52% at 62% 42%, var(--w2), transparent 75%),
     radial-gradient(36% 44% at 82% 62%, var(--w3), transparent 75%);
 }
+
+/* Відгук на натискання: кнопка помітно «втискається», а під час запиту стає напівпрозорою. */
+button:not(:disabled),
+a[href],
+[role="tab"],
+summary {
+  transition:
+    transform 80ms ease,
+    opacity 120ms ease,
+    background-color 120ms ease;
+}
+button:not(:disabled):active,
+a[href]:active,
+[role="tab"]:active {
+  transform: scale(0.97);
+  opacity: 0.8;
+}
+button[aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+  pointer-events: none;
+}
+
+.imin-progress {
+  width: 8%;
+  animation: imin-progress 6s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes imin-progress {
+  to {
+    width: 92%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a[href]:active {
+    transform: none;
+  }
+}

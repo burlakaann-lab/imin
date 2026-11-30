@@ -18,8 +18,16 @@ const select = "border-border bg-surface rounded-xl border px-3 py-2 text-sm";
 
 export default async function EventsPage(props: PageProps<"/events">) {
   // Гості бачать лише платні події. Безкоштовні потребують акаунта (застава, спільноти).
-  const signedIn = Boolean(await getCurrentUser());
-  const profile = signedIn ? (await requireOnboarded()).profile : null;
+  const user = await getCurrentUser();
+  const signedIn = Boolean(user);
+  const store = await getEventsStore();
+  // Анкета, події й мої записи не залежать одне від одного, тому вантажимо разом.
+  const [onboarded, allEvents, attendance] = await Promise.all([
+    signedIn ? requireOnboarded() : null,
+    store.listEvents(),
+    user ? store.listUserAttendees(user.id) : [],
+  ]);
+  const profile = onboarded?.profile ?? null;
   const params = await props.searchParams;
   const pick = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
   const activity = pick("activity");
@@ -37,25 +45,19 @@ export default async function EventsPage(props: PageProps<"/events">) {
   const ot = await getTranslations("onboarding");
   const locale = await getLocale();
   const languageNames = new Intl.DisplayNames([locale], { type: "language" });
-  const store = await getEventsStore();
   const now = nowMs();
-  const visible = (await store.listEvents()).filter(
-    (e) => e.status === "published" && (signedIn || !isFree(e)),
-  );
+  const visible = allEvents.filter((e) => e.status === "published" && (signedIn || !isFree(e)));
   const all = visible.filter((e) => new Date(e.startsAt).getTime() > now);
 
   const mine = new Set((profile?.activities ?? []).map((a) => a.key));
-  const user = signedIn ? await getCurrentUser() : null;
   const myAttendance = new Map(
-    user
-      ? (await store.listUserAttendees(user.id))
-          .filter((a) => a.status === "joined" || a.status === "attended")
-          .map((a) => [a.eventId, a.status] as const)
-      : [],
+    attendance
+      .filter((a) => a.status === "joined" || a.status === "attended")
+      .map((a) => [a.eventId, a.status] as const),
   );
-  const mineList = view === "mine" ? await myEvents() : [];
-  async function myEvents() {
-    const published = (await store.listEvents()).filter((e) => e.status === "published");
+  const mineList = view === "mine" ? myEvents() : [];
+  function myEvents() {
+    const published = allEvents.filter((e) => e.status === "published");
     return published
       .filter((e) => myAttendance.has(e.id) || e.hostId === user?.id)
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
