@@ -56,7 +56,7 @@ function NavBadge({ count, floating = false }: { count: number; floating?: boole
       data-testid="nav-badge"
       aria-label={t("unread", { count })}
       className={`rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-bold text-white ${
-        floating ? "absolute top-0 right-1 min-w-4" : "ml-auto min-w-5"
+        floating ? "absolute top-1 right-2 min-w-4" : "ml-auto min-w-5"
       }`}
     >
       {count > 9 ? "9+" : count}
@@ -175,39 +175,43 @@ export function AppShell({
 
       <nav
         aria-label={t("nav.main")}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden"
       >
-        <div className="bg-fill pointer-events-auto flex items-center gap-0.5 rounded-full p-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.4)]">
-          {NAV_ITEMS.filter((item) => item.key !== "discover").map(({ href, key, icon: Icon }) => {
-            const active = isActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-label={t(`nav.${key}`)}
-                aria-current={active ? "page" : undefined}
-                className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all ${
-                  active ? "bg-ink text-bg px-4" : "text-body min-w-12 px-2"
-                }`}
-              >
-                <Icon className="size-5" aria-hidden />
-                {active && <span>{t(`nav.${key}`)}</span>}
-                <NavBadge count={badgeOf(key)} floating />
-              </Link>
-            );
-          })}
+        <div className="mx-auto flex w-full max-w-md items-center gap-2">
+          {/* Широка панель: кожен пункт займає рівну частку, з іконкою й підписом. */}
+          <div className="bg-fill pointer-events-auto flex flex-1 items-center gap-1 rounded-full p-1.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.4)]">
+            {NAV_ITEMS.filter((item) => item.key !== "discover").map(
+              ({ href, key, icon: Icon }) => {
+                const active = isActive(pathname, href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] leading-none font-semibold transition-colors min-[380px]:text-[11px] ${
+                      active ? "bg-ink text-bg" : "text-body"
+                    }`}
+                  >
+                    <Icon className="size-[1.4rem]" aria-hidden />
+                    <span className="max-w-full truncate">{t(`nav.${key}`)}</span>
+                    <NavBadge count={badgeOf(key)} floating />
+                  </Link>
+                );
+              },
+            )}
+          </div>
+          {/* Кругла кнопка зі зірочками веде до підбору людей (метчів). */}
+          <Link
+            href="/discover"
+            aria-label={t("nav.discover")}
+            aria-current={isActive(pathname, "/discover") ? "page" : undefined}
+            className={`pointer-events-auto flex size-[4.25rem] shrink-0 items-center justify-center rounded-full shadow-[0_10px_24px_-10px_rgba(217,72,43,0.7)] transition-transform active:scale-95 ${
+              isActive(pathname, "/discover") ? "bg-ink text-bg" : "bg-primary text-primary-ink"
+            }`}
+          >
+            <Sparkles className="size-7" aria-hidden />
+          </Link>
         </div>
-        {/* Кругла кнопка зі зірочками веде до підбору людей (метчів). */}
-        <Link
-          href="/discover"
-          aria-label={t("nav.discover")}
-          aria-current={isActive(pathname, "/discover") ? "page" : undefined}
-          className={`pointer-events-auto flex size-[3.75rem] shrink-0 items-center justify-center rounded-full shadow-[0_10px_24px_-10px_rgba(217,72,43,0.7)] transition-transform active:scale-95 ${
-            isActive(pathname, "/discover") ? "bg-ink text-bg" : "bg-primary text-primary-ink"
-          }`}
-        >
-          <Sparkles className="size-6" aria-hidden />
-        </Link>
       </nav>
     </div>
   );

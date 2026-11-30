@@ -2,7 +2,10 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, CalendarDays, MapPin, Sparkles } from "lucide-react";
 import { InstallPrompt } from "@/components/install-prompt";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { requiredStepsDone } from "@/lib/profile/steps";
+import { getStore } from "@/lib/profile/store";
 import { nowMs } from "@/lib/events/clock";
 import { formatWarsaw } from "@/lib/events/time";
 import { getEventsStore } from "@/lib/events/store";
@@ -20,6 +23,8 @@ export default async function Home() {
   let left = 200;
   let upcoming: Awaited<ReturnType<Awaited<ReturnType<typeof getEventsStore>>["listEvents"]>> = [];
   if (user) {
+    // Без заповненої анкети жоден розділ не відкриється, тож одразу показуємо анкету.
+    if (!requiredStepsDone(await (await getStore()).get(user.id))) redirect("/onboarding");
     const plans = await getPlansStore();
     premium = effectivePlan(await plans.getAccount(user.id)) === "premium";
     left = founderSpotsLeft(await plans.registeredCount());

@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { ensureUser } from "./helpers";
+import { ensureUser, seedProfile } from "./helpers";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 async function login(page: import("@playwright/test").Page, email: string) {
   await ensureUser(email);
+  await seedProfile(email);
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("password123");

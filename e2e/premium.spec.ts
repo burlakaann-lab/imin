@@ -1,6 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { seedProfile } from "./helpers";
 
 const stamp = Date.now();
 const email = `prem${stamp}@example.com`;
@@ -13,6 +14,7 @@ test.beforeAll(async () => {
   for (const f of ["mock-plans.json", "mock-events.json"])
     await rm(path.join(dir, f), { force: true });
   void id;
+  await seedProfile(email);
 });
 
 test("Premium: картка, підписка, скасування з доступом до кінця періоду", async ({ page }) => {
