@@ -82,7 +82,7 @@ export default async function SettingsPage() {
         {tn("settings.link")}
       </Link>
 
-      {!user.phone && (
+      {!user.phone && (mockAuthEnabled || process.env.NEXT_PUBLIC_PHONE_AUTH === "true") && (
         <section className="bg-surface border-border flex flex-col gap-3 rounded-2xl border p-5">
           <h2 className="font-display text-lg font-bold">{t("addPhone")}</h2>
           <p className="text-muted text-sm">{t("addPhoneHint")}</p>

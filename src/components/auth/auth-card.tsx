@@ -11,7 +11,7 @@ type Props = { mode: "signin" | "signup"; next: string; error?: string; devMode:
 
 function GoogleLogo() {
   return (
-    <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
+    <svg viewBox="0 0 48 48" className="size-[1.4rem]" aria-hidden>
       <path
         fill="#EA4335"
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -35,6 +35,8 @@ function GoogleLogo() {
 export function AuthCard({ mode, next, error, devMode }: Props) {
   const t = useTranslations("auth");
   const [method, setMethod] = useState<"email" | "phone">("email");
+  // Вхід за телефоном лише в тестовому режимі, поки не підключено SMS (NEXT_PUBLIC_PHONE_AUTH=true).
+  const phoneEnabled = devMode || process.env.NEXT_PUBLIC_PHONE_AUTH === "true";
 
   return (
     <div className="bg-surface border-border mx-auto flex w-full max-w-md flex-col gap-5 rounded-3xl border p-6">
@@ -59,7 +61,7 @@ export function AuthCard({ mode, next, error, devMode }: Props) {
         <input type="hidden" name="next" value={next} />
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#747775] bg-white px-5 py-3 text-base font-semibold text-[#1f1f1f]"
+          className="flex w-full items-center justify-center gap-3 rounded-full border border-[#dadce0] bg-white px-5 py-3.5 text-base font-semibold text-[#1f1f1f] shadow-[0_1px_2px_rgba(60,64,67,0.25),0_1px_3px_1px_rgba(60,64,67,0.12)] transition hover:bg-[#f8f9fa] hover:shadow-[0_1px_3px_rgba(60,64,67,0.3),0_4px_8px_3px_rgba(60,64,67,0.15)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] active:scale-[0.99]"
         >
           <GoogleLogo />
           {t("google")}
@@ -72,24 +74,26 @@ export function AuthCard({ mode, next, error, devMode }: Props) {
         <span className="bg-border h-px flex-1" />
       </div>
 
-      <div role="tablist" className="bg-bg grid grid-cols-2 gap-1 rounded-xl p-1">
-        {(["email", "phone"] as const).map((item) => (
-          <button
-            key={item}
-            role="tab"
-            type="button"
-            aria-selected={method === item}
-            onClick={() => setMethod(item)}
-            className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-              method === item ? "bg-surface text-ink" : "text-muted"
-            }`}
-          >
-            {t(`tabs.${item}`)}
-          </button>
-        ))}
-      </div>
+      {phoneEnabled && (
+        <div role="tablist" className="bg-bg grid grid-cols-2 gap-1 rounded-xl p-1">
+          {(["email", "phone"] as const).map((item) => (
+            <button
+              key={item}
+              role="tab"
+              type="button"
+              aria-selected={method === item}
+              onClick={() => setMethod(item)}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+                method === item ? "bg-surface text-ink" : "text-muted"
+              }`}
+            >
+              {t(`tabs.${item}`)}
+            </button>
+          ))}
+        </div>
+      )}
 
-      {method === "email" ? (
+      {method === "email" || !phoneEnabled ? (
         <EmailForm mode={mode} next={next} />
       ) : (
         <PhoneForm mode="login" next={next} />
