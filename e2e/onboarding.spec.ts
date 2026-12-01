@@ -56,7 +56,9 @@ test("нова людина проходить обовʼязкові кроки
   await page.getByLabel("Search languages").fill("polish");
   await page.getByRole("button", { name: /^Polish/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Your situation" })).toBeVisible();
+  // Обовʼязкові кроки йдуть підряд: після мов одразу питання про те, що шукаєш.
+  await expect(page.getByRole("heading", { name: "What are you looking for" })).toBeVisible();
+  await expect(page.getByText("Step 4 of 6", { exact: false })).toBeVisible();
 
   // Перезавантаження: анкета продовжується з першого незаповненого обовʼязкового кроку.
   await page.goto("/onboarding");
@@ -80,19 +82,13 @@ test("нова людина проходить обовʼязкові кроки
   await expect(page.getByText("Your level in sports")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
 
-  // Крок 7 необовʼязковий: пропускаємо
-  await expect(page.getByRole("heading", { name: "Conversation topics" })).toBeVisible();
-  await page.getByRole("button", { name: "Skip" }).click();
-
   // Крок 8
   await expect(page.getByRole("heading", { name: "When are you free" })).toBeVisible();
   await page.getByRole("button", { name: "Weekdays, Evening" }).click();
   await page.getByRole("button", { name: "Weekly" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Format" })).toBeVisible();
 
-  // Обовʼязкові кроки готові: з'являється вихід у профіль, і розділи відкриті.
-  await page.getByRole("link", { name: "Save and finish later" }).click();
+  // Останній обовʼязковий крок: кнопка «Finish» веде одразу в профіль, решта анкети чекає на потім.
+  await page.getByRole("button", { name: "Finish" }).click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole("heading", { name: "Anna" })).toBeVisible();
   await expect(page.getByText("You appear in matches.")).toBeVisible();

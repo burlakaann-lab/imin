@@ -80,6 +80,13 @@ const PAYLOAD: Record<number, (p: ProfileData) => Record<string, unknown>> = {
   13: (p) => ({ about: p.about ?? "", idealEvening: p.idealEvening ?? "" }),
 };
 
+/** Порядок екранів: спершу обовʼязкові кроки, потім необовʼязкові. Так нова людина проходить лише шість екранів. */
+const OPTIONAL_STEPS = Array.from({ length: STEP_COUNT }, (_, i) => i + 1).filter(
+  (s) => !REQUIRED_STEPS.includes(s),
+);
+const FLOW: readonly number[] = [...REQUIRED_STEPS, ...OPTIONAL_STEPS];
+const LAST_REQUIRED = REQUIRED_STEPS[REQUIRED_STEPS.length - 1];
+
 function canSubmit(step: number, draft: ProfileData) {
   if (step === 12 || step === 13) return true;
   return isStepComplete(step, draft);
@@ -109,6 +116,13 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
   }, [initial]);
 
   const required = REQUIRED_STEPS.includes(step);
+  const position = FLOW.indexOf(step);
+  const previous = FLOW[position - 1];
+  const following = FLOW[position + 1];
+  // Лічильник: «Крок 3 з 6» для обовʼязкових і окремий відлік для додаткових.
+  const counter = required
+    ? { step: position + 1, total: REQUIRED_STEPS.length }
+    : { step: position + 1 - REQUIRED_STEPS.length, total: OPTIONAL_STEPS.length };
   const Body = BODIES[step];
   const update = (patch: Partial<ProfileData>) => setDraft((d) => ({ ...d, ...patch }));
 
@@ -131,10 +145,11 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
       // Власні події для реклами: профіль уже потрапляє в підбір, і остання кнопка анкети.
       if (!requiredStepsDone(draft) && requiredStepsDone(result.profile))
         trackPixelCustom("ProfileReady");
-      if (step === STEP_COUNT) {
-        trackPixelCustom("OnboardingComplete");
+      if (step === STEP_COUNT) trackPixelCustom("OnboardingComplete");
+      // Після останнього обовʼязкового кроку веде в профіль, решту людина дозаповнює пізніше.
+      if (step === STEP_COUNT || step === LAST_REQUIRED || following === undefined)
         router.push("/me");
-      } else go(step + 1);
+      else go(following);
     });
   }
 
@@ -147,7 +162,7 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
         />
         <div className="min-w-0">
           <p className="text-muted text-xs font-semibold tracking-wide uppercase">
-            {t("stepOf", { step, total: STEP_COUNT })}
+            {t("stepOf", counter)}
             {required ? ` · ${t("requiredBadge")}` : ` · ${t("optionalBadge")}`}
           </p>
           <h1 className="font-display text-2xl leading-tight font-extrabold">
@@ -181,10 +196,10 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
       )}
 
       <div className="flex items-center gap-3">
-        {step > 1 && (
+        {previous !== undefined && (
           <button
             type="button"
-            onClick={() => go(step - 1)}
+            onClick={() => go(previous)}
             className="border-border bg-surface flex items-center gap-1.5 rounded-xl border px-4 py-3 text-sm font-semibold"
           >
             <ArrowLeft className="size-4" aria-hidden />
@@ -197,12 +212,12 @@ export function Wizard({ initial, startStep }: { initial: ProfileData; startStep
           disabled={pending || !canSubmit(step, draft)}
           className="bg-primary text-primary-ink flex-1 rounded-xl px-5 py-3 text-base font-semibold disabled:opacity-50"
         >
-          {step === STEP_COUNT ? t("finish") : t("next")}
+          {step === STEP_COUNT || step === LAST_REQUIRED ? t("finish") : t("next")}
         </button>
-        {!required && step < STEP_COUNT && (
+        {!required && following !== undefined && (
           <button
             type="button"
-            onClick={() => go(step + 1)}
+            onClick={() => go(following)}
             className="text-muted px-2 text-sm font-semibold underline"
           >
             {t("skip")}
