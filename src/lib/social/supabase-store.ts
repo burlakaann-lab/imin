@@ -1,3 +1,4 @@
+import { hiddenDemoIds } from "@/lib/demo";
 import { loadProfile } from "@/lib/profile/supabase-store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -59,11 +60,14 @@ export function supabaseSocialStore(): SocialStore {
         .not("district", "is", null)
         .limit(500);
       fail("candidates", error);
+      const hidden = await hiddenDemoIds();
       return Promise.all(
-        (data ?? []).map(async ({ id }) => ({
-          id: id as string,
-          profile: await loadProfile(admin, id as string),
-        })),
+        (data ?? [])
+          .filter(({ id }) => !hidden.has(id as string))
+          .map(async ({ id }) => ({
+            id: id as string,
+            profile: await loadProfile(admin, id as string),
+          })),
       );
     },
     async profileOf(id) {

@@ -1,3 +1,4 @@
+import { hiddenDemoIds } from "@/lib/demo";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CommunitiesStore } from "./store";
 import type { Community, CommunityMessage, Member } from "./types";
@@ -83,7 +84,8 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
         .select("*")
         .eq("community_id", communityId);
       fail("members", error);
-      return (data ?? []).map(toMember);
+      const hidden = await hiddenDemoIds();
+      return (data ?? []).filter((r) => !hidden.has(r.user_id as string)).map(toMember);
     },
     async userMemberships(userId) {
       const { data, error } = await db()
@@ -94,10 +96,11 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
       return (data ?? []).map(toMember);
     },
     async memberCounts() {
-      const { data, error } = await db().from("community_members").select("community_id");
+      const { data, error } = await db().from("community_members").select("community_id, user_id");
       fail("counts", error);
+      const hidden = await hiddenDemoIds();
       const counts: Record<string, number> = {};
-      for (const r of data ?? [])
+      for (const r of (data ?? []).filter((r) => !hidden.has(r.user_id as string)))
         counts[r.community_id as string] = (counts[r.community_id as string] ?? 0) + 1;
       return counts;
     },
@@ -124,7 +127,8 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
         .eq("community_id", communityId)
         .order("created_at");
       fail("messages", error);
-      return (data ?? []).map(toMessage);
+      const hidden = await hiddenDemoIds();
+      return (data ?? []).filter((r) => !hidden.has(r.sender_id as string)).map(toMessage);
     },
     async recentMessages(communityIds, limit) {
       if (!communityIds.length) return [];
@@ -135,7 +139,8 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
         .order("created_at", { ascending: false })
         .limit(limit);
       fail("recent messages", error);
-      return (data ?? []).map(toMessage);
+      const hidden = await hiddenDemoIds();
+      return (data ?? []).filter((r) => !hidden.has(r.sender_id as string)).map(toMessage);
     },
     async getMessage(id) {
       const { data } = await db().from("community_messages").select("*").eq("id", id).maybeSingle();

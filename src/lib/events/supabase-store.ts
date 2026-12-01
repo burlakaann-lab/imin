@@ -1,3 +1,4 @@
+import { hiddenDemoIds } from "@/lib/demo";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CardOnFile } from "@/lib/payments/provider";
 import type { EventImage, EventsStore } from "./store";
@@ -86,14 +87,15 @@ export function supabaseEventsStore(): EventsStore {
       ]);
       const venueOf = new Map((venues.data ?? []).map((v) => [v.event_id as string, v as Row]));
       const codeOf = new Map((codes.data ?? []).map((c) => [c.event_id as string, c as Row]));
-      return (data ?? []).map((e) =>
-        toEvent(e, venueOf.get(e.id as string), codeOf.get(e.id as string)),
-      );
+      const hidden = await hiddenDemoIds();
+      return (data ?? [])
+        .filter((e) => !hidden.has(e.host_id as string))
+        .map((e) => toEvent(e, venueOf.get(e.id as string), codeOf.get(e.id as string)));
     },
     async getEvent(id) {
       const admin = db();
       const { data } = await admin.from("events").select("*").eq("id", id).maybeSingle();
-      if (!data) return null;
+      if (!data || (await hiddenDemoIds()).has(data.host_id as string)) return null;
       const [venue, code] = await Promise.all([
         admin.from("event_venues").select("*").eq("event_id", id).maybeSingle(),
         admin.from("event_secrets").select("*").eq("event_id", id).maybeSingle(),
@@ -185,9 +187,10 @@ export function supabaseEventsStore(): EventsStore {
       ]);
       const venueOf = new Map((venues.data ?? []).map((v) => [v.event_id as string, v as Row]));
       const codeOf = new Map((codes.data ?? []).map((c) => [c.event_id as string, c as Row]));
-      return (data ?? []).map((e) =>
-        toEvent(e, venueOf.get(e.id as string), codeOf.get(e.id as string)),
-      );
+      const hidden = await hiddenDemoIds();
+      return (data ?? [])
+        .filter((e) => !hidden.has(e.host_id as string))
+        .map((e) => toEvent(e, venueOf.get(e.id as string), codeOf.get(e.id as string)));
     },
     async listAttendeesForEvents(eventIds) {
       if (!eventIds.length) return [];
