@@ -15,11 +15,11 @@ const ev = (session: string, step: string, campaign: string | null = "c1", sourc
 describe("звіт по рекламі", () => {
   const events = [
     ev("a", "intro"),
-    ev("a", "q:time", null, null as unknown as string),
+    ev("a", "q:wanted", null, null as unknown as string),
     ev("a", "offer", null, null as unknown as string),
     ev("a", "cta", null, null as unknown as string),
     ev("b", "intro"),
-    ev("b", "q:time", null, null as unknown as string),
+    ev("b", "q:wanted", null, null as unknown as string),
     ev("c", "intro", "c2"),
     ev("d", "intro", null, null as unknown as string), // органіка без мітки
   ];
@@ -54,7 +54,7 @@ describe("звіт по рекламі", () => {
   it("воронка квізу: скільки дійшло до кожного кроку", () => {
     const f = funnel(events, "c1");
     expect(f.find((s) => s.step === "intro")).toMatchObject({ count: 2, share: 1 });
-    expect(f.find((s) => s.step === "q:time")).toMatchObject({ count: 2, share: 1 });
+    expect(f.find((s) => s.step === "q:wanted")).toMatchObject({ count: 2, share: 1 });
     expect(f.find((s) => s.step === "cta")).toMatchObject({ count: 1, share: 0.5 });
     expect(funnel(events, null).find((s) => s.step === "intro")!.count).toBe(3);
   });

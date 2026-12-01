@@ -114,7 +114,7 @@ export function QuizFunnel({
   };
 
   const total = QUIZ.length;
-  // На картках-фактах лишається номер останнього питання, а повні 9 із 9 лише в підсумку.
+  // На картках-фактах лишається номер останнього питання, а повна шкала лише в підсумку.
   const lastQuestion = STEPS.slice(0, position + 1)
     .reverse()
     .find((x): x is Extract<Step, { kind: "question" }> => x.kind === "question");

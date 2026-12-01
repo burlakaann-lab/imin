@@ -6,29 +6,23 @@ export type QuizQuestion = {
 };
 
 export const QUIZ: readonly QuizQuestion[] = [
-  { id: "time", type: "single", options: ["m3", "m12", "y3", "y3plus"] },
   { id: "wanted", type: "single", options: ["often", "sometimes", "rare", "never"] },
-  { id: "result", type: "single", options: ["home", "alone", "cancel", "found"] },
+  { id: "coffee", type: "single", options: ["zero", "few", "some", "many"] },
   {
     id: "blockers",
     type: "multi",
     options: ["time", "nobody", "shy", "events", "trust", "language"],
   },
-  { id: "coffee", type: "single", options: ["zero", "few", "some", "many"] },
-  { id: "match", type: "single", options: ["very", "rather", "dontcare"] },
   {
     id: "interests",
     type: "multi",
     options: ["sport", "language", "coffee", "games", "workshop", "concert", "walk"],
   },
-  { id: "group", type: "single", options: ["one", "small", "big"] },
-  { id: "safety", type: "multi", options: ["verified", "public", "reviews", "women"] },
 ] as const;
 
 /** Після яких питань (за id) показуємо «дзеркальну» картку з фактом. */
 export const INSIGHT_AFTER: Record<string, "survey" | "plan"> = {
   wanted: "survey",
-  coffee: "plan",
 };
 
 /** Скільки вечорів на місяць людина лишалась без компанії, за відповіддю на питання «wanted». */
