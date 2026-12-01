@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getEventsStore } from "@/lib/events/store";
 import { formatWarsaw } from "@/lib/events/time";
 import { cancelPremiumAction } from "@/lib/plans/actions";
+import { premiumPurchaseEnabled } from "@/lib/plans/purchase";
 import { premiumViaStripe } from "@/lib/plans/stripe-premium";
 import { effectivePlan, founderSpotsLeft } from "@/lib/plans/rules";
 import { getPlansStore } from "@/lib/plans/store";
@@ -95,7 +96,12 @@ export default async function PremiumPage(props: PageProps<"/premium">) {
           ))}
         </ul>
         {subscription?.status !== "active" && (
-          <PremiumPanel hasCard={hasCard} checkout={premiumViaStripe()} />
+          <PremiumPanel
+            hasCard={hasCard}
+            checkout={premiumViaStripe()}
+            purchasable={premiumPurchaseEnabled()}
+            hasPremium={active}
+          />
         )}
         <p className="text-xs text-white/50">{t("footer")}</p>
       </section>

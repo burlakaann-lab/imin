@@ -11,6 +11,8 @@ import { getStore } from "@/lib/profile/store";
 import { requiredStepsDone } from "@/lib/profile/steps";
 import { FOUNDERS, PREMIUM_PERIODS, type PremiumPeriod } from "@/config/plans";
 import { siteUrl } from "@/lib/site-url";
+import { premiumPurchaseEnabled } from "./purchase";
+import { effectivePlan } from "./rules";
 import { claimFounderFor, planDeps } from "./index";
 import {
   cancelStripeSubscription,
@@ -27,10 +29,21 @@ async function me() {
   return user;
 }
 
+/** Поки покупка закрита: тим, у кого Premium уже є (акція), кажемо про це, іншим що платна версія скоро. */
+async function purchaseClosedError(
+  userId: string,
+): Promise<"alreadyPremium" | "unavailable" | null> {
+  if (premiumPurchaseEnabled()) return null;
+  const account = await (await getPlansStore()).getAccount(userId);
+  return effectivePlan(account) === "premium" ? "alreadyPremium" : "unavailable";
+}
+
 export async function startPremiumAction(
   period: PremiumPeriod = "month",
-): Promise<StartResult | { ok: false; error: "notVerified" }> {
+): Promise<StartResult | { ok: false; error: "notVerified" | "unavailable" | "alreadyPremium" }> {
   const user = await me();
+  const closed = await purchaseClosedError(user.id);
+  if (closed) return { ok: false, error: closed };
   if (!isVerified(user)) return { ok: false, error: "notVerified" };
   // Дія викликається з браузера, тож період перевіряємо тут.
   const safePeriod: PremiumPeriod = period in PREMIUM_PERIODS ? period : "month";
@@ -49,8 +62,13 @@ export async function startPremiumAction(
 /** Оплата Premium на сторінці Stripe Checkout. Повертає адресу, куди треба перейти. */
 export async function startPremiumCheckoutAction(
   period: PremiumPeriod = "month",
-): Promise<{ ok: true; url: string } | { ok: false; error: "notVerified" | "failed" | "already" }> {
+): Promise<
+  | { ok: true; url: string }
+  | { ok: false; error: "notVerified" | "failed" | "already" | "unavailable" | "alreadyPremium" }
+> {
   const user = await me();
+  const closed = await purchaseClosedError(user.id);
+  if (closed) return { ok: false, error: closed };
   if (!isVerified(user)) return { ok: false, error: "notVerified" };
   if (!premiumViaStripe()) return { ok: false, error: "failed" };
   const safePeriod: PremiumPeriod = period in PREMIUM_PERIODS ? period : "month";

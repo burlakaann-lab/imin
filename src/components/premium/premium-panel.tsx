@@ -18,7 +18,17 @@ import {
 } from "@/lib/plans/actions";
 
 /** Вибір тарифу (місяць, квартал, рік) і оплата. Стоїть на темному тлі пейволу. */
-export function PremiumPanel({ hasCard, checkout }: { hasCard: boolean; checkout: boolean }) {
+export function PremiumPanel({
+  hasCard,
+  checkout,
+  purchasable,
+  hasPremium,
+}: {
+  hasCard: boolean;
+  checkout: boolean;
+  purchasable: boolean;
+  hasPremium: boolean;
+}) {
   const t = useTranslations("premium");
   const router = useRouter();
   const [period, setPeriod] = useState<PremiumPeriod>("quarter");
@@ -61,6 +71,11 @@ export function PremiumPanel({ hasCard, checkout }: { hasCard: boolean; checkout
 
   return (
     <div className="flex flex-col gap-4">
+      {!purchasable && hasPremium && (
+        <p role="status" className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium">
+          {t("alreadyHave")}
+        </p>
+      )}
       <h2 className="font-display text-lg font-bold">{t("plansTitle")}</h2>
       <div role="radiogroup" aria-label={t("plansTitle")} className="flex flex-col gap-3">
         {PREMIUM_PERIOD_KEYS.map((key) => {
@@ -120,7 +135,18 @@ export function PremiumPanel({ hasCard, checkout }: { hasCard: boolean; checkout
         })}
       </div>
 
-      {checkout ? (
+      {!purchasable && hasPremium ? null : !purchasable ? (
+        <>
+          <button
+            type="button"
+            disabled
+            className="bg-primary text-primary-ink rounded-xl px-5 py-3.5 text-base font-bold opacity-50"
+          >
+            {t("soonButton")}
+          </button>
+          <p className="text-center text-sm text-white/70">{t("soon")}</p>
+        </>
+      ) : checkout ? (
         <button
           type="button"
           disabled={pending}
@@ -161,7 +187,7 @@ export function PremiumPanel({ hasCard, checkout }: { hasCard: boolean; checkout
           {t("subscribe", { price })}
         </button>
       )}
-      <p className="text-center text-xs text-white/50">
+      <p className={`text-center text-xs text-white/50 ${purchasable ? "" : "hidden"}`}>
         {t("renewNote", { period: t(`plans.${period}.renew`) })}
         {checkout && ` ${t("checkoutNote")}`}
       </p>
