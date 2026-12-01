@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getEventsStore } from "@/lib/events/store";
 import { formatWarsaw } from "@/lib/events/time";
 import { cancelPremiumAction } from "@/lib/plans/actions";
+import { premiumViaStripe } from "@/lib/plans/stripe-premium";
 import { effectivePlan, founderSpotsLeft } from "@/lib/plans/rules";
 import { getPlansStore } from "@/lib/plans/store";
 import { ClaimOffer } from "@/components/premium/claim-offer";
@@ -14,10 +15,11 @@ import { offerState } from "@/lib/plans/offer";
 import { getStore } from "@/lib/profile/store";
 import { redirect } from "next/navigation";
 
-export default async function PremiumPage() {
+export default async function PremiumPage(props: PageProps<"/premium">) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/premium");
   const t = await getTranslations("premium");
+  const justPaid = (await props.searchParams).checkout === "success";
   const locale = await getLocale();
   const plans = await getPlansStore();
   const [account, subscription, founders] = await Promise.all([
@@ -43,6 +45,11 @@ export default async function PremiumPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      {justPaid && !active && (
+        <p role="status" className="bg-mint text-mint-ink rounded-xl px-4 py-3 text-sm font-medium">
+          {t("processing")}
+        </p>
+      )}
       {offer.status === "available" && <ClaimOffer months={FOUNDERS.premiumMonths} />}
       {account.founderNo !== null && (
         <p
@@ -87,7 +94,9 @@ export default async function PremiumPage() {
             </li>
           ))}
         </ul>
-        {subscription?.status !== "active" && <PremiumPanel hasCard={hasCard} />}
+        {subscription?.status !== "active" && (
+          <PremiumPanel hasCard={hasCard} checkout={premiumViaStripe()} />
+        )}
         <p className="text-xs text-white/50">{t("footer")}</p>
       </section>
 

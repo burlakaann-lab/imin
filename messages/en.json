@@ -879,7 +879,8 @@
       "cardRequired": "Add a card first.",
       "cardDeclined": "The card was declined.",
       "already": "Premium is already active.",
-      "notVerified": "Confirm your contact details first."
+      "notVerified": "Confirm your contact details first.",
+      "failed": "Couldn’t start the payment. Try again."
     },
     "tagline": "Find the right people for any plan, faster.",
     "monthly": "Monthly",
@@ -922,7 +923,10 @@
       "best": "Best value",
       "total": "{price} zł"
     },
-    "renewNote": "The subscription renews {period}. Cancel any time."
+    "renewNote": "The subscription renews {period}. Cancel any time.",
+    "checkout": "Continue to payment · {price} zł",
+    "checkoutNote": "Payment is on Stripe’s secure page, we never see your card details.",
+    "processing": "Thank you! Payment received, Premium turns on in a few seconds. Refresh the page."
   },
   "notifications": {
     "title": "Notifications",

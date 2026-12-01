@@ -10,7 +10,14 @@ import { isVerified } from "@/lib/social/verified";
 import { getStore } from "@/lib/profile/store";
 import { requiredStepsDone } from "@/lib/profile/steps";
 import { FOUNDERS, PREMIUM_PERIODS, type PremiumPeriod } from "@/config/plans";
+import { siteUrl } from "@/lib/site-url";
 import { claimFounderFor, planDeps } from "./index";
+import {
+  cancelStripeSubscription,
+  createPremiumCheckout,
+  premiumViaStripe,
+} from "./stripe-premium";
+import { getPlansStore } from "./store";
 import { cancelPremium, startPremium, type StartResult } from "./service";
 
 async function me() {
@@ -39,9 +46,42 @@ export async function startPremiumAction(
   return result;
 }
 
+/** Оплата Premium на сторінці Stripe Checkout. Повертає адресу, куди треба перейти. */
+export async function startPremiumCheckoutAction(
+  period: PremiumPeriod = "month",
+): Promise<{ ok: true; url: string } | { ok: false; error: "notVerified" | "failed" | "already" }> {
+  const user = await me();
+  if (!isVerified(user)) return { ok: false, error: "notVerified" };
+  if (!premiumViaStripe()) return { ok: false, error: "failed" };
+  const safePeriod: PremiumPeriod = period in PREMIUM_PERIODS ? period : "month";
+  const plans = await getPlansStore();
+  const existing = await plans.getSubscription(user.id);
+  if (existing?.status === "active") return { ok: false, error: "already" };
+  try {
+    const url = await createPremiumCheckout({
+      userId: user.id,
+      email: user.email,
+      period: safePeriod,
+      origin: await siteUrl(),
+      premiumUntil: (await plans.getAccount(user.id)).premiumUntil,
+    });
+    return { ok: true, url };
+  } catch {
+    return { ok: false, error: "failed" };
+  }
+}
+
 export async function cancelPremiumAction() {
   const user = await me();
-  await cancelPremium(await planDeps(), user.id);
+  const plans = await getPlansStore();
+  const sub = await plans.getSubscription(user.id);
+  // Підписка зі Stripe скасовується там: вебхук підтвердить, а ми одразу показуємо статус.
+  if (sub?.status === "active" && sub.providerRef?.startsWith("sub_")) {
+    await cancelStripeSubscription(sub.providerRef);
+    await plans.saveSubscription({ ...sub, status: "cancelled" });
+  } else {
+    await cancelPremium(await planDeps(), user.id);
+  }
   revalidatePath("/premium");
 }
 

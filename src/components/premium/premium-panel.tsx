@@ -11,10 +11,14 @@ import {
   periodSavingPercent,
   type PremiumPeriod,
 } from "@/config/plans";
-import { saveTestCardForPremiumAction, startPremiumAction } from "@/lib/plans/actions";
+import {
+  saveTestCardForPremiumAction,
+  startPremiumAction,
+  startPremiumCheckoutAction,
+} from "@/lib/plans/actions";
 
 /** Вибір тарифу (місяць, квартал, рік) і оплата. Стоїть на темному тлі пейволу. */
-export function PremiumPanel({ hasCard }: { hasCard: boolean }) {
+export function PremiumPanel({ hasCard, checkout }: { hasCard: boolean; checkout: boolean }) {
   const t = useTranslations("premium");
   const router = useRouter();
   const [period, setPeriod] = useState<PremiumPeriod>("quarter");
@@ -23,6 +27,15 @@ export function PremiumPanel({ hasCard }: { hasCard: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const price = PREMIUM_PERIODS[period].pricePln;
+
+  function goToCheckout() {
+    setError(null);
+    startTransition(async () => {
+      const result = await startPremiumCheckoutAction(period);
+      if (result.ok) window.location.href = result.url;
+      else setError(result.error);
+    });
+  }
 
   function subscribe() {
     setError(null);
@@ -107,7 +120,16 @@ export function PremiumPanel({ hasCard }: { hasCard: boolean }) {
         })}
       </div>
 
-      {needCard ? (
+      {checkout ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={goToCheckout}
+          className="bg-primary text-primary-ink rounded-xl px-5 py-3.5 text-base font-bold disabled:opacity-50"
+        >
+          {t("checkout", { price })}
+        </button>
+      ) : needCard ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-4">
           <h3 className="font-semibold">{t("cardTitle")}</h3>
           <p className="text-sm text-white/60">{t("cardHint")}</p>
@@ -141,6 +163,7 @@ export function PremiumPanel({ hasCard }: { hasCard: boolean }) {
       )}
       <p className="text-center text-xs text-white/50">
         {t("renewNote", { period: t(`plans.${period}.renew`) })}
+        {checkout && ` ${t("checkoutNote")}`}
       </p>
       {error && error !== "cardRequired" && (
         <p role="alert" className="bg-amber text-amber-ink rounded-xl px-4 py-3 text-sm">

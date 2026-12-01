@@ -84,6 +84,8 @@ export async function renewDue(d: Deps) {
   let expired = 0;
   for (const sub of await d.store.listSubscriptions()) {
     if (sub.status !== "active" || new Date(sub.currentPeriodEnd) > now) continue;
+    // Підписками зі Stripe керує сам Stripe, а вебхук оновлює дати.
+    if (sub.providerRef?.startsWith("sub_")) continue;
     const period = sub.period ?? "month";
     const paid = await d.payments.charge(sub.userId, priceGrosze(period), `premium:${sub.userId}`);
     if (!paid.ok) {

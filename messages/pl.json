@@ -879,7 +879,8 @@
       "cardRequired": "Najpierw dodaj kartę.",
       "cardDeclined": "Karta została odrzucona.",
       "already": "Premium jest już aktywne.",
-      "notVerified": "Najpierw potwierdź dane kontaktowe."
+      "notVerified": "Najpierw potwierdź dane kontaktowe.",
+      "failed": "Nie udało się rozpocząć płatności. Spróbuj ponownie."
     },
     "tagline": "Znajduj odpowiednich ludzi do każdego planu, szybciej.",
     "monthly": "Miesięcznie",
@@ -922,7 +923,10 @@
       "best": "Najlepsza cena",
       "total": "{price} zł"
     },
-    "renewNote": "Subskrypcja odnawia się {period}. Możesz ją anulować w każdej chwili."
+    "renewNote": "Subskrypcja odnawia się {period}. Możesz ją anulować w każdej chwili.",
+    "checkout": "Przejdź do płatności · {price} zł",
+    "checkoutNote": "Płatność na bezpiecznej stronie Stripe, danych karty nie widzimy.",
+    "processing": "Dziękujemy! Płatność otrzymana, Premium włączy się za kilka sekund. Odśwież stronę."
   },
   "notifications": {
     "title": "Powiadomienia",

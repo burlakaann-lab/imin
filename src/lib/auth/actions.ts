@@ -1,7 +1,8 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { siteUrl } from "@/lib/site-url";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MOCK_COOKIE, MOCK_OTP_CODE, mockAuthEnabled, supabaseConfigured } from "./mode";
 import { readMockUser } from "./session";
@@ -17,14 +18,6 @@ const MOCK_COOKIE_OPTIONS = {
 
 async function setMockUser(user: { email: string | null; phone: string | null }) {
   (await cookies()).set(MOCK_COOKIE, encodeURIComponent(JSON.stringify(user)), MOCK_COOKIE_OPTIONS);
-}
-
-async function siteUrl() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
 }
 
 function notAvailable(): AuthState | null {
