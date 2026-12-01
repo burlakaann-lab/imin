@@ -647,7 +647,8 @@
     },
     "notes": {
       "deposit": "20 zł is held on your card. It is released when the host confirms you attended. Cancel at least 24 hours before: nothing is charged. No-show: the deposit is charged.",
-      "paid": "Ticket price is charged when you book. Full refund if you cancel at least 48 hours before the start, or if the host cancels. Payouts to hosts are coming soon."
+      "paid": "Ticket price is charged when you book. Full refund if you cancel at least 48 hours before the start, or if the host cancels. Payouts to hosts are coming soon.",
+      "free": "Free event. Just sign up and come. If your plans change, cancel the spot so someone else can take it."
     },
     "join": {
       "join": "Join (20 zł deposit)",
@@ -665,7 +666,8 @@
         "released": "Deposit released",
         "captured": "Deposit charged",
         "failed": "Deposit failed"
-      }
+      },
+      "joinFree": "Join"
     },
     "paywall": {
       "title": "You’ve used your 3 free events this month",
@@ -750,7 +752,8 @@
       "image": "Cover image (optional)",
       "imageHint": "JPG, PNG or WebP, up to 5 MB.",
       "priceCardHint": "Only hosts with a verified card can create paid events (nothing is charged).",
-      "verifyCardLink": "Verify card"
+      "verifyCardLink": "Verify card",
+      "priceHintFree": "Leave empty or 0 for a free meetup."
     },
     "public": {
       "note": "Guests see paid events. Free events and venue details open after you sign up.",
@@ -862,10 +865,10 @@
     "founderBadge": "You’re among the first {limit}: Premium is free for {months} months.",
     "activeUntil": "Premium is active until {date}",
     "activeForever": "Premium is active",
-    "subscribe": "Start Premium · {price} zł / month",
+    "subscribe": "Start Premium · {price} zł",
     "cardTitle": "Add a card",
     "cardHint": "Test mode: enter any 16 digits, for example 4242 4242 4242 4242. Nothing is charged.",
-    "cardSave": "Save card and start Premium · {price} zł / month",
+    "cardSave": "Save card and start Premium · {price} zł",
     "cardInvalid": "Enter 16 digits.",
     "renews": "Renews on {date}.",
     "cancel": "Cancel subscription",
@@ -898,7 +901,28 @@
         "incomplete": "Complete the required profile steps to claim Premium.",
         "soldOut": "Sorry, the offer spots are gone."
       }
-    }
+    },
+    "plansTitle": "Choose your plan",
+    "plans": {
+      "month": {
+        "name": "Month",
+        "renew": "monthly"
+      },
+      "quarter": {
+        "name": "Quarter",
+        "renew": "every 3 months"
+      },
+      "year": {
+        "name": "Year",
+        "renew": "yearly"
+      },
+      "perMonth": "≈ {price} zł / month",
+      "save": "−{percent}%",
+      "popular": "Most popular",
+      "best": "Best value",
+      "total": "{price} zł"
+    },
+    "renewNote": "The subscription renews {period}. Cancel any time."
   },
   "notifications": {
     "title": "Notifications",
@@ -1150,8 +1174,8 @@
           "body": "Be respectful. Harassment, spam, fake profiles, selling or asking for money outside paid events are not allowed and may lead to a paused account."
         },
         {
-          "title": "4. Events and deposits",
-          "body": "Free events require a 20 PLN card deposit that is released when you attend or cancel in time, and charged if you don’t show up. Paid events charge the ticket price. Imin keeps a 15% commission on paid events."
+          "title": "4. Events and tickets",
+          "body": "Free events cost nothing to join. Paid events charge the ticket price. Imin keeps a 15% commission on paid events. We may introduce a refundable card deposit for free events later and will tell you in advance."
         },
         {
           "title": "5. Premium",

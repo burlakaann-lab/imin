@@ -32,7 +32,12 @@ test("Premium: картка, підписка, скасування з дост�
 
   // Без картки спершу просить картку, а потім вмикає Premium.
   await page.getByLabel("Add a card").fill("4242 4242 4242 4242");
-  await page.getByRole("button", { name: "Save card and start Premium · 29 zł / month" }).click();
+  // Три тарифи: квартал обрано за замовчуванням, а рік дешевший за місяць.
+  await expect(page.getByRole("radio", { name: /Quarter/ })).toBeChecked();
+  await page.getByText("Year", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: /Year/ })).toBeChecked();
+  await page.getByText("Quarter", { exact: true }).click();
+  await page.getByRole("button", { name: "Save card and start Premium · 69 zł" }).click();
   await expect(page.getByTestId("premium-active")).toContainText("Premium is active until");
   await expect(page.getByText("Renews on", { exact: false })).toBeVisible();
 

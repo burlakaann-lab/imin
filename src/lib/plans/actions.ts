@@ -9,7 +9,7 @@ import { getEventsStore } from "@/lib/events/store";
 import { isVerified } from "@/lib/social/verified";
 import { getStore } from "@/lib/profile/store";
 import { requiredStepsDone } from "@/lib/profile/steps";
-import { FOUNDERS } from "@/config/plans";
+import { FOUNDERS, PREMIUM_PERIODS, type PremiumPeriod } from "@/config/plans";
 import { claimFounderFor, planDeps } from "./index";
 import { cancelPremium, startPremium, type StartResult } from "./service";
 
@@ -20,12 +20,14 @@ async function me() {
   return user;
 }
 
-export async function startPremiumAction(): Promise<
-  StartResult | { ok: false; error: "notVerified" }
-> {
+export async function startPremiumAction(
+  period: PremiumPeriod = "month",
+): Promise<StartResult | { ok: false; error: "notVerified" }> {
   const user = await me();
   if (!isVerified(user)) return { ok: false, error: "notVerified" };
-  const result = await startPremium(await planDeps(), user.id);
+  // Дія викликається з браузера, тож період перевіряємо тут.
+  const safePeriod: PremiumPeriod = period in PREMIUM_PERIODS ? period : "month";
+  const result = await startPremium(await planDeps(), user.id, safePeriod);
   if (result.ok)
     await notify({
       userId: user.id,

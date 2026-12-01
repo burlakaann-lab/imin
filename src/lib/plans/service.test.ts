@@ -107,6 +107,20 @@ describe("підписка Premium", () => {
     expect(charges).toEqual([{ userId: "u1", amount: 2900 }]);
     expect(await planOf(d, "u1")).toBe("premium");
   });
+  it("квартал коштує 69 zł і дає 3 місяці, рік коштує 199 zł і дає 12", async () => {
+    const q = setup();
+    expect(await startPremium(q.d, "u1", "quarter")).toEqual({
+      ok: true,
+      until: "2027-03-01T12:00:00.000Z",
+    });
+    expect(q.charges).toEqual([{ userId: "u1", amount: 6900 }]);
+    const y = setup();
+    expect(await startPremium(y.d, "u1", "year")).toEqual({
+      ok: true,
+      until: "2027-12-01T12:00:00.000Z",
+    });
+    expect(y.charges).toEqual([{ userId: "u1", amount: 19900 }]);
+  });
   it("без картки й з відхиленою карткою Premium не вмикається", async () => {
     const { d } = setup();
     expect(await startPremium({ ...d, getCard: async () => null }, "u1")).toEqual({
@@ -150,6 +164,14 @@ describe("продовження підписок", () => {
     expect(await renewDue(d)).toEqual({ renewed: 1, expired: 0 });
     expect(charges).toHaveLength(2);
     expect((await d.store.getAccount("u1")).premiumUntil).toBe("2027-02-01T12:00:00.000Z");
+  });
+  it("квартальна підписка продовжується на квартал і списує 69 zł", async () => {
+    const { d, charges, setNow } = setup();
+    await startPremium(d, "u1", "quarter");
+    setNow(new Date("2027-03-01T12:00:00Z"));
+    expect(await renewDue(d)).toEqual({ renewed: 1, expired: 0 });
+    expect(charges.map((c) => c.amount)).toEqual([6900, 6900]);
+    expect((await d.store.getAccount("u1")).premiumUntil).toBe("2027-06-01T12:00:00.000Z");
   });
   it("до кінця періоду нічого не списується", async () => {
     const { d, charges, setNow } = setup();

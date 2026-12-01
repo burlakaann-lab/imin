@@ -21,16 +21,18 @@ export function JoinPanel({
   paid,
   priceLabel,
   hasCard,
+  deposit,
 }: {
   eventId: string;
   paid: boolean;
   priceLabel: string;
   hasCard: boolean;
+  deposit: boolean;
 }) {
   const t = useTranslations("events");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [needCard, setNeedCard] = useState(!hasCard);
+  const [needCard, setNeedCard] = useState((paid || deposit) && !hasCard);
   const [card, setCard] = useState("");
   const [pending, start] = useTransition();
 
@@ -98,7 +100,11 @@ export function JoinPanel({
         </div>
       ) : (
         <button type="button" disabled={pending} onClick={join} className={primary}>
-          {paid ? t("join.buy", { price: priceLabel }) : t("join.join")}
+          {paid
+            ? t("join.buy", { price: priceLabel })
+            : deposit
+              ? t("join.join")
+              : t("join.joinFree")}
         </button>
       )}
       {error && error !== "cardRequired" && (

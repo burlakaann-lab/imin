@@ -1,3 +1,4 @@
+import { depositEnabled } from "@/config/plans";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getCommunitiesStore } from "@/lib/communities/store";
 import { EventForm } from "@/components/events/event-form";
@@ -23,6 +24,7 @@ export default async function NewEventPage(props: PageProps<"/events/new">) {
     <div className="flex flex-col gap-5">
       <h1 className="font-display text-3xl font-extrabold">{t("heading")}</h1>
       <EventForm
+        deposit={depositEnabled()}
         languageNames={languageNames}
         communities={communities}
         defaultCommunity={defaultCommunity}

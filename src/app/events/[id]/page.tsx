@@ -1,3 +1,4 @@
+import { depositEnabled } from "@/config/plans";
 import { InviteButton } from "@/components/events/invite-button";
 import { MeetupReminder } from "@/components/safety/meetup-reminder";
 import { ReportBlock } from "@/components/safety/report-block";
@@ -47,6 +48,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const isHost = event.hostId === uid;
   const mine = attendees.find((a) => a.userId === uid && a.status !== "cancelled");
   const free = isFree(event);
+  const deposit = depositEnabled();
   const started = new Date(event.startsAt).getTime() <= nowMs();
   const visibleVenue = canSeeVenue(event, uid, attendees);
   const languageName =
@@ -201,7 +203,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
 
       <p className="bg-surface border-border text-muted rounded-xl border px-4 py-3 text-sm">
-        {free ? t("notes.deposit") : t("notes.paid")}
+        {free ? (deposit ? t("notes.deposit") : t("notes.free")) : t("notes.paid")}
       </p>
 
       {!signedIn && event.status === "published" && !started && (
@@ -227,6 +229,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           paid={!free}
           priceLabel={formatPln(event.priceGrosze)}
           hasCard={Boolean(await store.getCard(uid))}
+          deposit={deposit}
         />
       )}
       {signedIn && !isHost && started && !mine && (

@@ -1,3 +1,5 @@
+import type { PremiumPeriod } from "@/config/plans";
+
 export type PlanName = "free" | "premium";
 
 export type PlanAccount = {
@@ -13,4 +15,5 @@ export type Subscription = {
   status: SubscriptionStatus;
   currentPeriodEnd: string; // ISO
   providerRef: string | null;
+  period?: PremiumPeriod; // без значення це місяць (старі підписки)
 };

@@ -87,15 +87,7 @@ export default async function PremiumPage() {
             </li>
           ))}
         </ul>
-        <div className="border-primary flex items-center justify-between gap-3 rounded-2xl border-2 bg-white/5 px-4 py-3">
-          <span>
-            <span className="block font-bold">{t("monthly")}</span>
-            <span className="block text-sm text-white/60">{t("cancelAnytime")}</span>
-          </span>
-          <span className="text-lg font-extrabold">
-            {t("perPeriod", { price: PLANS.premium.pricePerMonthPln })}
-          </span>
-        </div>
+        {subscription?.status !== "active" && <PremiumPanel hasCard={hasCard} />}
         <p className="text-xs text-white/50">{t("footer")}</p>
       </section>
 
@@ -107,7 +99,7 @@ export default async function PremiumPage() {
         })}
       </p>
 
-      {subscription?.status === "active" ? (
+      {subscription?.status === "active" && (
         <form action={cancelPremiumAction} className="flex flex-col gap-1">
           <p className="text-sm">
             {t("renews", { date: formatWarsaw(subscription.currentPeriodEnd, locale) })}
@@ -116,8 +108,6 @@ export default async function PremiumPage() {
             {t("cancel")}
           </button>
         </form>
-      ) : (
-        <PremiumPanel hasCard={hasCard} price={PLANS.premium.pricePerMonthPln} />
       )}
       {subscription?.status === "cancelled" && active && (
         <p className="text-muted text-sm">{t("cancelledNote")}</p>

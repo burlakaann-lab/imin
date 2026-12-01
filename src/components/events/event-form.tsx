@@ -15,11 +15,13 @@ export function EventForm({
   communities,
   defaultCommunity,
   hostCardVerified,
+  deposit,
 }: {
   languageNames: Record<string, string>;
   communities: { id: string; name: string }[];
   defaultCommunity: string;
   hostCardVerified: boolean;
+  deposit: boolean;
 }) {
   const t = useTranslations("events.form");
   const ot = useTranslations("onboarding");
@@ -190,7 +192,9 @@ export function EventForm({
           defaultValue={v.pricePln}
           className={input}
         />
-        <span className="text-muted text-xs font-normal">{t("priceHint")}</span>
+        <span className="text-muted text-xs font-normal">
+          {t(deposit ? "priceHint" : "priceHintFree")}
+        </span>
         {!hostCardVerified && (
           <span className="text-muted text-xs font-normal">
             {t("priceCardHint")}{" "}

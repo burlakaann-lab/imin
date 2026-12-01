@@ -647,7 +647,8 @@
     },
     "notes": {
       "deposit": "20 zł jest blokowane na Twojej karcie. Zostaje zwolnione, gdy organizator potwierdzi Twoją obecność. Anuluj co najmniej 24 godziny przed: nic nie zostanie pobrane. Nieobecność: kaucja zostanie pobrana.",
-      "paid": "Cena biletu jest pobierana przy rezerwacji. Pełny zwrot, jeśli anulujesz co najmniej 48 godzin przed startem albo gdy odwoła organizator. Wypłaty dla organizatorów wkrótce."
+      "paid": "Cena biletu jest pobierana przy rezerwacji. Pełny zwrot, jeśli anulujesz co najmniej 48 godzin przed startem albo gdy odwoła organizator. Wypłaty dla organizatorów wkrótce.",
+      "free": "Wydarzenie bezpłatne. Zapisz się i przyjdź. Jeśli plany się zmienią, zrezygnuj, żeby ktoś inny mógł zająć miejsce."
     },
     "join": {
       "join": "Dołącz (kaucja 20 zł)",
@@ -665,7 +666,8 @@
         "released": "Kaucja zwolniona",
         "captured": "Kaucja pobrana",
         "failed": "Kaucja nieudana"
-      }
+      },
+      "joinFree": "Zapisz się"
     },
     "paywall": {
       "title": "Wykorzystano 3 darmowe wydarzenia w tym miesiącu",
@@ -750,7 +752,8 @@
       "image": "Zdjęcie wydarzenia (opcjonalnie)",
       "imageHint": "JPG, PNG lub WebP, do 5 MB.",
       "priceCardHint": "Płatne wydarzenia mogą tworzyć tylko organizatorzy ze zweryfikowaną kartą (bez obciążenia).",
-      "verifyCardLink": "Zweryfikuj kartę"
+      "verifyCardLink": "Zweryfikuj kartę",
+      "priceHintFree": "Zostaw puste lub 0 dla bezpłatnego spotkania."
     },
     "public": {
       "note": "Goście widzą wydarzenia płatne. Bezpłatne wydarzenia i adres miejsca są dostępne po rejestracji.",
@@ -862,10 +865,10 @@
     "founderBadge": "Jesteś w gronie pierwszych {limit}: Premium za darmo przez {months} miesiące.",
     "activeUntil": "Premium jest aktywne do {date}",
     "activeForever": "Premium jest aktywne",
-    "subscribe": "Włącz Premium · {price} zł / miesiąc",
+    "subscribe": "Włącz Premium · {price} zł",
     "cardTitle": "Dodaj kartę",
     "cardHint": "Tryb testowy: wpisz dowolne 16 cyfr, np. 4242 4242 4242 4242. Nic nie zostanie pobrane.",
-    "cardSave": "Zapisz kartę i włącz Premium · {price} zł / miesiąc",
+    "cardSave": "Zapisz kartę i włącz Premium · {price} zł",
     "cardInvalid": "Wpisz 16 cyfr.",
     "renews": "Odnowienie: {date}.",
     "cancel": "Anuluj subskrypcję",
@@ -898,7 +901,28 @@
         "incomplete": "Uzupełnij wymagane kroki profilu, aby odebrać Premium.",
         "soldOut": "Niestety miejsca w ofercie się skończyły."
       }
-    }
+    },
+    "plansTitle": "Wybierz plan",
+    "plans": {
+      "month": {
+        "name": "Miesiąc",
+        "renew": "co miesiąc"
+      },
+      "quarter": {
+        "name": "Kwartał",
+        "renew": "co 3 miesiące"
+      },
+      "year": {
+        "name": "Rok",
+        "renew": "co rok"
+      },
+      "perMonth": "≈ {price} zł / mies.",
+      "save": "−{percent}%",
+      "popular": "Najpopularniejszy",
+      "best": "Najlepsza cena",
+      "total": "{price} zł"
+    },
+    "renewNote": "Subskrypcja odnawia się {period}. Możesz ją anulować w każdej chwili."
   },
   "notifications": {
     "title": "Powiadomienia",
@@ -1150,8 +1174,8 @@
           "body": "Szanuj innych. Nękanie, spam, fałszywe profile oraz sprzedaż lub prośby o pieniądze poza płatnymi wydarzeniami są zabronione i mogą skutkować wstrzymaniem konta."
         },
         {
-          "title": "4. Wydarzenia i kaucje",
-          "body": "Wydarzenia bezpłatne wymagają kaucji 20 zł z karty, zwalnianej po obecności lub terminowej rezygnacji, a pobieranej przy nieobecności. Wydarzenia płatne pobierają cenę biletu. Imin pobiera 15% prowizji od wydarzeń płatnych."
+          "title": "4. Wydarzenia i bilety",
+          "body": "Udział w wydarzeniach bezpłatnych nic nie kosztuje. Za wydarzenia płatne pobieramy cenę biletu. Imin zatrzymuje 15% prowizji od wydarzeń płatnych. W przyszłości możemy wprowadzić zwrotną kaucję kartą za wydarzenia bezpłatne i poinformujemy o tym z wyprzedzeniem."
         },
         {
           "title": "5. Premium",

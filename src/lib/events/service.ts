@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { DEPOSIT_PLN, PLANS } from "@/config/plans";
+import { DEPOSIT_PLN, PLANS, depositEnabled } from "@/config/plans";
 import type { PaymentsProvider } from "@/lib/payments/provider";
 import { splitRefund, splitSale } from "@/lib/payments/ledger";
 import {
@@ -16,7 +16,12 @@ import type { Attendee, DepositState, EventItem } from "./types";
 
 const DEPOSIT_GROSZE = DEPOSIT_PLN * 100;
 
-type Deps = { store: EventsStore; payments: PaymentsProvider; now?: () => Date };
+type Deps = {
+  store: EventsStore;
+  payments: PaymentsProvider;
+  now?: () => Date;
+  depositEnabled?: boolean;
+};
 type Plan = keyof typeof PLANS;
 
 const nowOf = (d: Deps) => (d.now ? d.now() : new Date());
@@ -89,14 +94,17 @@ export async function joinEvent(
   };
 
   if (isFree(event)) {
-    if (!(await store.getCard(args.userId))) return { ok: false, error: "cardRequired" };
-    if (holdImmediately(event.startsAt, now)) {
-      const hold = await payments.hold(args.userId, DEPOSIT_GROSZE, `deposit:${attendee.id}`);
-      if (!hold.ok) return { ok: false, error: "cardDeclined" };
-      attendee.depositState = "held";
-      attendee.depositRef = hold.id;
-    } else {
-      attendee.depositState = "card_saved"; // утримання поставить планувальник за 6 днів до початку
+    // Без застави безкоштовна подія не потребує картки: просто записуємо.
+    if (d.depositEnabled ?? depositEnabled()) {
+      if (!(await store.getCard(args.userId))) return { ok: false, error: "cardRequired" };
+      if (holdImmediately(event.startsAt, now)) {
+        const hold = await payments.hold(args.userId, DEPOSIT_GROSZE, `deposit:${attendee.id}`);
+        if (!hold.ok) return { ok: false, error: "cardDeclined" };
+        attendee.depositState = "held";
+        attendee.depositRef = hold.id;
+      } else {
+        attendee.depositState = "card_saved"; // утримання поставить планувальник за 6 днів до початку
+      }
     }
   } else {
     const pay = await payments.charge(args.userId, event.priceGrosze, `ticket:${attendee.id}`);

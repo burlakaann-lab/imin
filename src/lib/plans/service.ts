@@ -1,4 +1,4 @@
-import { FOUNDERS, PLANS } from "@/config/plans";
+import { FOUNDERS, PREMIUM_PERIODS, type PremiumPeriod } from "@/config/plans";
 import type { CardOnFile, PaymentsProvider } from "@/lib/payments/provider";
 import { addMonths, effectivePlan } from "./rules";
 import type { PlansStore } from "./store";
@@ -11,7 +11,7 @@ type Deps = {
   now?: () => Date;
 };
 const nowOf = (d: Deps) => (d.now ? d.now() : new Date());
-const PRICE_GROSZE = PLANS.premium.pricePerMonthPln * 100;
+const priceGrosze = (period: PremiumPeriod) => PREMIUM_PERIODS[period].pricePln * 100;
 
 export async function planOf(d: Pick<Deps, "store" | "now">, userId: string): Promise<PlanName> {
   return effectivePlan(await d.store.getAccount(userId), d.now ? d.now() : new Date());
@@ -38,14 +38,18 @@ const NO_STORE_LIMIT = 1_000_000;
 export type StartResult =
   { ok: true; until: string } | { ok: false; error: "cardRequired" | "cardDeclined" | "already" };
 
-/** Підписка Premium: списуємо 29 zł і продовжуємо доступ на місяць від найпізнішої з дат (зараз чи кінець чинного періоду). */
-export async function startPremium(d: Deps, userId: string): Promise<StartResult> {
+/** Підписка Premium: списуємо ціну обраного періоду й продовжуємо доступ від найпізнішої з дат (зараз чи кінець чинного періоду). */
+export async function startPremium(
+  d: Deps,
+  userId: string,
+  period: PremiumPeriod = "month",
+): Promise<StartResult> {
   const now = nowOf(d);
   const existing = await d.store.getSubscription(userId);
   if (existing?.status === "active") return { ok: false, error: "already" };
   if (!(await d.getCard(userId))) return { ok: false, error: "cardRequired" };
 
-  const paid = await d.payments.charge(userId, PRICE_GROSZE, `premium:${userId}`);
+  const paid = await d.payments.charge(userId, priceGrosze(period), `premium:${userId}`);
   if (!paid.ok) return { ok: false, error: "cardDeclined" };
 
   const account = await d.store.getAccount(userId);
@@ -53,13 +57,14 @@ export async function startPremium(d: Deps, userId: string): Promise<StartResult
     account.premiumUntil && new Date(account.premiumUntil) > now
       ? new Date(account.premiumUntil)
       : now;
-  const until = addMonths(current, 1).toISOString();
+  const until = addMonths(current, PREMIUM_PERIODS[period].months).toISOString();
   await d.store.setPremium(userId, until);
   await d.store.saveSubscription({
     userId,
     status: "active",
     currentPeriodEnd: until,
     providerRef: paid.id,
+    period,
   });
   return { ok: true, until };
 }
@@ -79,13 +84,17 @@ export async function renewDue(d: Deps) {
   let expired = 0;
   for (const sub of await d.store.listSubscriptions()) {
     if (sub.status !== "active" || new Date(sub.currentPeriodEnd) > now) continue;
-    const paid = await d.payments.charge(sub.userId, PRICE_GROSZE, `premium:${sub.userId}`);
+    const period = sub.period ?? "month";
+    const paid = await d.payments.charge(sub.userId, priceGrosze(period), `premium:${sub.userId}`);
     if (!paid.ok) {
       await d.store.saveSubscription({ ...sub, status: "expired" });
       expired += 1;
       continue;
     }
-    const until = addMonths(new Date(sub.currentPeriodEnd), 1).toISOString();
+    const until = addMonths(
+      new Date(sub.currentPeriodEnd),
+      PREMIUM_PERIODS[period].months,
+    ).toISOString();
     await d.store.setPremium(sub.userId, until);
     await d.store.saveSubscription({ ...sub, currentPeriodEnd: until, providerRef: paid.id });
     renewed += 1;

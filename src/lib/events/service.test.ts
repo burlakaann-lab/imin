@@ -38,7 +38,7 @@ function setup(opts: { now?: string; event?: Partial<EventItem> } = {}) {
     confirmCardVerification: (...a) => base.confirmCardVerification(...a),
   };
   let now = iso(opts.now ?? "2026-12-17T10:00:00Z"); // за 3 дні до початку
-  const d = { store, payments, now: () => now };
+  const d = { store, payments, now: () => now, depositEnabled: true };
   data.events.push({
     id: "e1",
     hostId: "host",
@@ -67,6 +67,15 @@ const join = (d: ReturnType<typeof setup>["d"], userId = "u1", plan: "free" | "p
   joinEvent(d, { userId, eventId: "e1", plan });
 
 describe("запис на безкоштовну зустріч", () => {
+  it("без застави запис не потребує картки й нічого не утримує", async () => {
+    const { d, data, log } = setup();
+    delete data.cards.u1;
+    const r = await join({ ...d, depositEnabled: false });
+    expect(r.ok && r.attendee.depositState).toBe("none");
+    expect(log).toEqual([]);
+    expect(data.attendees).toHaveLength(1);
+  });
+
   it("за 3 дні до початку утримання створюється одразу", async () => {
     const { d, data, log } = setup();
     const r = await join(d);

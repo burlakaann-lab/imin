@@ -14,6 +14,7 @@ const toSubscription = (r: Record<string, unknown>): Subscription => ({
   status: r.status as Subscription["status"],
   currentPeriodEnd: new Date(r.current_period_end as string).toISOString(),
   providerRef: (r.provider_ref as string) ?? null,
+  period: (r.period as Subscription["period"]) ?? "month",
 });
 
 export function supabasePlansStore(): PlansStore {
@@ -91,14 +92,21 @@ export function supabasePlansStore(): PlansStore {
       return data ? toSubscription(data) : null;
     },
     async saveSubscription(s) {
-      const { error } = await db().from("subscriptions").upsert({
+      const row = {
         user_id: s.userId,
         status: s.status,
         current_period_end: s.currentPeriodEnd,
         provider: "mock",
         provider_ref: s.providerRef,
         updated_at: new Date().toISOString(),
-      });
+      };
+      let { error } = await db()
+        .from("subscriptions")
+        .upsert({ ...row, period: s.period ?? "month" });
+      // Колонки period може ще не бути, якщо міграцію не запущено: зберігаємо без неї.
+      if (error && /period/i.test(error.message)) {
+        ({ error } = await db().from("subscriptions").upsert(row));
+      }
       fail("save subscription", error);
     },
     async listSubscriptions() {
