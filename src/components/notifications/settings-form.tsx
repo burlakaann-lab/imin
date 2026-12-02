@@ -10,6 +10,7 @@ export function NotificationSettingsForm({ prefs }: { prefs: NotificationPrefs }
   const [types, setTypes] = useState<Record<string, boolean>>(
     Object.fromEntries(NOTIFICATION_TYPES.map((x) => [x, prefs.types[x] !== false])),
   );
+  const [emailEnabled, setEmailEnabled] = useState(prefs.emailEnabled);
   const [quietEnabled, setQuietEnabled] = useState(prefs.quietEnabled);
   const [quietStart, setQuietStart] = useState(prefs.quietStart);
   const [quietEnd, setQuietEnd] = useState(prefs.quietEnd);
@@ -19,13 +20,29 @@ export function NotificationSettingsForm({ prefs }: { prefs: NotificationPrefs }
   function save() {
     setStatus(null);
     start(async () => {
-      const result = await savePrefsAction({ types, quietEnabled, quietStart, quietEnd });
+      const result = await savePrefsAction({
+        types,
+        emailEnabled,
+        quietEnabled,
+        quietStart,
+        quietEnd,
+      });
       setStatus(result.ok ? "saved" : "invalid");
     });
   }
 
   return (
     <div className="flex flex-col gap-5">
+      <label className="flex items-center gap-3 py-1 font-semibold">
+        <input
+          type="checkbox"
+          checked={emailEnabled}
+          onChange={(e) => setEmailEnabled(e.target.checked)}
+          className="size-5"
+        />
+        {t("settings.email")}
+      </label>
+
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-semibold">{t("settings.types")}</legend>
         {NOTIFICATION_TYPES.map((type) => (

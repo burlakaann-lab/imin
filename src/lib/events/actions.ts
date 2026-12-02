@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { randomInt, randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth/session";
 import { requireActive } from "@/lib/safety/guard";
@@ -13,6 +14,8 @@ import { getPayments } from "@/lib/payments/provider";
 import { getPlan } from "@/lib/plans";
 import { MAX_PHOTO_BYTES, sniffImageType } from "@/lib/profile/image";
 import { canReview, parseReview } from "./reviews";
+import { notifyNewEvent } from "@/lib/notifications/event-match";
+import { siteUrl } from "@/lib/site-url";
 import { isVerified } from "@/lib/social/verified";
 import { MAX_EVENTS_PER_DAY, parseEventInput, type ParseError } from "./schema";
 import {
@@ -126,6 +129,19 @@ export async function createEventAction(
       // Подія вже створена: без картинки вона все одно працює.
       console.error("event image failed", error);
     }
+  }
+  // Людям, яким подія підходить, надсилаємо сповіщення й лист після відповіді організатору.
+  try {
+    const site = await siteUrl();
+    after(async () => {
+      try {
+        await notifyNewEvent(event, site);
+      } catch (error) {
+        console.error("notify new event failed", error);
+      }
+    });
+  } catch (error) {
+    console.error("notify new event failed", error);
   }
   revalidatePath("/events");
   redirect(`/events/${event.id}`);

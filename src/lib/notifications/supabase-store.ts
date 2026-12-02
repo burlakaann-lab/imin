@@ -159,6 +159,7 @@ export function supabaseNotificationsStore(): NotificationsStore {
       return {
         types: (data.types as NotificationPrefs["types"]) ?? {},
         pushEnabled: data.push_enabled as boolean,
+        emailEnabled: (data.email_enabled as boolean | undefined) ?? true,
         quietEnabled: data.quiet_enabled as boolean,
         quietStart: String(data.quiet_start).slice(0, 5),
         quietEnd: String(data.quiet_end).slice(0, 5),
@@ -169,6 +170,7 @@ export function supabaseNotificationsStore(): NotificationsStore {
         user_id: userId,
         types: p.types,
         push_enabled: p.pushEnabled,
+        email_enabled: p.emailEnabled,
         quiet_enabled: p.quietEnabled,
         quiet_start: p.quietStart,
         quiet_end: p.quietEnd,

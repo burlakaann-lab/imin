@@ -29,6 +29,7 @@ export async function markAllReadAction() {
 
 export async function savePrefsAction(input: {
   types: Record<string, boolean>;
+  emailEnabled: boolean;
   quietEnabled: boolean;
   quietStart: string;
   quietEnd: string;
@@ -42,6 +43,7 @@ export async function savePrefsAction(input: {
   await store.savePrefs(user.id, {
     ...current,
     types,
+    emailEnabled: input.emailEnabled,
     quietEnabled: input.quietEnabled,
     quietStart: input.quietStart,
     quietEnd: input.quietEnd,

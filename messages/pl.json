@@ -951,7 +951,8 @@
       "quietEnd": "Do",
       "save": "Zapisz",
       "saved": "Zapisano.",
-      "invalid": "Sprawdź godziny."
+      "invalid": "Sprawdź godziny.",
+      "email": "Maile o prośbach i wiadomościach"
     },
     "push": {
       "title": "Powiadomienia push",
@@ -1218,7 +1219,7 @@
         },
         {
           "title": "4. Po co i na jakiej podstawie",
-          "body": "Aby świadczyć usługę (umowa), dbać o bezpieczeństwo i zapobiegać nadużyciom (prawnie uzasadniony interes), mierzyć skuteczność reklam (zgoda, gdy jest wymagana), wysyłać włączone powiadomienia (zgoda) i spełniać obowiązki prawne."
+          "body": "Aby świadczyć usługę (umowa), dbać o bezpieczeństwo i zapobiegać nadużyciom (prawnie uzasadniony interes), mierzyć skuteczność reklam (zgoda, gdy jest wymagana), wysyłać włączone powiadomienia (zgoda) i spełniać obowiązki prawne. Maile o nowych prośbach i wiadomościach nigdy nie zawierają treści twoich wiadomości. Możesz je wyłączyć w ustawieniach powiadomień lub linkiem w mailu."
         },
         {
           "title": "5. Kto to widzi",

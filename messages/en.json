@@ -951,7 +951,8 @@
       "quietEnd": "To",
       "save": "Save",
       "saved": "Saved.",
-      "invalid": "Check the times."
+      "invalid": "Check the times.",
+      "email": "Emails about requests and messages"
     },
     "push": {
       "title": "Push notifications",
@@ -1218,7 +1219,7 @@
         },
         {
           "title": "4. Why and on what basis",
-          "body": "To provide the service (contract), to keep users safe and prevent abuse (legitimate interest), to measure whether our ads work (consent, where required), to send notifications you enabled (consent) and to meet legal duties."
+          "body": "To provide the service (contract), to keep users safe and prevent abuse (legitimate interest), to measure whether our ads work (consent, where required), to send notifications you enabled (consent) and to meet legal duties. Notification emails about new requests and messages never include the text of your messages. You can turn them off in notification settings or with the link in each email."
         },
         {
           "title": "5. Who sees it",

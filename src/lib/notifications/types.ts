@@ -32,6 +32,8 @@ export type NotificationPrefs = {
   /** Тип без запису вважається увімкненим. */
   types: Partial<Record<NotificationType, boolean>>;
   pushEnabled: boolean;
+  /** Листи на пошту про запити й повідомлення. */
+  emailEnabled: boolean;
   quietEnabled: boolean;
   quietStart: string; // "HH:MM" за Варшавою
   quietEnd: string;
@@ -47,6 +49,7 @@ export type PushSubscriptionRecord = {
 export const DEFAULT_PREFS: NotificationPrefs = {
   types: {},
   pushEnabled: true,
+  emailEnabled: true,
   quietEnabled: true,
   quietStart: "22:00",
   quietEnd: "08:00",
