@@ -42,8 +42,8 @@ const PERSON_COPY: Record<
 > = {
   en: {
     request_received: {
-      title: "Someone with shared interests wants to meet",
-      body: "You have a new request. Open Imin to see who it is and reply.",
+      title: "You have a new message from someone with shared interests",
+      body: "Open Imin to read it and reply.",
     },
     chat_message: {
       title: "You have a new message from someone with shared interests",
@@ -60,11 +60,11 @@ const PERSON_COPY: Record<
   },
   pl: {
     request_received: {
-      title: "Ktoś o podobnych zainteresowaniach chce się spotkać",
-      body: "Masz nową prośbę. Otwórz Imin, żeby zobaczyć, kto to, i odpowiedzieć.",
+      title: "Masz nową wiadomość od osoby z podobnymi zainteresowaniami",
+      body: "Otwórz Imin, żeby ją przeczytać i odpowiedzieć.",
     },
     chat_message: {
-      title: "Masz nową wiadomość od osoby o podobnych zainteresowaniach",
+      title: "Masz nową wiadomość od osoby z podobnymi zainteresowaniami",
       body: "Otwórz Imin, żeby ją przeczytać i odpowiedzieć.",
     },
     request_accepted: {

@@ -68,7 +68,7 @@ describe("composeEmail", () => {
     expect(mail.html).not.toContain("Anna");
     expect(mail.subject).toContain("shared interests");
     const pl = composeEmail({ ...args, locale: "pl" })!;
-    expect(pl.subject).toContain("podobnych zainteresowaniach");
+    expect(pl.subject).toContain("podobnymi zainteresowaniami");
     expect(mail.text).toContain("https://imin.test/api/unsubscribe?u=u1&t=");
     expect(mail.headers?.["List-Unsubscribe"]).toContain("/api/unsubscribe");
   });
