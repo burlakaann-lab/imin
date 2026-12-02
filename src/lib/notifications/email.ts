@@ -32,6 +32,52 @@ const TEXT = {
   },
 } as const;
 
+/**
+ * Тексти листів про людей: без імені й без змісту повідомлення. Імені в листі немає навмисно,
+ * щоб не світити його в пошті; хто це, людина побачить уже в застосунку.
+ */
+const PERSON_COPY: Record<
+  EmailLang,
+  Partial<Record<NotificationType, { title: string; body: string }>>
+> = {
+  en: {
+    request_received: {
+      title: "Someone with shared interests wants to meet",
+      body: "You have a new request. Open Imin to see who it is and reply.",
+    },
+    chat_message: {
+      title: "You have a new message from someone with shared interests",
+      body: "Open Imin to read it and reply.",
+    },
+    request_accepted: {
+      title: "Your request was accepted",
+      body: "You can chat now. Open Imin to say hi.",
+    },
+    request_expiring: {
+      title: "A request is about to expire",
+      body: "Open Imin and answer before it expires.",
+    },
+  },
+  pl: {
+    request_received: {
+      title: "Ktoś o podobnych zainteresowaniach chce się spotkać",
+      body: "Masz nową prośbę. Otwórz Imin, żeby zobaczyć, kto to, i odpowiedzieć.",
+    },
+    chat_message: {
+      title: "Masz nową wiadomość od osoby o podobnych zainteresowaniach",
+      body: "Otwórz Imin, żeby ją przeczytać i odpowiedzieć.",
+    },
+    request_accepted: {
+      title: "Twoja prośba została przyjęta",
+      body: "Możecie już pisać. Otwórz Imin i się przywitaj.",
+    },
+    request_expiring: {
+      title: "Prośba wkrótce wygaśnie",
+      body: "Otwórz Imin i odpowiedz, zanim wygaśnie.",
+    },
+  },
+};
+
 /** Підпис кнопки залежить від того, що людині треба зробити. */
 const CTA: Record<EmailLang, Partial<Record<NotificationType, string>>> = {
   en: {
@@ -82,11 +128,13 @@ export function composeEmail(args: {
   if (!token) return null;
   const lang = emailLang(args.locale);
   const t = TEXT[lang];
-  // Текст чужого повідомлення в листі не показуємо: пошта менш захищена, ніж застосунок.
-  const { title, body } = renderNotification(lang, {
-    ...args.notification,
-    params: { ...args.notification.params, message: t.hidden },
-  });
+  // Про людей пишемо без імені й без тексту повідомлення: пошта менш захищена, ніж застосунок.
+  const { title, body } =
+    PERSON_COPY[lang][args.notification.type] ??
+    renderNotification(lang, {
+      ...args.notification,
+      params: { ...args.notification.params, message: t.hidden },
+    });
   const label = labelOf(lang, args.notification.type);
   const cta = CTA[lang][args.notification.type] ?? t.open;
   const open = `${args.site}${args.notification.url}`;

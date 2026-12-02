@@ -63,6 +63,12 @@ describe("composeEmail", () => {
     })!;
     expect(secret.text).not.toContain("ПРИВАТНИЙ ТЕКСТ");
     expect(secret.html).not.toContain("ПРИВАТНИЙ ТЕКСТ");
+    // Імені відправника в листі немає, лише «людина зі спільними інтересами».
+    expect(mail.subject).not.toContain("Anna");
+    expect(mail.html).not.toContain("Anna");
+    expect(mail.subject).toContain("shared interests");
+    const pl = composeEmail({ ...args, locale: "pl" })!;
+    expect(pl.subject).toContain("podobnych zainteresowaniach");
     expect(mail.text).toContain("https://imin.test/api/unsubscribe?u=u1&t=");
     expect(mail.headers?.["List-Unsubscribe"]).toContain("/api/unsubscribe");
   });
