@@ -1,4 +1,4 @@
-import { PAID_REFUND_HOURS, PLANS, WARSAW_TZ } from "@/config/plans";
+import { PAID_REFUND_HOURS, PLANS } from "@/config/plans";
 import { endsAtMs, startMs } from "./deposit";
 import type { Attendee, EventItem } from "./types";
 
@@ -12,29 +12,11 @@ export function spotsLeft(event: EventItem, attendees: Attendee[]): number {
   return Math.max(0, event.capacity - taken);
 }
 
-const monthKey = (d: Date) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: WARSAW_TZ,
-    year: "numeric",
-    month: "2-digit",
-  }).format(d);
-
-/** Скільки безкоштовних записів людина зробила в календарному місяці (за Варшавою). Платні не рахуються. */
-export function freeJoinsThisMonth(
-  attendees: Attendee[],
-  events: EventItem[],
-  userId: string,
-  now: Date = new Date(),
-): number {
+/** Скільки безкоштовних записів людина має за весь час. Платні й скасовані не рахуються. */
+export function freeJoinsTotal(attendees: Attendee[], events: EventItem[], userId: string): number {
   const free = new Set(events.filter(isFree).map((e) => e.id));
-  const month = monthKey(now);
-  return attendees.filter(
-    (a) =>
-      a.userId === userId &&
-      free.has(a.eventId) &&
-      isLiveAttendee(a) &&
-      monthKey(new Date(a.joinedAt)) === month,
-  ).length;
+  return attendees.filter((a) => a.userId === userId && free.has(a.eventId) && isLiveAttendee(a))
+    .length;
 }
 
 export type JoinCheck = "ok" | "own" | "cancelled" | "started" | "already" | "full" | "limit";
@@ -43,7 +25,7 @@ export type JoinCheck = "ok" | "own" | "cancelled" | "started" | "already" | "fu
 export function canJoin(args: {
   event: EventItem;
   attendees: Attendee[]; // усі записи на цю подію
-  userAttendees: Attendee[]; // усі записи цієї людини (для місячного ліміту)
+  userAttendees: Attendee[]; // усі записи цієї людини (для ліміту безкоштовних)
   userEvents: EventItem[]; // події, на які вона записувалась
   userId: string;
   plan: keyof typeof PLANS;
@@ -58,7 +40,7 @@ export function canJoin(args: {
   if (spotsLeft(event, attendees) === 0) return "full";
   if (
     isFree(event) &&
-    freeJoinsThisMonth(userAttendees, userEvents, userId, now) >= PLANS[plan].eventJoinsPerMonth
+    freeJoinsTotal(userAttendees, userEvents, userId) >= PLANS[plan].freeEventJoins
   ) {
     return "limit";
   }

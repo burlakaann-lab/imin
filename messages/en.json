@@ -671,8 +671,8 @@
       "joinFree": "Join"
     },
     "paywall": {
-      "title": "You’ve used your 3 free events this month",
-      "text": "Premium removes the limit. Paid events don’t count toward it.",
+      "title": "You’ve used your free meetup",
+      "text": "The free meetup is available once per profile. Premium removes the limit. Paid events don’t count toward it.",
       "cta": "See Premium"
     },
     "errors": {
@@ -681,7 +681,7 @@
       "started": "This event has already started.",
       "already": "You’re already in.",
       "full": "No spots left.",
-      "limit": "Free event limit reached.",
+      "limit": "Free meetup already used.",
       "cardRequired": "Add a card first.",
       "cardDeclined": "The card was declined.",
       "failed": "Something went wrong. Try again.",
@@ -861,7 +861,7 @@
       "matches": "Up to {count} matches a day",
       "filters": "Advanced filters and priority placement"
     },
-    "compare": "Free plan: {events} free events a month, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
+    "compare": "Free plan: {events} free meetup per profile, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
     "foundersLeft": "Special offer: {left} of {limit} spots left. Complete your profile and press “Claim” to get Premium free for 3 months.",
     "founderBadge": "You’re among the first {limit}: Premium is free for {months} months.",
     "activeUntil": "Premium is active until {date}",

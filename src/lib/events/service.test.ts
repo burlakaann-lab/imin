@@ -99,12 +99,10 @@ describe("запис на безкоштовну зустріч", () => {
     expect(await join(d, "u1-decline")).toEqual({ ok: false, error: "cardDeclined" });
     expect(data.attendees).toHaveLength(0);
   });
-  it("четвертий безкоштовний запис за місяць упирається в ліміт Free", async () => {
+  it("друга безкоштовна зустріч упирається в ліміт Free", async () => {
     const { d, data } = setup();
-    for (const id of ["a", "b", "c"]) data.events.push({ ...data.events[0], id });
-    for (const id of ["a", "b", "c"]) {
-      expect((await joinEvent(d, { userId: "u1", eventId: id, plan: "free" })).ok).toBe(true);
-    }
+    data.events.push({ ...data.events[0], id: "a" });
+    expect((await joinEvent(d, { userId: "u1", eventId: "a", plan: "free" })).ok).toBe(true);
     expect(await join(d)).toEqual({ ok: false, error: "limit" });
     expect((await join(d, "u1", "premium")).ok).toBe(true);
   });

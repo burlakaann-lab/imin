@@ -1,14 +1,15 @@
 /** Ціни й ліміти в одному місці. Копія лежить у таблиці app_config, щоб міняти без коду. */
 export const PLANS = {
   free: {
-    eventJoinsPerMonth: 3,
+    /** Безкоштовних записів на профіль за весь час, а не на місяць. */
+    freeEventJoins: 1,
     activeOutgoingRequests: 1,
     matchesPerDay: 20,
     advancedFilters: false,
   },
   premium: {
     pricePerMonthPln: 29,
-    eventJoinsPerMonth: Infinity,
+    freeEventJoins: Infinity,
     activeOutgoingRequests: 5,
     matchesPerDay: 100,
     advancedFilters: true,

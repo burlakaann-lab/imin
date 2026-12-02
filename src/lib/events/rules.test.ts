@@ -3,7 +3,7 @@ import {
   canJoin,
   canSeeVenue,
   checkinOpen,
-  freeJoinsThisMonth,
+  freeJoinsTotal,
   paidRefundDue,
   spotsLeft,
 } from "./rules";
@@ -80,39 +80,37 @@ describe("canJoin", () => {
   });
 });
 
-describe("ліміт 3 безкоштовні записи на місяць", () => {
-  const events = ["a", "b", "c"].map((id) => event({ id }));
-  const joined = events.map((e, i) => attendee({ id: `j${i}`, eventId: e.id, userId: "me" }));
+describe("ліміт: одна безкоштовна зустріч на профіль", () => {
+  const first = event({ id: "a" });
+  const joined = [attendee({ id: "j0", eventId: "a", userId: "me" })];
 
-  it("четвертий безкоштовний запис дає paywall для Free, але не для Premium", () => {
-    const args = base({ userAttendees: joined, userEvents: events });
+  it("друга безкоштовна зустріч дає paywall для Free, але не для Premium", () => {
+    const args = base({ userAttendees: joined, userEvents: [first] });
     expect(canJoin(args)).toBe("limit");
     expect(canJoin({ ...args, plan: "premium" })).toBe("ok");
   });
-  it("платні події не рахуються в ліміт і не блокуються ним", () => {
-    const args = base({
-      userAttendees: joined,
-      userEvents: events,
-      event: event({ id: "p", priceGrosze: 5000 }),
-    });
-    expect(canJoin(args)).toBe("ok");
-    const paid = event({ id: "pp", priceGrosze: 5000 });
-    expect(
-      freeJoinsThisMonth(
-        [...joined, attendee({ id: "pj", eventId: "pp", userId: "me" })],
-        [...events, paid],
-        "me",
-        NOW,
-      ),
-    ).toBe(3);
+  it("перша безкоштовна зустріч проходить", () => {
+    expect(canJoin(base())).toBe("ok");
   });
-  it("записи минулого місяця не рахуються", () => {
-    const old = joined.map((a) => ({ ...a, joinedAt: "2026-11-05T10:00:00Z" }));
-    expect(canJoin(base({ userAttendees: old, userEvents: events }))).toBe("ok");
+  it("ліміт не скидається з новим місяцем", () => {
+    const old = joined.map((a) => ({ ...a, joinedAt: "2026-01-05T10:00:00Z" }));
+    expect(canJoin(base({ userAttendees: old, userEvents: [first] }))).toBe("limit");
+  });
+  it("платні події не рахуються в ліміт і не блокуються ним", () => {
+    const paid = event({ id: "pp", priceGrosze: 5000 });
+    const args = base({ userAttendees: joined, userEvents: [first], event: paid });
+    expect(canJoin(args)).toBe("ok");
+    expect(
+      freeJoinsTotal(
+        [...joined, attendee({ id: "pj", eventId: "pp", userId: "me" })],
+        [first, paid],
+        "me",
+      ),
+    ).toBe(1);
   });
   it("скасований запис не займає ліміт", () => {
-    const cancelled = joined.map((a, i) => (i === 0 ? { ...a, status: "cancelled" as const } : a));
-    expect(canJoin(base({ userAttendees: cancelled, userEvents: events }))).toBe("ok");
+    const cancelled = joined.map((a) => ({ ...a, status: "cancelled" as const }));
+    expect(canJoin(base({ userAttendees: cancelled, userEvents: [first] }))).toBe("ok");
   });
 });
 

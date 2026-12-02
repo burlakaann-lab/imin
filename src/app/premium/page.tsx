@@ -106,13 +106,15 @@ export default async function PremiumPage(props: PageProps<"/premium">) {
         <p className="text-xs text-white/50">{t("footer")}</p>
       </section>
 
-      <p className="text-muted text-sm">
-        {t("compare", {
-          events: PLANS.free.eventJoinsPerMonth,
-          requests: PLANS.free.activeOutgoingRequests,
-          matches: PLANS.free.matchesPerDay,
-        })}
-      </p>
+      {premiumPurchaseEnabled() && (
+        <p className="text-muted text-sm">
+          {t("compare", {
+            events: PLANS.free.freeEventJoins,
+            requests: PLANS.free.activeOutgoingRequests,
+            matches: PLANS.free.matchesPerDay,
+          })}
+        </p>
+      )}
 
       {subscription?.status === "active" && (
         <form action={cancelPremiumAction} className="flex flex-col gap-1">

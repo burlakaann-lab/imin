@@ -671,8 +671,8 @@
       "joinFree": "Zapisz się"
     },
     "paywall": {
-      "title": "Wykorzystano 3 darmowe wydarzenia w tym miesiącu",
-      "text": "Premium znosi limit. Wydarzenia płatne się nie liczą.",
+      "title": "Wykorzystano darmowe spotkanie",
+      "text": "Darmowe spotkanie jest dostępne raz. Premium znosi limit. Wydarzenia płatne nie wliczają się do limitu.",
       "cta": "Zobacz Premium"
     },
     "errors": {
@@ -681,7 +681,7 @@
       "started": "To wydarzenie już się rozpoczęło.",
       "already": "Już jesteś zapisany(a).",
       "full": "Brak wolnych miejsc.",
-      "limit": "Osiągnięto limit darmowych wydarzeń.",
+      "limit": "Darmowe spotkanie zostało wykorzystane.",
       "cardRequired": "Najpierw dodaj kartę.",
       "cardDeclined": "Karta została odrzucona.",
       "failed": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -861,7 +861,7 @@
       "matches": "Do {count} dopasowań dziennie",
       "filters": "Zaawansowane filtry i priorytetowe wyświetlanie"
     },
-    "compare": "Plan darmowy: {events} darmowe wydarzenia miesięcznie, {requests} aktywna prośba, {matches} dopasowań dziennie. Wydarzenia płatne nie wliczają się do limitu.",
+    "compare": "Plan darmowy: {events} darmowe spotkanie na profil, {requests} aktywna prośba, {matches} dopasowań dziennie. Wydarzenia płatne nie wliczają się do limitu.",
     "foundersLeft": "Oferta specjalna: zostało {left} z {limit} miejsc. Uzupełnij profil i naciśnij „Odbierz”, aby dostać Premium za darmo na 3 miesiące.",
     "founderBadge": "Jesteś w gronie pierwszych {limit}: Premium za darmo przez {months} miesiące.",
     "activeUntil": "Premium jest aktywne do {date}",
