@@ -208,7 +208,7 @@
       "city": "City",
       "comingSoon": "More cities coming soon",
       "district": "District",
-      "districtHint": "Only the district is visible to others.",
+      "districtHint": "Choose up to {max} districts that suit you. Others only see the districts.",
       "languageLevel": "Level of {language}",
       "removeLanguage": "Remove {language}",
       "addLanguage": "Add a language",
@@ -1585,5 +1585,12 @@
       "fromStart": "From quiz start",
       "note": "The quiz counts on the day it started, registration and profile on the registration day, so on short periods the conversion between quiz and registration is approximate. Cost of one = spend in the period ÷ the number at that stage."
     }
+  },
+  "cropper": {
+    "title": "Choose what shows",
+    "hint": "Drag the photo and zoom in or out with the slider. People will see what’s inside the circle.",
+    "zoom": "Zoom",
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

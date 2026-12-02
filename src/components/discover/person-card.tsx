@@ -73,10 +73,10 @@ export function PersonCard({
               </span>
             )}
           </div>
-          {card.district && (
+          {card.districts.length > 0 && (
             <p className="text-muted flex items-center gap-1 text-sm">
               <MapPin className="size-3.5" aria-hidden />
-              {ot(`options.district.${card.district}`)}
+              {card.districts.map((d) => ot(`options.district.${d}`)).join(", ")}
             </p>
           )}
           {languageNames.length > 0 && (

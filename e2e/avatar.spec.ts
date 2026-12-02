@@ -33,6 +33,11 @@ test("людина із заповненою анкетою без фото до
     mimeType: "image/png",
     buffer: PNG,
   });
+  // Вікно обрізання: можна масштабувати повзунком і зберегти вибрану частину.
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("crop-area")).toBeVisible();
+  await dialog.getByLabel("Zoom").fill("2");
+  await dialog.getByRole("button", { name: "Save" }).click();
   await expect(page.locator('img[src^="/api/photos/"]')).toHaveCount(1);
   await expect(page.getByText("You appear in matches.")).toBeVisible();
 });

@@ -24,7 +24,10 @@ export type ProfileData = {
   firstName: string | null;
   birthDate: string | null; // YYYY-MM-DD
   gender: Gender | null;
+  /** Основний район: перший з обраних. Лишається окремо, бо на ньому тримаються картки й вибірка. */
   district: District | null;
+  /** До MAX_DISTRICTS районів, де людині зручно. */
+  districts: District[];
   languages: { code: string; level: LanguageLevel }[];
   timeInCity: TimeInCity | null;
   reason: Reason | null;
@@ -60,6 +63,7 @@ export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
   birthDate: null,
   gender: null,
   district: null,
+  districts: [],
   languages: [],
   timeInCity: null,
   reason: null,

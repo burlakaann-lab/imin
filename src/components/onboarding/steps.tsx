@@ -18,6 +18,7 @@ import {
   LOOKING_FOR,
   MATTERS,
   MAX_MATTERS,
+  MAX_DISTRICTS,
   MAX_PHOTOS,
   MAX_TOPICS,
   MIN_AGE,
@@ -36,7 +37,7 @@ import {
   type ActivityGroup,
 } from "@/config/taxonomy";
 import { ACTIVITY_EMOJI, GROUP_EMOJI, TOPIC_EMOJI } from "@/config/emoji";
-import { compressImage } from "@/lib/chat/compress-image";
+import { PhotoCropper } from "@/components/photo-cropper";
 import { deletePhotoAction, uploadPhotoAction } from "@/lib/profile/actions";
 import { STYLE_VALUES, styleChoiceOf } from "@/lib/profile/style";
 import type { ProfileData } from "@/lib/profile/types";
@@ -55,13 +56,14 @@ function PhotoUploader({ draft, update }: StepProps) {
   const t = useTranslations("onboarding");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [picked, setPicked] = useState<File | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   function upload(file: File) {
-    setError(null);
+    setPicked(null);
     startTransition(async () => {
       const form = new FormData();
-      form.set("photo", await compressImage(file));
+      form.set("photo", file);
       const result = await uploadPhotoAction(form);
       if (result.ok) update({ photos: result.photos });
       else setError(result.error);
@@ -123,10 +125,24 @@ function PhotoUploader({ draft, update }: StepProps) {
         data-testid="photo-input"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) upload(file);
+          if (file) {
+            setError(null);
+            setPicked(file);
+          }
           event.target.value = "";
         }}
       />
+      {picked && (
+        <PhotoCropper
+          file={picked}
+          onDone={upload}
+          onCancel={() => setPicked(null)}
+          onInvalid={() => {
+            setPicked(null);
+            setError("invalidImage");
+          }}
+        />
+      )}
       {error && (
         <p role="alert" className="bg-amber text-amber-ink rounded-xl px-3 py-2 text-sm">
           {t(`errors.${error}`)}
@@ -211,13 +227,14 @@ export function StepDistrict({ draft, update }: StepProps) {
         </div>
       </Section>
       <Section title={t("fields.district")}>
-        <SingleChoice
+        <MultiChoice
           options={DISTRICTS}
-          value={draft.district}
-          onChange={(district) => update({ district })}
+          value={draft.districts}
+          onChange={(districts) => update({ districts, district: districts[0] ?? null })}
           label={(o) => t(`options.district.${o}`)}
+          max={MAX_DISTRICTS}
         />
-        <p className="text-muted text-xs">{t("fields.districtHint")}</p>
+        <p className="text-muted text-xs">{t("fields.districtHint", { max: MAX_DISTRICTS })}</p>
       </Section>
     </div>
   );

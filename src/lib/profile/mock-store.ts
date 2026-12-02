@@ -33,7 +33,10 @@ export function mockStore(): ProfileStore {
   return {
     async get(userId) {
       const db = await readDb();
-      return { ...emptyProfile(), ...db.profiles[userId] };
+      const profile = { ...emptyProfile(), ...db.profiles[userId] };
+      // Профіль, заповнений до появи кількох районів, має лише основний.
+      if (!profile.districts?.length && profile.district) profile.districts = [profile.district];
+      return profile;
     },
     async save(userId, patch) {
       const db = await readDb();

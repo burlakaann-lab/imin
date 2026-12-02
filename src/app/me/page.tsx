@@ -53,9 +53,11 @@ export default async function MePage() {
           <h1 className="font-display truncate text-3xl font-extrabold">
             {profile.firstName ?? t("noName")}
           </h1>
-          {profile.district && (
+          {profile.districts.length > 0 && (
             <p className="text-muted text-sm">
-              {t("district", { district: ot(`options.district.${profile.district}`) })}
+              {t("district", {
+                district: profile.districts.map((d) => ot(`options.district.${d}`)).join(", "),
+              })}
             </p>
           )}
         </div>

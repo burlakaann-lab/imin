@@ -110,6 +110,16 @@ const WEIGHTS = {
   age: 6,
 };
 
+function districtsOf(p: ProfileData): string[] {
+  if (p.districts?.length) return p.districts;
+  return p.district ? [p.district] : [];
+}
+
+function sharesDistrict(a: ProfileData, b: ProfileData): boolean {
+  const mine = districtsOf(a);
+  return districtsOf(b).some((d) => mine.includes(d));
+}
+
 /** Оцінка пари 0–100 з причинами для пояснення «чому ви підходите». Викликати лише після isEligible. */
 export function scoreMatch(viewer: ProfileData, candidate: ProfileData): MatchResult {
   const parts = {
@@ -119,7 +129,7 @@ export function scoreMatch(viewer: ProfileData, candidate: ProfileData): MatchRe
     style: styleScore(viewer, candidate),
     goals: shared(viewer.lookingFor, candidate.lookingFor),
     matters: shared(viewer.matters, candidate.matters),
-    district: viewer.district && viewer.district === candidate.district ? 1 : 0,
+    district: sharesDistrict(viewer, candidate) ? 1 : 0,
     alcohol: alcoholScore(viewer, candidate),
     age: ageScore(viewer, candidate),
   };

@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { compressImage } from "@/lib/chat/compress-image";
+import { PhotoCropper } from "@/components/photo-cropper";
 import { uploadPhotoAction } from "@/lib/profile/actions";
 
 /** Для профілю без фото: кружок-заглушка, на який можна натиснути. */
@@ -14,13 +14,14 @@ export function AvatarUpload({ initial }: { initial: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<File | null>(null);
   const [pending, startTransition] = useTransition();
 
   function upload(file: File) {
-    setError(null);
+    setPicked(null);
     startTransition(async () => {
       const form = new FormData();
-      form.set("photo", await compressImage(file));
+      form.set("photo", file);
       const result = await uploadPhotoAction(form);
       if (result.ok) router.refresh();
       else setError(result.error);
@@ -50,10 +51,24 @@ export function AvatarUpload({ initial }: { initial: string }) {
         data-testid="avatar-input"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) upload(file);
+          if (file) {
+            setError(null);
+            setPicked(file);
+          }
           event.target.value = "";
         }}
       />
+      {picked && (
+        <PhotoCropper
+          file={picked}
+          onDone={upload}
+          onCancel={() => setPicked(null)}
+          onInvalid={() => {
+            setPicked(null);
+            setError("invalidImage");
+          }}
+        />
+      )}
       {error && (
         <p role="alert" className="bg-amber text-amber-ink rounded-xl px-3 py-2 text-sm">
           {ot(`errors.${error}`)}

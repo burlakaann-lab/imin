@@ -33,6 +33,8 @@ test("нова людина проходить обовʼязкові кроки
   await page
     .getByTestId("photo-input")
     .setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  // Спершу відкривається вікно, де обирають частину фото.
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.locator('img[src^="/api/photos/"]')).toHaveCount(1);
 
   // Не фото: файл із розширенням .png, але з чужим вмістом, відхиляється.
@@ -49,6 +51,10 @@ test("нова людина проходить обовʼязкові кроки
   // Крок 2
   await expect(page.getByRole("heading", { name: "Where in Warsaw" })).toBeVisible();
   await page.getByRole("button", { name: "Mokotów" }).click();
+  // Можна обрати кілька районів, але не більше трьох.
+  await page.getByRole("button", { name: "Ursynów" }).click();
+  await page.getByRole("button", { name: "Wola" }).click();
+  await expect(page.getByRole("button", { name: "Bielany" })).toBeDisabled();
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Крок 3: пошук мови

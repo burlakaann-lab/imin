@@ -15,6 +15,7 @@ const COLUMNS: Record<string, string> = {
   birthDate: "birth_date",
   gender: "gender",
   district: "district",
+  districts: "districts",
   timeInCity: "time_in_city",
   reason: "reason",
   lookingFor: "looking_for",
@@ -63,8 +64,15 @@ export async function loadProfile(supabase: SupabaseClient, userId: string): Pro
     const value = row[column];
     if (value !== undefined && value !== null) out[key] = value;
   }
+  // Профілі, заповнені до появи кількох районів, мають лише основний.
+  const districts = (out.districts as ProfileData["districts"]).length
+    ? (out.districts as ProfileData["districts"])
+    : out.district
+      ? [out.district as ProfileData["districts"][number]]
+      : [];
   return {
     ...(out as ProfileData),
+    districts,
     languages: (languages.data ?? []) as ProfileData["languages"],
     activities: (activities.data ?? []).map((a) => ({
       key: a.activity,

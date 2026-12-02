@@ -5,6 +5,7 @@ import {
   ALCOHOL,
   DAYS,
   DISTRICTS,
+  MAX_DISTRICTS,
   FORMATS,
   FREQUENCIES,
   GENDERS,
@@ -46,7 +47,12 @@ export const stepSchemas: Record<number, z.ZodType<Record<string, unknown>>> = {
     referralSource: z.enum(REFERRAL_SOURCES).nullable().optional(),
     referralOther: text(REFERRAL_OTHER_MAX).optional(),
   }),
-  2: z.object({ district: z.enum(DISTRICTS) }),
+  2: z
+    .object({ districts: z.array(z.enum(DISTRICTS)).min(1).max(MAX_DISTRICTS) })
+    .transform(({ districts }) => {
+      const unique = [...new Set(districts)];
+      return { districts: unique, district: unique[0] };
+    }),
   3: z.object({
     languages: z
       .array(z.object({ code: z.enum(LANGUAGE_CODES), level: z.enum(LANGUAGE_LEVELS) }))

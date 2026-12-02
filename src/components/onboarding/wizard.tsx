@@ -60,7 +60,7 @@ const PAYLOAD: Record<number, (p: ProfileData) => Record<string, unknown>> = {
     // «Інше» без тексту й будь-який інший варіант не зберігають зайвого.
     referralOther: p.referralSource === "other" ? (p.referralOther ?? "") : "",
   }),
-  2: (p) => ({ district: p.district }),
+  2: (p) => ({ districts: p.districts }),
   3: (p) => ({ languages: p.languages }),
   4: (p) => ({ timeInCity: p.timeInCity, reason: p.reason }),
   5: (p) => ({ lookingFor: p.lookingFor }),

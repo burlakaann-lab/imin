@@ -208,7 +208,7 @@
       "city": "Miasto",
       "comingSoon": "Więcej miast wkrótce",
       "district": "Dzielnica",
-      "districtHint": "Inni widzą tylko dzielnicę.",
+      "districtHint": "Wybierz do {max} dzielnic, w których jest ci wygodnie. Inni widzą tylko dzielnice.",
       "languageLevel": "Poziom: {language}",
       "removeLanguage": "Usuń: {language}",
       "addLanguage": "Dodaj język",
@@ -1585,5 +1585,12 @@
       "fromStart": "Od startu quizu",
       "note": "Quiz liczy się w dniu startu, rejestracja i profil w dniu rejestracji, więc na krótkich okresach konwersja między quizem a rejestracją jest przybliżona. Koszt jednego = wydatki w okresie ÷ liczba na tym etapie."
     }
+  },
+  "cropper": {
+    "title": "Wybierz, co będzie widać",
+    "hint": "Przesuwaj zdjęcie palcem i powiększaj lub pomniejszaj suwakiem. W dopasowaniach zobaczą to, co w kółku.",
+    "zoom": "Powiększenie",
+    "cancel": "Anuluj",
+    "save": "Zapisz"
   }
 }

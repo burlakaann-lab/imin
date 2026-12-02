@@ -25,6 +25,7 @@ export type PublicCard = {
   firstName: string;
   age: number;
   district: string | null;
+  districts: string[];
   about: string | null;
   photoId: string | null;
   activities: string[];

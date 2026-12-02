@@ -56,6 +56,7 @@ export function toPublicCard(id: string, p: ProfileData, today: Date = new Date(
     firstName: p.firstName ?? "",
     age: p.birthDate ? ageOn(p.birthDate, today) : 0,
     district: p.district,
+    districts: p.districts?.length ? p.districts : p.district ? [p.district] : [],
     about: p.about,
     photoId: p.photos[0]?.id ?? null,
     activities: p.activities.map((a) => a.key),
