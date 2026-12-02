@@ -38,6 +38,23 @@ async function sendViaSmtp(mail: Mail): Promise<boolean> {
   return true;
 }
 
+/** Те саме, що sendMail, але повертає причину невдачі. Для перевірки налаштувань. */
+export async function sendMailDetailed(
+  mail: Mail,
+): Promise<{ ok: boolean; via: "smtp" | "resend" | "none"; error?: string }> {
+  if (!smtpConfigured())
+    return { ok: false, via: "none", error: "SMTP_USER або SMTP_PASSWORD не задано" };
+  try {
+    return { ok: await sendViaSmtp(mail), via: "smtp" };
+  } catch (error) {
+    return {
+      ok: false,
+      via: "smtp",
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
 export async function sendMail(mail: Mail, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   if (mail.to.length === 0) return false;
   if (smtpConfigured()) {

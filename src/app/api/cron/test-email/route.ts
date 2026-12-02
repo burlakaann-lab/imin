@@ -1,4 +1,5 @@
-import { sendNotificationEmail } from "@/lib/notifications/email";
+import { sendMailDetailed } from "@/lib/mail/send";
+import { composeEmail } from "@/lib/notifications/email";
 import { NOTIFICATION_TYPES, type NotificationType } from "@/lib/notifications/types";
 import { siteUrl } from "@/lib/site-url";
 
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
   const type = (q.get("type") ?? "request_received") as NotificationType;
   if (!to || !NOTIFICATION_TYPES.includes(type))
     return new Response("Bad request", { status: 400 });
-  const ok = await sendNotificationEmail({
+  const mail = composeEmail({
     to,
     userId: q.get("userId") ?? "test",
     locale: q.get("locale") ?? "en",
@@ -27,5 +28,6 @@ export async function GET(request: Request) {
       url: type === "event_match" ? "/events" : "/requests",
     },
   });
-  return Response.json({ ok });
+  if (!mail) return Response.json({ ok: false, error: "немає CRON_SECRET для посилання відписки" });
+  return Response.json(await sendMailDetailed(mail));
 }
