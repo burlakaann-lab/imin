@@ -163,10 +163,14 @@ describe("перевірка даних кроку", () => {
 });
 
 describe("кілька районів", () => {
-  it("приймає від одного до трьох без дублів і ставить перший основним", () => {
+  it("приймає від одного до п’яти без дублів і ставить перший основним", () => {
     const ok = parseStep(2, { districts: ["wola", "mokotow", "wola"] });
     expect(ok.ok && ok.patch).toEqual({ districts: ["wola", "mokotow"], district: "wola" });
     expect(parseStep(2, { districts: [] }).ok).toBe(false);
-    expect(parseStep(2, { districts: ["wola", "mokotow", "bielany", "praga"] }).ok).toBe(false);
+    expect(
+      parseStep(2, {
+        districts: ["wola", "mokotow", "bielany", "praga-polnoc", "ursynow", "ochota"],
+      }).ok,
+    ).toBe(false);
   });
 });

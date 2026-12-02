@@ -51,9 +51,11 @@ test("нова людина проходить обовʼязкові кроки
   // Крок 2
   await expect(page.getByRole("heading", { name: "Where in Warsaw" })).toBeVisible();
   await page.getByRole("button", { name: "Mokotów" }).click();
-  // Можна обрати кілька районів, але не більше трьох.
+  // Можна обрати кілька районів, але не більше п’яти.
   await page.getByRole("button", { name: "Ursynów" }).click();
   await page.getByRole("button", { name: "Wola" }).click();
+  await page.getByRole("button", { name: "Praga-Północ" }).click();
+  await page.getByRole("button", { name: "Ochota" }).click();
   await expect(page.getByRole("button", { name: "Bielany" })).toBeDisabled();
   await page.getByRole("button", { name: "Continue" }).click();
 

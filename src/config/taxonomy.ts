@@ -121,7 +121,7 @@ export const TOPICS = [
 export type Topic = (typeof TOPICS)[number];
 export const MAX_TOPICS = 8;
 
-export const MAX_DISTRICTS = 3;
+export const MAX_DISTRICTS = 5;
 
 export const DISTRICTS = [
   "srodmiescie",
