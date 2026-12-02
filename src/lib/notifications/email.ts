@@ -95,7 +95,7 @@ export function composeEmail(args: {
     to: [args.to],
     subject: title,
     text: `${title}\n${body}\n\n${cta}: ${open}\n\n--\n${t.why}\n${t.off}: ${off}\n`,
-    html: `<!doctype html><html><body style="margin:0;padding:0;background:${BG}">
+    html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head><body style="margin:0;padding:0;background:${BG}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <tr><td style="padding:0 4px 16px;font-size:28px;font-weight:800;letter-spacing:-0.02em;color:${INK}">imin<span style="color:${PRIMARY}">.</span></td></tr>
