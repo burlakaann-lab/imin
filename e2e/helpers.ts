@@ -41,7 +41,7 @@ export async function removeCreatedUsers() {
 }
 
 /** Мок-режим: додає людині заповнену анкету, щоб після входу її не вело в онбординг. */
-export async function seedProfile(email: string, firstName = "Tester") {
+export async function seedProfile(email: string, firstName = "Tester", withPhoto = true) {
   if (process.env.E2E_LIVE) return;
   const dir = path.join(process.cwd(), ".data");
   const file = path.join(dir, "mock-db.json");
@@ -81,7 +81,7 @@ export async function seedProfile(email: string, firstName = "Tester") {
     comfortConfirmed: false,
     about: null,
     idealEvening: null,
-    photos: [{ id: `photo-${firstName}`, position: 0 }],
+    photos: withPhoto ? [{ id: `photo-${firstName}`, position: 0 }] : [],
   };
   await writeFile(file, JSON.stringify(db));
 }

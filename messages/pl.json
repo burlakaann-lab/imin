@@ -501,7 +501,7 @@
     "continueQuestionnaire": "Dokończ ankietę",
     "visible": "Pojawiasz się w dopasowaniach.",
     "notVisible": "Jeszcze nie pojawiasz się w dopasowaniach.",
-    "needPhoto": "Dodaj co najmniej jedno zdjęcie.",
+    "needPhoto": "Dodaj zdjęcie, żeby pojawić się w dopasowaniach. Dotknij kółka z aparatem u góry.",
     "needSteps": "Uzupełnij wymagane kroki.",
     "verification": "Weryfikacja",
     "settings": "Ustawienia konta",
@@ -510,7 +510,8 @@
     "todo": "Nieuzupełnione",
     "noName": "Brak imienia",
     "district": "Dzielnica {district}",
-    "hostDashboard": "Panel organizatora"
+    "hostDashboard": "Panel organizatora",
+    "addPhoto": "Dodaj zdjęcie"
   },
   "verification": {
     "title": "Weryfikacja",

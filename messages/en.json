@@ -501,7 +501,7 @@
     "continueQuestionnaire": "Continue the questionnaire",
     "visible": "You appear in matches.",
     "notVisible": "You don’t appear in matches yet.",
-    "needPhoto": "Add at least one photo.",
+    "needPhoto": "Add a photo to appear in matches. Tap the camera circle at the top.",
     "needSteps": "Fill in the required steps.",
     "verification": "Verification",
     "settings": "Account settings",
@@ -510,7 +510,8 @@
     "todo": "Not filled in",
     "noName": "No name yet",
     "district": "District {district}",
-    "hostDashboard": "Host dashboard"
+    "hostDashboard": "Host dashboard",
+    "addPhoto": "Add photo"
   },
   "verification": {
     "title": "Verification",

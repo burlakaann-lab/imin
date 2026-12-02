@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CheckCircle2, Circle, LayoutDashboard, ShieldCheck, Settings } from "lucide-react";
+import { AvatarUpload } from "@/components/me/avatar-upload";
 import { ProgressRing } from "@/components/onboarding/progress-ring";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
@@ -46,9 +47,7 @@ export default async function MePage() {
             className="size-20 rounded-full object-cover"
           />
         ) : (
-          <div className="bg-mint text-mint-ink font-display flex size-20 items-center justify-center rounded-full text-3xl font-extrabold">
-            {(profile.firstName ?? "?").slice(0, 1).toUpperCase()}
-          </div>
+          <AvatarUpload initial={(profile.firstName ?? "?").slice(0, 1).toUpperCase()} />
         )}
         <div className="min-w-0">
           <h1 className="font-display truncate text-3xl font-extrabold">
