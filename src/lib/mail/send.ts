@@ -15,17 +15,28 @@ export type Mail = {
   headers?: Record<string, string>;
 };
 
-const smtpConfigured = () => Boolean(process.env.SMTP_USER && process.env.SMTP_PASSWORD);
+/** Прибирає пробіли й лапки, які легко потрапляють у змінні при копіюванні (пароль застосунку Google показує групами з пробілами). */
+const clean = (value: string | undefined) => (value ?? "").replace(/["'\s]/g, "");
+
+const smtpConfigured = () =>
+  Boolean(clean(process.env.SMTP_USER) && clean(process.env.SMTP_PASSWORD));
+
+/** Для перевірки налаштувань: що бачить сервер, без самого пароля. */
+export const smtpDiagnostics = () => ({
+  user: clean(process.env.SMTP_USER),
+  passwordLength: clean(process.env.SMTP_PASSWORD).length,
+  rawPasswordLength: (process.env.SMTP_PASSWORD ?? "").length,
+});
 
 export const mailConfigured = () => smtpConfigured() || Boolean(process.env.RESEND_API_KEY);
 
 async function sendViaSmtp(mail: Mail): Promise<boolean> {
-  const user = process.env.SMTP_USER!;
+  const user = clean(process.env.SMTP_USER);
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST ?? "smtp.gmail.com",
     port: Number(process.env.SMTP_PORT ?? 465),
     secure: (process.env.SMTP_PORT ?? "465") === "465",
-    auth: { user, pass: process.env.SMTP_PASSWORD },
+    auth: { user, pass: clean(process.env.SMTP_PASSWORD) },
   });
   await transport.sendMail({
     from: process.env.MAIL_FROM ?? `Imin <${user}>`,

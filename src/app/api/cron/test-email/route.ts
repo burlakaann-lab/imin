@@ -1,4 +1,4 @@
-import { sendMailDetailed } from "@/lib/mail/send";
+import { sendMailDetailed, smtpDiagnostics } from "@/lib/mail/send";
 import { composeEmail } from "@/lib/notifications/email";
 import { NOTIFICATION_TYPES, type NotificationType } from "@/lib/notifications/types";
 import { siteUrl } from "@/lib/site-url";
@@ -29,5 +29,5 @@ export async function GET(request: Request) {
     },
   });
   if (!mail) return Response.json({ ok: false, error: "немає CRON_SECRET для посилання відписки" });
-  return Response.json(await sendMailDetailed(mail));
+  return Response.json({ ...(await sendMailDetailed(mail)), ...smtpDiagnostics() });
 }
