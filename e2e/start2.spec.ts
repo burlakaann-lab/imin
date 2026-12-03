@@ -1,22 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("другий квіз: кроки йдуть у трекер з мітками, піксель Lead, реєстрація з поштою", async ({
-  page,
-}) => {
-  test.setTimeout(60_000);
-  await page.route("https://connect.facebook.net/**", (route) =>
-    route.fulfill({ contentType: "application/javascript", body: "" }),
-  );
-  const steps: string[] = [];
-  let utm: unknown;
-  await page.route("**/api/quiz-event", (route) => {
-    const body = route.request().postDataJSON();
-    steps.push(body.step);
-    utm ??= body;
-    return route.fulfill({ status: 204 });
-  });
-
-  await page.goto("/start2?utm_source=meta&utm_campaign=cmp&utm_term=set&utm_content=ad1");
+async function walkToEmail(page: import("@playwright/test").Page, url: string) {
+  await page.goto(url);
   const quiz = page.frameLocator("iframe");
   await quiz.getByRole("button", { name: "Take the quiz" }).click();
   await quiz.getByText("Age: 30-39").click();
@@ -40,6 +25,29 @@ test("другий квіз: кроки йдуть у трекер з мітка
   await quiz.locator("#cIn").fill("Poland");
   await quiz.locator("#cList div").first().click();
   await quiz.getByRole("button", { name: "Confirm" }).click();
+  return quiz;
+}
+
+test("другий квіз: кроки йдуть у трекер з мітками, піксель Lead, реєстрація з поштою", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.route("https://connect.facebook.net/**", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
+  const steps: string[] = [];
+  let utm: unknown;
+  await page.route("**/api/quiz-event", (route) => {
+    const body = route.request().postDataJSON();
+    steps.push(body.step);
+    utm ??= body;
+    return route.fulfill({ status: 204 });
+  });
+
+  const quiz = await walkToEmail(
+    page,
+    "/start2?utm_source=meta&utm_campaign=cmp&utm_term=set&utm_content=ad1",
+  );
   await quiz.locator("#em").fill("ania@example.com", { timeout: 20_000 });
   await quiz.getByRole("button", { name: "Continue" }).click();
 
@@ -66,4 +74,16 @@ test("другий квіз: мова з мови браузера, переми
     page.frameLocator("iframe").getByRole("button", { name: "Пройти квіз" }),
   ).toBeVisible();
   await context.close();
+});
+
+test("другий квіз: Google веде одним кліком у вхід, а не в другу форму; Apple немає", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.route("**/api/quiz-event", (route) => route.fulfill({ status: 204 }));
+  const quiz = await walkToEmail(page, "/start2");
+  await expect(quiz.getByText("Apple")).toHaveCount(0);
+  await quiz.getByRole("button", { name: /Sign up with Google/ }).click({ timeout: 20_000 });
+  // без налаштованого Supabase (тестовий режим) вхід веде на реєстрацію з тим самим next
+  await expect(page).toHaveURL(/\/signup\?next=%2Fonboarding/);
 });

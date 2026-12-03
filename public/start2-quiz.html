@@ -214,7 +214,7 @@ en: {
     scan: ["Looking around Warsaw for your kind of people…", "Checking tables near you…", "Matching personalities…", "Lining up your first evening…"] },
   email: { h: "Enter your email to save your progress and start connecting", giftB: "3 months of Premium unlocked",
     giftP: "Yours free when you create your account. No card needed.", ph: "Email", or: "or continue with",
-    google: "Sign up with Google", apple: "Sign up with Apple",
+    google: "Sign up with Google",
     privacy: 'We respect your privacy and are committed to protecting your personal data. Your data will be processed in accordance with our <a href="/privacy" target="_top" style="color:inherit">privacy policy</a>.' },
   done: { h: "You’re in!", p: "3 months of Premium are on us. We’ll email you when your first Warsaw group is ready." },
   q: {
@@ -250,7 +250,7 @@ pl: {
     scan: ["Szukamy w Warszawie ludzi w twoim stylu…", "Sprawdzamy stoliki w okolicy…", "Dopasowujemy osobowości…", "Planujemy twój pierwszy wieczór…"] },
   email: { h: "Podaj e-mail, aby zapisać postęp i zacząć poznawać ludzi", giftB: "3 miesiące Premium odblokowane",
     giftP: "Twoje za darmo po założeniu konta. Bez karty.", ph: "E-mail", or: "lub kontynuuj przez",
-    google: "Zarejestruj się przez Google", apple: "Zarejestruj się przez Apple",
+    google: "Zarejestruj się przez Google",
     privacy: 'Szanujemy twoją prywatność i chronimy twoje dane osobowe. Twoje dane będą przetwarzane zgodnie z naszą <a href="/privacy" target="_top" style="color:inherit">polityką prywatności</a>.' },
   done: { h: "Jesteś z nami!", p: "3 miesiące Premium na nasz koszt. Napiszemy, gdy twoja pierwsza grupa w Warszawie będzie gotowa." },
   q: {
@@ -286,7 +286,7 @@ uk: {
     scan: ["Шукаємо у Варшаві людей твого типу…", "Перевіряємо столики поруч…", "Підбираємо характери…", "Плануємо твій перший вечір…"] },
   email: { h: "Введи email, щоб зберегти прогрес і почати знайомитись", giftB: "3 місяці Premium розблоковано",
     giftP: "Безкоштовно, щойно створиш акаунт. Без картки.", ph: "Email", or: "або продовжити через",
-    google: "Зареєструватися через Google", apple: "Зареєструватися через Apple",
+    google: "Зареєструватися через Google",
     privacy: 'Ми поважаємо твою приватність і захищаємо твої персональні дані. Дані обробляються відповідно до нашої <a href="/privacy" target="_top" style="color:inherit">політики конфіденційності</a>.' },
   done: { h: "Ти з нами!", p: "3 місяці Premium — від нас. Ми напишемо, щойно твоя перша група у Варшаві буде готова." },
   q: {
@@ -527,7 +527,8 @@ function render() {
         <h1 class="q serif" style="font-size:26px;margin-top:4px">${T.email.h}</h1><div style="height:14px"></div>
         <div class="gift"><span>🎁</span><div><b>${T.email.giftB}</b><br>${T.email.giftP}</div></div>
         <div class="field" id="emF"><input id="em" type="email" placeholder="${T.email.ph}" autocomplete="email" oninput="syncCta()"></div>
-        <div style="height:14px"></div>
+        <div class="or">${T.email.or}</div>
+        <button class="sso" onclick="finishGoogle()"><b>G</b>&nbsp; ${T.email.google}</button>
         <div class="privacy"><span>🔒</span><span>${T.email.privacy}</span></div>`;
       cta = { label: T.cont, enabled: () => /^\S+@\S+\.\S+$/.test(($("#em") || {}).value || ""), action: "finish()" };
       break;
@@ -622,12 +623,21 @@ function finish() {
     out[s.id] = Array.isArray(A[s.id]) ? A[s.id].map(i => en[s.id][2][i]) : en[s.id][2][A[s.id]];
   }
   try { sessionStorage.setItem("imin-quiz", JSON.stringify(out)); } catch (e) {}
-  pixel("Lead");
-  track("cta");
   const url = new URL("/signup", location.origin);
   url.searchParams.set("next", "/onboarding");
   if (email) url.searchParams.set("email", email);
-  window.top.location.href = url.toString();
+  leave(url.toString());
+}
+/* Google sign-up: one tap, a new account goes straight to the profile questions */
+function finishGoogle() {
+  const url = new URL("/auth/google", location.origin);
+  url.searchParams.set("next", "/onboarding");
+  leave(url.toString());
+}
+function leave(href) {
+  pixel("Lead");
+  track("cta");
+  window.top.location.href = href;
 }
 
 render();
