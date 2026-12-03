@@ -51,3 +51,19 @@ test("другий квіз: кроки йдуть у трекер з мітка
   expect(steps.at(-1)).toBe("v2:cta");
   expect(utm).toMatchObject({ source: "meta", campaign: "cmp", adset: "set", ad: "ad1" });
 });
+
+test("другий квіз: мова з мови браузера, перемикач міняє мову сайту", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "pl-PL" });
+  const page = await context.newPage();
+  await page.goto("/start2");
+  const quiz = page.frameLocator("iframe");
+  await expect(quiz.getByRole("button", { name: "Rozpocznij quiz" })).toBeVisible();
+  await expect(quiz.locator("select.lang option")).toHaveCount(3);
+  await quiz.locator("select.lang").selectOption("uk");
+  await expect(quiz.getByRole("button", { name: "Пройти квіз" })).toBeVisible();
+  await page.reload();
+  await expect(
+    page.frameLocator("iframe").getByRole("button", { name: "Пройти квіз" }),
+  ).toBeVisible();
+  await context.close();
+});
