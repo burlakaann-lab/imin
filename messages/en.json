@@ -1215,7 +1215,7 @@
         },
         {
           "title": "3. Sign in with Google",
-          "body": "If you choose Sign in with Google, Google gives us your email address, your name and your profile picture. We do not get your password and we do not request access to your Gmail, Drive, contacts, calendar or any other Google service. We use this data only to create your Imin account, sign you in, and prefill your profile, which you can edit. We do not sell it, do not use it for advertising and do not share it with anyone except the service providers listed below. You can disconnect Imin at any time at myaccount.google.com/permissions and delete your account in Settings."
+          "body": "If you choose Sign in with Google, Google gives us your email address, your name and your profile picture. We do not get your password and we do not request access to your Gmail, Drive, contacts, calendar or any other Google service. We use this data only to create your Imin account, sign you in, and prefill your profile, which you can edit. We do not sell it, do not use it for advertising and do not share it with anyone except the service providers listed below. You can disconnect Imin at any time at myaccount.google.com/permissions and delete your account in Settings. Imin's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. We use the Google data only to provide and improve the features visible in the app, we do not allow people to read it (except where needed for security, to comply with law, or with your consent), and we do not use it to train AI or machine-learning models."
         },
         {
           "title": "4. Why and on what basis",
@@ -1236,6 +1236,10 @@
         {
           "title": "8. Children",
           "body": "Imin is only for people aged 18 and over."
+        },
+        {
+          "title": "9. Security and contact",
+          "body": "Data is stored in the EU (Frankfurt), encrypted in transit and protected by access rules so that only you and our servers can read your private data. To ask about your data, request deletion or report a problem, write to annaburlaka2016@gmail.com. We reply within 30 days."
         }
       ]
     },

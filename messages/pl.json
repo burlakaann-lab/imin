@@ -1215,7 +1215,7 @@
         },
         {
           "title": "3. Logowanie przez Google",
-          "body": "Jeśli wybierzesz logowanie przez Google, Google przekaże nam Twój adres e-mail, imię i nazwisko oraz zdjęcie profilowe. Nie otrzymujemy hasła i nie prosimy o dostęp do Gmaila, Dysku, kontaktów, kalendarza ani innych usług Google. Używamy tych danych wyłącznie do utworzenia konta Imin, zalogowania Cię i wstępnego uzupełnienia profilu, który możesz edytować. Nie sprzedajemy ich, nie używamy do reklam i nie udostępniamy nikomu poza dostawcami usług wymienionymi niżej. Możesz odłączyć Imin w dowolnym momencie na myaccount.google.com/permissions oraz usunąć konto w Ustawieniach."
+          "body": "Jeśli wybierzesz logowanie przez Google, Google przekaże nam Twój adres e-mail, imię i nazwisko oraz zdjęcie profilowe. Nie otrzymujemy hasła i nie prosimy o dostęp do Gmaila, Dysku, kontaktów, kalendarza ani innych usług Google. Używamy tych danych wyłącznie do utworzenia konta Imin, zalogowania Cię i wstępnego uzupełnienia profilu, który możesz edytować. Nie sprzedajemy ich, nie używamy do reklam i nie udostępniamy nikomu poza dostawcami usług wymienionymi niżej. Możesz odłączyć Imin w dowolnym momencie na myaccount.google.com/permissions oraz usunąć konto w Ustawieniach. Wykorzystanie i przekazywanie informacji otrzymanych z interfejsów API Google przez Imin jest zgodne z Polityką danych użytkownika usług Google API, w tym z wymogami ograniczonego użycia (Limited Use). Dane z Google wykorzystujemy tylko do działania i ulepszania funkcji widocznych w aplikacji, nie pozwalamy innym osobom ich czytać (poza przypadkami koniecznymi dla bezpieczeństwa, wymogów prawa lub za Twoją zgodą) i nie używamy ich do trenowania modeli AI ani uczenia maszynowego."
         },
         {
           "title": "4. Po co i na jakiej podstawie",
@@ -1236,6 +1236,10 @@
         {
           "title": "8. Dzieci",
           "body": "Imin jest tylko dla osób w wieku 18 lat i więcej."
+        },
+        {
+          "title": "9. Bezpieczeństwo i kontakt",
+          "body": "Dane przechowujemy w UE (Frankfurt), szyfrujemy w transmisji i chronimy regułami dostępu, tak aby Twoje prywatne dane mogły odczytać tylko Ty i nasze serwery. Pytania o dane, prośby o usunięcie i zgłoszenia problemów kieruj na annaburlaka2016@gmail.com. Odpowiadamy w ciągu 30 dni."
         }
       ]
     },
