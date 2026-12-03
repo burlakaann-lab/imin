@@ -40,6 +40,11 @@ const SESSION_KEY = "imin-quiz-session";
 /** Надсилає крок квізу один раз на сесію вкладки. Мітки беремо з адреси, куди прийшла людина. */
 function sendQuizStep(step: string) {
   try {
+    // Свої пристрої: один раз відкрити /start?internal=1, і візити більше не рахуються (?internal=0 вмикає облік).
+    const flag = new URLSearchParams(window.location.search).get("internal");
+    if (flag === "1") localStorage.setItem("imin-internal", "1");
+    if (flag === "0") localStorage.removeItem("imin-internal");
+    if (localStorage.getItem("imin-internal")) return;
     let session = sessionStorage.getItem(SESSION_KEY);
     if (!session) {
       session = crypto.randomUUID();

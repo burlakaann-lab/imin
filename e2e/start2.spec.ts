@@ -87,3 +87,18 @@ test("другий квіз: Google веде одним кліком у вхід
   // без налаштованого Supabase (тестовий режим) вхід веде на реєстрацію з тим самим next
   await expect(page).toHaveURL(/\/signup\?next=%2Fonboarding/);
 });
+
+test("свій пристрій: ?internal=1 вимикає облік у трекері", async ({ page }) => {
+  let sent = 0;
+  await page.route("**/api/quiz-event", (route) => {
+    sent += 1;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/start2?internal=1&utm_source=meta");
+  await expect(
+    page.frameLocator("iframe").getByRole("button", { name: "Take the quiz" }),
+  ).toBeVisible();
+  await page.goto("/start?internal=1&utm_source=meta");
+  await page.waitForTimeout(800);
+  expect(sent).toBe(0);
+});

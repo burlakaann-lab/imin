@@ -398,6 +398,11 @@ const app = $("#app");
 const SESSION_KEY = "imin-quiz-session";
 function track(step) {
   try {
+    // Team devices: open /start2?internal=1 once to stop counting your own visits (?internal=0 turns counting back on).
+    const flag = new URLSearchParams(window.top.location.search).get("internal");
+    if (flag === "1") localStorage.setItem("imin-internal", "1");
+    if (flag === "0") localStorage.removeItem("imin-internal");
+    if (localStorage.getItem("imin-internal")) return;
     let session = sessionStorage.getItem(SESSION_KEY);
     if (!session) { session = crypto.randomUUID(); sessionStorage.setItem(SESSION_KEY, session); }
     const sent = SESSION_KEY + ":v2:" + step;
@@ -411,7 +416,7 @@ function track(step) {
   } catch (e) {}
 }
 /* Meta pixel lives on the parent page (same origin) and only exists once the visitor accepted ad cookies. */
-function pixel(event) { try { window.parent.fbq && window.parent.fbq("track", event); } catch (e) {} }
+function pixel(event) { try { if (localStorage.getItem("imin-internal")) return; window.parent.fbq && window.parent.fbq("track", event); } catch (e) {} }
 const backBtn = () => `<button class="back" onclick="go(-1)" aria-label="${T.back}">←</button>`;
 
 function header() {
