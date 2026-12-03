@@ -90,6 +90,9 @@ export function AppShell({
   const badgeOf = (key: string) =>
     key === "requests" ? badges.requests : key === "communities" ? badges.communities : 0;
 
+  // Друга версія квізу малює сторінку сама, у рамці на весь екран.
+  if (pathname === "/start2") return <>{children}</>;
+
   if (
     [
       "/login",

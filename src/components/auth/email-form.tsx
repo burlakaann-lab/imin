@@ -7,7 +7,15 @@ import { signInWithEmail, signUpWithEmail } from "@/lib/auth/actions";
 import type { AuthState } from "@/lib/auth/types";
 import { FormMessage, inputClass, primaryButtonClass } from "./field";
 
-export function EmailForm({ mode, next }: { mode: "signin" | "signup"; next: string }) {
+export function EmailForm({
+  mode,
+  next,
+  initialEmail,
+}: {
+  mode: "signin" | "signup";
+  next: string;
+  initialEmail?: string;
+}) {
   const t = useTranslations("auth");
   const [state, action, pending] = useActionState<AuthState, FormData>(
     mode === "signin" ? signInWithEmail : signUpWithEmail,
@@ -23,7 +31,7 @@ export function EmailForm({ mode, next }: { mode: "signin" | "signup"; next: str
           type="email"
           name="email"
           autoComplete="email"
-          defaultValue={state.email}
+          defaultValue={state.email ?? initialEmail}
           required
           className={inputClass}
           placeholder="you@example.com"

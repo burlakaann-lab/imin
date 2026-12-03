@@ -7,7 +7,13 @@ import { signInWithGoogle } from "@/lib/auth/actions";
 import { EmailForm } from "./email-form";
 import { PhoneForm } from "./phone-form";
 
-type Props = { mode: "signin" | "signup"; next: string; error?: string; devMode: boolean };
+type Props = {
+  mode: "signin" | "signup";
+  next: string;
+  error?: string;
+  devMode: boolean;
+  email?: string;
+};
 
 function GoogleLogo() {
   return (
@@ -32,7 +38,7 @@ function GoogleLogo() {
   );
 }
 
-export function AuthCard({ mode, next, error, devMode }: Props) {
+export function AuthCard({ mode, next, error, devMode, email }: Props) {
   const t = useTranslations("auth");
   const [method, setMethod] = useState<"email" | "phone">("email");
   // Вхід за телефоном лише в тестовому режимі, поки не підключено SMS (NEXT_PUBLIC_PHONE_AUTH=true).
@@ -94,7 +100,7 @@ export function AuthCard({ mode, next, error, devMode }: Props) {
       )}
 
       {method === "email" || !phoneEnabled ? (
-        <EmailForm mode={mode} next={next} />
+        <EmailForm mode={mode} next={next} initialEmail={email} />
       ) : (
         <PhoneForm mode="login" next={next} />
       )}

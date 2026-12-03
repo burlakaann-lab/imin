@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildReport,
+  compareVariants,
   dailyReport,
   filterPeriod,
   funnel,
@@ -259,6 +260,45 @@ describe("звіт по рекламі", () => {
       const { spendGrosze, stages } = summarize([]);
       expect(spendGrosze).toBeNull();
       expect(stages.every((s) => s.cost === null && s.fromPrev === null)).toBe(true);
+    });
+  });
+
+  describe("другий квіз (/start2)", () => {
+    const events = [
+      ev("a", "intro"),
+      ev("a", "offer"),
+      ev("a", "cta"),
+      ev("b", "intro"),
+      ev("c", "v2:intro"),
+      ev("c", "v2:email"),
+      ev("c", "v2:cta"),
+      ev("d", "v2:intro"),
+      ev("d", "v2:age"),
+      ev("e", "v2:intro"),
+      ev("e", "v2:email"),
+    ];
+    it("порівнює квізи за трьома віхами", () => {
+      const [v1, v2] = compareVariants(events, null);
+      expect(v1).toMatchObject({ started: 2, reachedEnd: 1, cta: 1, endShare: 0.5, ctaShare: 0.5 });
+      expect(v2).toMatchObject({ started: 3, reachedEnd: 2, cta: 1 });
+      expect(v2.ctaShare).toBeCloseTo(1 / 3);
+    });
+    it("без початку квізу часток немає", () => {
+      expect(compareVariants([], null)[1]).toMatchObject({
+        started: 0,
+        endShare: null,
+        ctaShare: null,
+      });
+    });
+    it("воронка другого квізу йде від його старту", () => {
+      const steps = funnel(events, null, "campaign", "v2");
+      expect(steps[0]).toMatchObject({ step: "v2:intro", count: 3, share: 1 });
+      expect(steps.find((s) => s.step === "v2:age")?.count).toBe(1);
+      expect(steps.find((s) => s.step === "v2:cta")?.count).toBe(1);
+    });
+    it("в таблиці кампаній обидва квізи рахуються разом", () => {
+      const [row] = buildReport({ events, people: [], spend: {} });
+      expect(row).toMatchObject({ quizStarted: 5, quizOffer: 3, quizCta: 2 });
     });
   });
 });

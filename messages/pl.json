@@ -1585,6 +1585,15 @@
       "fromPrev": "Z poprzedniego etapu",
       "fromStart": "Od startu quizu",
       "note": "Quiz liczy się w dniu startu, rejestracja i profil w dniu rejestracji, więc na krótkich okresach konwersja między quizem a rejestracją jest przybliżona. Koszt jednego = wydatki w okresie ÷ liczba na tym etapie."
+    },
+    "funnel2": "Lejek drugiego quizu (/start2)",
+    "compare": {
+      "title": "/start vs /start2",
+      "hint": "Porównanie quizów przy tych samych filtrach. Rejestracji nie da się rozdzielić na quizy: osoba rejestruje się z tagiem reklamy, a nie ze strony.",
+      "quiz": "Quiz",
+      "started": "Zaczęli",
+      "reachedEnd": "Doszli do końca",
+      "cta": "Kliknęli przycisk"
     }
   },
   "cropper": {

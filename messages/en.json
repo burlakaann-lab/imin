@@ -1585,6 +1585,15 @@
       "fromPrev": "From previous stage",
       "fromStart": "From quiz start",
       "note": "The quiz counts on the day it started, registration and profile on the registration day, so on short periods the conversion between quiz and registration is approximate. Cost of one = spend in the period ÷ the number at that stage."
+    },
+    "funnel2": "Second quiz funnel (/start2)",
+    "compare": {
+      "title": "/start vs /start2",
+      "hint": "The two quizzes under the same filters. Sign-ups can't be split by quiz: a person registers under an ad tag, not a page.",
+      "quiz": "Quiz",
+      "started": "Started",
+      "reachedEnd": "Reached the end",
+      "cta": "Clicked the button"
     }
   },
   "cropper": {

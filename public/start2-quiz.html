@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find your people in Warsaw | imin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   imin — onboarding quiz funnel
+   ------------------------------------------------------------
+   IMAGES: drop your own photo URLs into CONFIG.images below.
+   Empty slots render as soft gradient tiles with emoji, so the
+   page works before you have photos.
+   ============================================================ */
+:root{
+  --bg:#FAF9F6; --ink:#17171B; --muted:#6B6A70; --line:#E8E5DD;
+  --card:#FFFFFF; --accent:#D9482B; --accent2:#F08A4B; --pink:#F2A7B8;
+  --star:#F08A2B; --ok:#3FA66B; --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:#121214;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{max-width:440px;min-height:100%;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.02em}
+.screen{display:none;flex:1;flex-direction:column;padding:0 16px 110px;animation:in .35s ease}
+.screen.active{display:flex}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+/* top bar */
+.top{height:52px;display:flex;align-items:center;justify-content:center;position:relative;font-weight:600;font-size:14px;flex:none}
+.back{position:absolute;left:4px;top:10px;width:32px;height:32px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.03em}
+.logo i{font-style:normal;color:var(--accent)}
+.progress{height:3px;background:var(--line);border-radius:3px;margin:0 0 8px;overflow:hidden;flex:none}
+.progress b{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+h1.q{font-size:30px;line-height:1.15;text-align:center;margin:18px 8px 6px}
+.sub{color:var(--muted);font-size:13px;text-align:center;margin-bottom:22px}
+
+/* options */
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--card);border:1.5px solid transparent;border-radius:var(--r);min-height:50px;padding:12px 16px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;color:var(--ink);text-align:center}
+.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--ink)}
+.opt.multi{justify-content:space-between;text-align:left}
+.opt.multi .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid #cfcac0;flex:none;display:grid;place-items:center;font-size:11px;color:#fff}
+.opt.multi.sel .ck{background:var(--ink);border-color:var(--ink)}
+.opt.multi.dim{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1.5px solid transparent;border-radius:999px;padding:9px 13px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.chip.sel{border-color:var(--ink);background:#fff}
+.chip.dim{opacity:.4}
+
+/* bottom CTA */
+.cta-wrap{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:5;display:none}
+.cta-wrap.show{display:block}
+.cta-wrap.dark{background:none}
+.cta{width:100%;height:52px;border:0;border-radius:14px;font:600 15px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(100deg,#2a2a2e 0%,#17171B 60%);transition:opacity .2s}
+.cta:disabled{opacity:.35;cursor:default}
+.cta.light{background:#fff;color:var(--ink)}
+.cta.red{background:var(--accent)}
+
+/* intro */
+.intro{padding-top:12px}
+.badge{display:inline-block;background:#FBE3DC;color:var(--accent);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;margin:16px 0 14px}
+.intro h1{font-size:36px;font-weight:800;line-height:1.08;letter-spacing:-.03em}
+.intro p{color:var(--muted);font-size:16px;line-height:1.5;margin:16px 0 22px}
+.intro small{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+
+/* image tiles */
+.img{background-size:cover;background-position:center;position:relative}
+.ph{display:grid;place-items:center;font-size:34px;letter-spacing:-6px}
+.ph-0{background:linear-gradient(135deg,#F7C59F,#E8637A)}
+.ph-1{background:linear-gradient(135deg,#B8C6F2,#7B6CD9)}
+.ph-2{background:linear-gradient(135deg,#F9E29C,#F08A4B)}
+.ph-3{background:linear-gradient(135deg,#A9DCC6,#3C8D7A)}
+.ph-4{background:linear-gradient(160deg,#3b2a24,#7a4a3a 55%,#d98a5a)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,var(--pink),var(--accent2));color:#3b1a10;font-weight:700;font-size:13px;padding:6px 12px;border-radius:10px}
+.ages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.age{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;border:1.5px solid transparent;transition:.15s}
+.age:active{transform:scale(.97)}
+.age .img{aspect-ratio:1.55}
+.age span{display:block;text-align:center;font-weight:700;font-size:13px;padding:10px 0}
+.legal{color:var(--muted);font-size:12px;text-align:center;margin-top:18px;line-height:1.5}
+.legal a{color:inherit}
+
+/* social proof */
+.hero-strip{height:120px;margin:0 -16px;-webkit-mask-image:linear-gradient(#000 40%,transparent)}
+.laurel{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:14px;padding:8px 14px;margin:-46px auto 0;position:relative;width:max-content;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.laurel b{display:block;font-size:12px;text-align:center}
+.orbit{position:relative;height:250px;margin:14px 0}
+.orbit .ring{position:absolute;inset:0;margin:auto;border-radius:50%}
+.orbit .r1{width:210px;height:210px;background:#ECEBFA}
+.orbit .r2{width:150px;height:150px;background:#DCDAF7}
+.orbit .core{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle at 35% 35%,#fff,#e9e7ff)}
+.fl{position:absolute;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 16px rgba(0,0,0,.12);animation:bob 3s ease-in-out infinite;background-size:cover;background-position:center}
+.fl.round{border-radius:50%;border:3px solid #fff}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.center-copy{text-align:center;font-size:13px;color:var(--muted);line-height:1.6}
+.center-copy b{color:var(--ink);font-weight:600}
+
+/* city / country input */
+.field{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;height:46px}
+.field.ok{border-color:var(--ok)}
+.field input{border:0;outline:0;font:500 14px Inter,system-ui,sans-serif;flex:1;background:none;color:var(--ink)}
+.field .tick{color:var(--ok);font-size:13px}
+.list{margin-top:8px;background:#fff;border-radius:12px;max-height:52vh;overflow:auto}
+.list div{padding:12px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;display:flex;justify-content:space-between;border-bottom:1px solid #f2efe8}
+.list div:after{content:"›";color:var(--muted)}
+
+/* graph */
+
+.cal{background:#fff;border-radius:16px;padding:16px;margin:8px 0 18px}
+.cal-h,.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal-h span{font-size:11px;color:var(--muted);font-weight:600}
+.cal-g{margin-top:8px}
+.cal-g span{aspect-ratio:1;border-radius:9px;background:#F4F1EB;display:grid;place-items:center;font-size:18px}
+.cal-g .ev{background:#FDE7DA;transform:scale(0);opacity:0}
+.cal.on .ev{animation:pop .45s var(--d) cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{to{transform:none;opacity:1}}
+.batt{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;font-weight:600}
+.bt{flex:1;height:10px;border-radius:6px;background:#F1ECE4;overflow:hidden}
+.bt i{display:block;height:100%;width:18%;border-radius:6px;background:linear-gradient(90deg,var(--accent2),var(--ok));transition:width 2s .3s ease}
+.cal.on .bt i{width:88%}
+.how{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.how div{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 14px}
+.how span{font-size:26px}
+.how p{font-size:13px;line-height:1.4;opacity:.9}
+.scan{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:16px;font-size:14px}
+.scan span{font-size:30px;animation:bob 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.cal-g .ev{transform:none;opacity:1;animation:none}.fl,.scan span{animation:none}}
+.lang{position:absolute;top:12px;right:12px;z-index:6;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2317171B' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line);border-radius:999px;padding:6px 26px 6px 12px;font:600 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lang:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* photo screens */
+.photo{position:absolute;inset:0;z-index:0}
+.photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55) 60%,rgba(0,0,0,.7))}
+.screen.dark{color:#fff;position:relative}
+.screen.dark > *:not(.photo){position:relative;z-index:1}
+.fact{color:var(--accent2)}
+.big{font-size:38px;line-height:1.02;text-align:center;margin-top:34px}
+.grad{background:linear-gradient(90deg,var(--accent2),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dark .lead{text-align:center;font-size:13px;margin:14px 0 24px}
+
+/* loader */
+.bars{display:flex;flex-direction:column;gap:14px;margin:8px 0 22px}
+.bar .lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:500;margin-bottom:6px}
+.bar .lbl b{font-weight:700}
+.bar.done .lbl b{color:var(--ok)}
+.bar .tr{height:5px;background:#E7E1D6;border-radius:5px;overflow:hidden}
+.bar .tr i{display:block;height:100%;width:0;background:var(--ok);border-radius:5px;transition:width .1s linear}
+
+/* email */
+.gift{background:#FBE3DC;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:13px;margin-bottom:16px}
+.gift span{font-size:24px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.sso{width:100%;height:46px;border-radius:12px;background:#fff;border:1px solid var(--line);font:600 14px Inter,system-ui,sans-serif;margin-bottom:10px;cursor:pointer;color:var(--ink)}
+.privacy{background:#fff;border-radius:12px;padding:12px;font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px;display:flex;gap:8px}
+.done-wrap{text-align:center;padding-top:60px}
+.done-wrap .e{font-size:64px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ======================= CONFIG ======================= */
+const CONFIG = {
+  brand: "imin",
+  langs: { en: "English", pl: "Polski", uk: "Українська", ru: "Русский" },
+  // Paste photo URLs here (e.g. /images/age-18-29.jpg). Leave "" for the gradient placeholder.
+  images: {
+    ages: ["", "", "", ""],          // 4 group photos, one per age range
+    socialStrip: "",                  // wide group photo at top of the social-proof screen
+    avatars: ["", "", ""],            // 3 small round member photos floating around the city
+    understandBg: ""                  // full-bleed photo behind "Almost there"
+  }
+};
+/* ===================================================== */
+
+/* ---------- emoji per option (shared by all languages) ---------- */
+const EMOJI = {
+  gender: ["🙋‍♂️", "🙋‍♀️", "🌈", "🤐"],
+  "looking-for": ["🤝", "🗓️", "🫶", "🌹", "🧳", "🔭", "🔋"],
+  personality: ["🛋️", "🌤️", "🎤"],
+  opinions: ["🧮", "🫀", "⚖️"],
+  industry: ["💻", "📈", "📣", "🖌️", "🩺", "🏪", "🛠️", "⚖️", "📖", "🌴"],
+  interests: ["🎧", "🗺️", "🥘", "🍵", "📖", "🖼️", "🍿", "🏋️", "🏃‍♀️", "🧘‍♀️", "🏞️", "🕹️", "🗣️", "🐶", "🚀", "📷", "🍹", "🥂", "🍻", "🌱", "🤲", "♟️", "💃"],
+  children: ["👶", "🙅", "🤐"],
+  relationship: ["🦋", "💑", "💍", "🌀", "🤐"]
+};
+
+/* ---------- translations ---------- */
+const L = {
+en: {
+  title: "Find your people in Warsaw | imin", city: "Warsaw", about: "About you", cont: "Continue", back: "Back",
+  intro: { badge: "Warsaw · 3 months of Premium as a gift", h: "Ever cancelled plans because you had no one to go with?",
+    p: "Feeling lonely in Warsaw, surrounded by millions of people? Answer a few questions and get 3 months of Premium free. No card needed.",
+    btn: "Take the quiz", small: "2 minutes. No sign-up needed to start." },
+  age: { h: "Meet people in Warsaw who actually show up", s1: "We match the group and book the table.", s2: "You pick the evening.",
+    pill: "⚡ 2-minute quiz", q: "How old are you?", label: "Age: ",
+    legal: 'By selecting your age, you agree to the <a href="/terms" target="_top">Terms of Service</a>, <a href="/privacy" target="_top">Privacy Policy</a> and <a href="/terms" target="_top">Community Guidelines</a>.' },
+  social: { badge: "Now matching in Warsaw", h: "Your city is bigger than your group chat",
+    p: "Every week imin drops small-group dinners, coffees, walks and drinks into your calendar.", b: "You bring yourself. We handle the rest." },
+  habit: { h1: "Friendship is a habit,", h2: "not luck.", days: ["M", "T", "W", "T", "F", "S", "S"], batt: "🔋 Social battery",
+    p: "Seeing the same faces again and again is how strangers become friends.", b: "One evening a week is enough to start." },
+  und: { h1: "Almost there.", h2: "A few more about you", lead: "The more we know, the better your table.", btn: "Keep going",
+    how: [["Matched by vibe", "Personality and interests, not photos"], ["We pick the place", "A table booked in your part of town"], ["You just show up", "No planning, no group chat admin"]] },
+  cityPh: "Search your city", countryPh: "Search your country", confirm: "Confirm",
+  loader: { h: "Putting your first table together",
+    bars: ["Understanding your preferences", "Finding events near you", "Matching you with your people", "Setting up your first event"],
+    scan: ["Looking around Warsaw for your kind of people…", "Checking tables near you…", "Matching personalities…", "Lining up your first evening…"] },
+  email: { h: "Enter your email to save your progress and start connecting", giftB: "3 months of Premium unlocked",
+    giftP: "Yours free when you create your account. No card needed.", ph: "Email", or: "or continue with",
+    google: "Sign up with Google", apple: "Sign up with Apple",
+    privacy: 'We respect your privacy and are committed to protecting your personal data. Your data will be processed in accordance with our <a href="/privacy" target="_top" style="color:inherit">privacy policy</a>.' },
+  done: { h: "You’re in!", p: "3 months of Premium are on us. We’ll email you when your first Warsaw group is ready." },
+  q: {
+    gender: ["Which describes you best?", "So every group feels balanced", ["Man", "Woman", "Non-binary", "Rather not say"]],
+    "looking-for": ["What would make this year better?", "Pick up to 2", ["A crew to make plans with", "A fuller weekend calendar", "Deeper conversations", "Maybe even a spark", "I just moved here", "Discovering new corners of the city", "Recharging my social battery"]],
+    city: ["Where should we look?", "We’ll show plans happening near you"],
+    personality: ["At a party, you’re usually…", "", ["Deep in one good conversation", "Somewhere in between", "Meeting everyone in the room"]],
+    opinions: ["Big decisions? You go with…", "", ["My head", "My gut", "Depends on the day"]],
+    industry: ["What fills your weekdays?", "", ["Tech & product", "Finance & business", "Marketing & media", "Creative work", "Health & care", "Retail & hospitality", "Hands-on trades", "Law & public sector", "Studying", "Taking a break"]],
+    interests: ["What could you talk about for hours?", "Pick up to 5", ["Music & gigs", "Travel", "Food & cooking", "Coffee spots", "Books", "Art & museums", "Film & series", "Fitness", "Running", "Wellness", "Outdoors & hiking", "Gaming", "Languages", "Dogs & cats", "Startups & tech", "Photography", "Cocktails", "Wine", "Craft beer", "Self-growth", "Volunteering", "Board games & quizzes", "Dancing"]],
+    children: ["Any little ones at home?", "", ["Yes", "No", "Rather not say"]],
+    relationship: ["And your heart status?", "", ["Single", "Taken", "Married", "It’s complicated", "Rather not say"]],
+    country: ["Where are you originally from?"]
+  }
+},
+pl: {
+  title: "Poznaj swoich ludzi w Warszawie | imin", city: "Warszawa", about: "O tobie", cont: "Dalej", back: "Wstecz",
+  intro: { badge: "Warszawa · 3 miesiące Premium w prezencie", h: "Zdarzyło ci się odpuścić plany, bo nie było z kim iść?",
+    p: "Czujesz się samotnie w Warszawie, choć wokół są miliony ludzi? Odpowiedz na kilka pytań i odbierz 3 miesiące Premium za darmo. Bez karty.",
+    btn: "Rozpocznij quiz", small: "2 minuty. Bez rejestracji na start." },
+  age: { h: "Poznaj w Warszawie ludzi, którzy naprawdę przychodzą", s1: "My dobieramy grupę i rezerwujemy stolik.", s2: "Ty wybierasz wieczór.",
+    pill: "⚡ Quiz na 2 minuty", q: "Ile masz lat?", label: "Wiek: ",
+    legal: 'Wybierając wiek, akceptujesz <a href="/terms" target="_top">Regulamin</a>, <a href="/privacy" target="_top">Politykę prywatności</a> i <a href="/terms" target="_top">Zasady społeczności</a>.' },
+  social: { badge: "Już łączymy ludzi w Warszawie", h: "Twoje miasto jest większe niż twój czat grupowy",
+    p: "Co tydzień imin dodaje do twojego kalendarza kolacje, kawy, spacery i drinki w małych grupach.", b: "Ty przychodzisz. Resztą zajmujemy się my." },
+  habit: { h1: "Przyjaźń to nawyk,", h2: "a nie szczęście.", days: ["P", "W", "Ś", "C", "P", "S", "N"], batt: "🔋 Bateria towarzyska",
+    p: "Widywanie tych samych twarzy raz za razem sprawia, że obcy stają się przyjaciółmi.", b: "Na start wystarczy jeden wieczór w tygodniu." },
+  und: { h1: "Prawie gotowe.", h2: "Jeszcze kilka pytań o ciebie", lead: "Im więcej wiemy, tym lepszy twój stolik.", btn: "Jedziemy dalej",
+    how: [["Dopasowanie po vibe’ie", "Osobowość i zainteresowania, nie zdjęcia"], ["Wybieramy miejsce", "Stolik zarezerwowany w twojej okolicy"], ["Ty po prostu przychodzisz", "Zero planowania, zero ogarniania czatu"]] },
+  cityPh: "Wyszukaj miasto", countryPh: "Wyszukaj kraj", confirm: "Potwierdź",
+  loader: { h: "Składamy twój pierwszy stolik",
+    bars: ["Poznajemy twoje preferencje", "Szukamy wydarzeń w pobliżu", "Dobieramy twoich ludzi", "Przygotowujemy pierwsze spotkanie"],
+    scan: ["Szukamy w Warszawie ludzi w twoim stylu…", "Sprawdzamy stoliki w okolicy…", "Dopasowujemy osobowości…", "Planujemy twój pierwszy wieczór…"] },
+  email: { h: "Podaj e-mail, aby zapisać postęp i zacząć poznawać ludzi", giftB: "3 miesiące Premium odblokowane",
+    giftP: "Twoje za darmo po założeniu konta. Bez karty.", ph: "E-mail", or: "lub kontynuuj przez",
+    google: "Zarejestruj się przez Google", apple: "Zarejestruj się przez Apple",
+    privacy: 'Szanujemy twoją prywatność i chronimy twoje dane osobowe. Twoje dane będą przetwarzane zgodnie z naszą <a href="/privacy" target="_top" style="color:inherit">polityką prywatności</a>.' },
+  done: { h: "Jesteś z nami!", p: "3 miesiące Premium na nasz koszt. Napiszemy, gdy twoja pierwsza grupa w Warszawie będzie gotowa." },
+  q: {
+    gender: ["Co najlepiej cię opisuje?", "Żeby każda grupa była zrównoważona", ["Mężczyzna", "Kobieta", "Osoba niebinarna", "Wolę nie mówić"]],
+    "looking-for": ["Co sprawiłoby, że ten rok będzie lepszy?", "Wybierz do 2", ["Ekipa do wspólnych planów", "Pełniejszy kalendarz na weekendy", "Głębsze rozmowy", "Może nawet iskra", "Jestem nowy/nowa w mieście", "Odkrywanie nowych zakątków miasta", "Ładowanie baterii towarzyskiej"]],
+    city: ["Gdzie mamy szukać?", "Pokażemy plany w twojej okolicy"],
+    personality: ["Na imprezie zwykle…", "", ["Prowadzę jedną dobrą rozmowę", "Coś pomiędzy", "Poznaję wszystkich na sali"]],
+    opinions: ["Ważne decyzje? Kierujesz się…", "", ["Głową", "Intuicją", "To zależy od dnia"]],
+    industry: ["Czym wypełniasz dni robocze?", "", ["Tech i produkt", "Finanse i biznes", "Marketing i media", "Praca kreatywna", "Zdrowie i opieka", "Handel i gastronomia", "Praca fizyczna i rzemiosło", "Prawo i sektor publiczny", "Studiuję", "Robię sobie przerwę"]],
+    interests: ["O czym możesz gadać godzinami?", "Wybierz do 5", ["Muzyka i koncerty", "Podróże", "Jedzenie i gotowanie", "Kawiarnie", "Książki", "Sztuka i muzea", "Filmy i seriale", "Fitness", "Bieganie", "Wellness", "Natura i wędrówki", "Gry", "Języki", "Psy i koty", "Startupy i tech", "Fotografia", "Koktajle", "Wino", "Piwo kraftowe", "Rozwój osobisty", "Wolontariat", "Planszówki i quizy", "Taniec"]],
+    children: ["Masz dzieci w domu?", "", ["Tak", "Nie", "Wolę nie mówić"]],
+    relationship: ["A jak tam serce?", "", ["Singiel / singielka", "W związku", "W małżeństwie", "To skomplikowane", "Wolę nie mówić"]],
+    country: ["Skąd pochodzisz?"]
+  }
+},
+uk: {
+  title: "Знайди своїх людей у Варшаві | imin", city: "Варшава", about: "Про тебе", cont: "Далі", back: "Назад",
+  intro: { badge: "Варшава · 3 місяці Premium у подарунок", h: "Бувало, що плани зривались, бо не було з ким піти?",
+    p: "Почуваєшся самотньо у Варшаві серед мільйонів людей? Дай відповідь на кілька питань і отримай 3 місяці Premium безкоштовно. Без картки.",
+    btn: "Пройти квіз", small: "2 хвилини. Без реєстрації на старті." },
+  age: { h: "Знайомся у Варшаві з людьми, які справді приходять", s1: "Ми підбираємо групу й бронюємо столик.", s2: "Ти обираєш вечір.",
+    pill: "⚡ Квіз на 2 хвилини", q: "Скільки тобі років?", label: "Вік: ",
+    legal: 'Обираючи вік, ти погоджуєшся з <a href="/terms" target="_top">Умовами використання</a>, <a href="/privacy" target="_top">Політикою конфіденційності</a> та <a href="/terms" target="_top">Правилами спільноти</a>.' },
+  social: { badge: "Вже знайомимо людей у Варшаві", h: "Твоє місто більше, ніж твій груповий чат",
+    p: "Щотижня imin додає у твій календар вечері, каву, прогулянки й напої в невеликих групах.", b: "Від тебе — прийти. Решту беремо на себе." },
+  habit: { h1: "Дружба — це звичка,", h2: "а не везіння.", days: ["П", "В", "С", "Ч", "П", "С", "Н"], batt: "🔋 Соціальна батарейка",
+    p: "Коли знову і знову бачиш ті самі обличчя, незнайомці стають друзями.", b: "Для старту вистачить одного вечора на тиждень." },
+  und: { h1: "Майже готово.", h2: "Ще трохи про тебе", lead: "Що більше ми знаємо, то кращий твій столик.", btn: "Продовжити",
+    how: [["Підбір за вайбом", "Характер та інтереси, а не фото"], ["Місце обираємо ми", "Столик заброньовано неподалік від тебе"], ["Тобі лише прийти", "Жодного планування й адміністрування чатів"]] },
+  cityPh: "Пошук міста", countryPh: "Пошук країни", confirm: "Підтвердити",
+  loader: { h: "Збираємо твій перший столик",
+    bars: ["Розуміємо твої вподобання", "Шукаємо події поруч", "Підбираємо твоїх людей", "Готуємо першу зустріч"],
+    scan: ["Шукаємо у Варшаві людей твого типу…", "Перевіряємо столики поруч…", "Підбираємо характери…", "Плануємо твій перший вечір…"] },
+  email: { h: "Введи email, щоб зберегти прогрес і почати знайомитись", giftB: "3 місяці Premium розблоковано",
+    giftP: "Безкоштовно, щойно створиш акаунт. Без картки.", ph: "Email", or: "або продовжити через",
+    google: "Зареєструватися через Google", apple: "Зареєструватися через Apple",
+    privacy: 'Ми поважаємо твою приватність і захищаємо твої персональні дані. Дані обробляються відповідно до нашої <a href="/privacy" target="_top" style="color:inherit">політики конфіденційності</a>.' },
+  done: { h: "Ти з нами!", p: "3 місяці Premium — від нас. Ми напишемо, щойно твоя перша група у Варшаві буде готова." },
+  q: {
+    gender: ["Що тебе найкраще описує?", "Щоб кожна група була збалансованою", ["Чоловік", "Жінка", "Небінарна особа", "Не хочу казати"]],
+    "looking-for": ["Що зробило б цей рік кращим?", "Обери до 2", ["Компанія для спільних планів", "Насиченіші вихідні", "Глибші розмови", "Можливо, навіть іскра", "Я нещодавно в місті", "Відкривати нові куточки міста", "Зарядити соціальну батарейку"]],
+    city: ["Де шукати?", "Покажемо плани поруч із тобою"],
+    personality: ["На вечірці ти зазвичай…", "", ["У глибокій розмові з кимось одним", "Десь посередині", "Знайомлюся з усіма в кімнаті"]],
+    opinions: ["Важливі рішення? Ти довіряєш…", "", ["Голові", "Інтуїції", "Залежить від дня"]],
+    industry: ["Чим заповнені твої будні?", "", ["Tech і продукт", "Фінанси й бізнес", "Маркетинг і медіа", "Креативна робота", "Медицина й догляд", "Ритейл і гостинність", "Робота руками", "Право й держсектор", "Навчаюся", "Беру паузу"]],
+    interests: ["Про що можеш говорити годинами?", "Обери до 5", ["Музика й концерти", "Подорожі", "Їжа й кулінарія", "Кав’ярні", "Книжки", "Мистецтво й музеї", "Кіно й серіали", "Фітнес", "Біг", "Велнес", "Природа й походи", "Ігри", "Мови", "Собаки й коти", "Стартапи й tech", "Фотографія", "Коктейлі", "Вино", "Крафтове пиво", "Саморозвиток", "Волонтерство", "Настолки й квізи", "Танці"]],
+    children: ["Є діти вдома?", "", ["Так", "Ні", "Не хочу казати"]],
+    relationship: ["А що із серцем?", "", ["Вільне", "У стосунках", "У шлюбі", "Все складно", "Не хочу казати"]],
+    country: ["Звідки ти родом?"]
+  }
+},
+ru: {
+  title: "Найди своих людей в Варшаве | imin", city: "Варшава", about: "О тебе", cont: "Далее", back: "Назад",
+  intro: { badge: "Варшава · 3 месяца Premium в подарок", h: "Бывало, что планы срывались, потому что не с кем было пойти?",
+    p: "Чувствуешь себя одиноко в Варшаве среди миллионов людей? Ответь на несколько вопросов и получи 3 месяца Premium бесплатно. Без карты.",
+    btn: "Пройти квиз", small: "2 минуты. Без регистрации на старте." },
+  age: { h: "Знакомься в Варшаве с людьми, которые правда приходят", s1: "Мы подбираем группу и бронируем столик.", s2: "Ты выбираешь вечер.",
+    pill: "⚡ Квиз на 2 минуты", q: "Сколько тебе лет?", label: "Возраст: ",
+    legal: 'Выбирая возраст, ты соглашаешься с <a href="/terms" target="_top">Условиями использования</a>, <a href="/privacy" target="_top">Политикой конфиденциальности</a> и <a href="/terms" target="_top">Правилами сообщества</a>.' },
+  social: { badge: "Уже знакомим людей в Варшаве", h: "Твой город больше, чем твой групповой чат",
+    p: "Каждую неделю imin добавляет в твой календарь ужины, кофе, прогулки и напитки в небольших группах.", b: "От тебя — прийти. Остальное берём на себя." },
+  habit: { h1: "Дружба — это привычка,", h2: "а не везение.", days: ["П", "В", "С", "Ч", "П", "С", "В"], batt: "🔋 Социальная батарейка",
+    p: "Когда снова и снова видишь те же лица, незнакомцы становятся друзьями.", b: "Для старта хватит одного вечера в неделю." },
+  und: { h1: "Почти готово.", h2: "Ещё немного о тебе", lead: "Чем больше мы знаем, тем лучше твой столик.", btn: "Продолжить",
+    how: [["Подбор по вайбу", "Характер и интересы, а не фото"], ["Место выбираем мы", "Столик забронирован недалеко от тебя"], ["Тебе остаётся прийти", "Никакого планирования и возни с чатами"]] },
+  cityPh: "Поиск города", countryPh: "Поиск страны", confirm: "Подтвердить",
+  loader: { h: "Собираем твой первый столик",
+    bars: ["Понимаем твои предпочтения", "Ищем события рядом", "Подбираем твоих людей", "Готовим первую встречу"],
+    scan: ["Ищем в Варшаве людей твоего типа…", "Проверяем столики рядом…", "Подбираем характеры…", "Планируем твой первый вечер…"] },
+  email: { h: "Введи email, чтобы сохранить прогресс и начать знакомиться", giftB: "3 месяца Premium разблокированы",
+    giftP: "Бесплатно, как только создашь аккаунт. Без карты.", ph: "Email", or: "или продолжить через",
+    google: "Зарегистрироваться через Google", apple: "Зарегистрироваться через Apple",
+    privacy: 'Мы уважаем твою приватность и защищаем твои персональные данные. Данные обрабатываются в соответствии с нашей <a href="/privacy" target="_top" style="color:inherit">политикой конфиденциальности</a>.' },
+  done: { h: "Ты с нами!", p: "3 месяца Premium — от нас. Мы напишем, как только твоя первая группа в Варшаве будет готова." },
+  q: {
+    gender: ["Что тебя лучше всего описывает?", "Чтобы каждая группа была сбалансированной", ["Мужчина", "Женщина", "Небинарная персона", "Не хочу говорить"]],
+    "looking-for": ["Что сделало бы этот год лучше?", "Выбери до 2", ["Компания для совместных планов", "Более насыщенные выходные", "Глубокие разговоры", "Может, даже искра", "Я недавно в городе", "Открывать новые уголки города", "Зарядить социальную батарейку"]],
+    city: ["Где искать?", "Покажем планы рядом с тобой"],
+    personality: ["На вечеринке ты обычно…", "", ["В глубоком разговоре с кем-то одним", "Где-то посередине", "Знакомлюсь со всеми в комнате"]],
+    opinions: ["Важные решения? Ты доверяешь…", "", ["Голове", "Интуиции", "Зависит от дня"]],
+    industry: ["Чем заняты твои будни?", "", ["Tech и продукт", "Финансы и бизнес", "Маркетинг и медиа", "Креативная работа", "Медицина и уход", "Ритейл и гостеприимство", "Работа руками", "Право и госсектор", "Учусь", "Беру паузу"]],
+    interests: ["О чём можешь говорить часами?", "Выбери до 5", ["Музыка и концерты", "Путешествия", "Еда и кулинария", "Кофейни", "Книги", "Искусство и музеи", "Кино и сериалы", "Фитнес", "Бег", "Велнес", "Природа и походы", "Игры", "Языки", "Собаки и кошки", "Стартапы и tech", "Фотография", "Коктейли", "Вино", "Крафтовое пиво", "Саморазвитие", "Волонтёрство", "Настолки и квизы", "Танцы"]],
+    children: ["Есть дети дома?", "", ["Да", "Нет", "Не хочу говорить"]],
+    relationship: ["А как дела у сердца?", "", ["Свободно", "В отношениях", "В браке", "Всё сложно", "Не хочу говорить"]],
+    country: ["Откуда ты родом?"]
+  }
+}
+};
+
+/* ---------- language: ?lang=pl → saved choice → browser language → English ---------- */
+function detectLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q && L[q]) return q;
+  try { const s = localStorage.getItem("imin-lang"); if (s && L[s]) return s; } catch (e) {}
+  for (const l of navigator.languages || [navigator.language || "en"]) {
+    const c = l.slice(0, 2).toLowerCase();
+    if (L[c]) return c;
+    if (c === "ua") return "uk";
+  }
+  return "en";
+}
+let lang = detectLang();
+let T = L[lang];
+function setLang(l) {
+  lang = l; T = L[l];
+  try { localStorage.setItem("imin-lang", l); } catch (e) {}
+  if (!A.cityEdited) A.city = T.city;
+  buildCountries();
+  render();
+}
+
+const A = {}; // answers: option indexes, so they survive a language switch
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const img = (url, i, emoji) => url
+  ? `class="img" style="background-image:url('${esc(url)}')"`
+  : `class="img ph ph-${i % 5}" data-e="${emoji || ""}"`;
+const phEmoji = ["🙋‍♀️🙋‍♂️🙋", "🧑‍🤝‍🧑👩", "👫🧑", "👩‍🦳👨‍🦳"];
+const flag = cc => cc.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt()));
+const logo = `<span class="logo">imin</span>`;
+const opt = (id, i) => `${EMOJI[id] ? EMOJI[id][i] + " " : ""}${T.q[id][2][i]}`;
+
+/* --------- screens --------- */
+const STEPS = [
+  { id: "intro", type: "intro" },
+  { id: "age", type: "age" },
+  { id: "social-proof", type: "social" },
+  { id: "gender", type: "single" },
+  { id: "looking-for", type: "multi", max: 2 },
+  { id: "city", type: "city" },
+  { id: "personality", type: "single" },
+  { id: "opinions", type: "single" },
+  { id: "habit", type: "habit" },
+  { id: "industry", type: "single" },
+  { id: "interests", type: "chips", max: 5 },
+  { id: "children", type: "single" },
+  { id: "relationship", type: "single" },
+  { id: "understand", type: "understand" },
+  { id: "country", type: "country" },
+  { id: "loader", type: "loader" },
+  { id: "email", type: "email" }
+];
+
+let cur = 0;
+const app = $("#app");
+
+/* Anonymous funnel stats (same table as /start, steps prefixed "v2:"). One send per step per tab session. */
+const SESSION_KEY = "imin-quiz-session";
+function track(step) {
+  try {
+    let session = sessionStorage.getItem(SESSION_KEY);
+    if (!session) { session = crypto.randomUUID(); sessionStorage.setItem(SESSION_KEY, session); }
+    const sent = SESSION_KEY + ":v2:" + step;
+    if (sessionStorage.getItem(sent)) return;
+    sessionStorage.setItem(sent, "1");
+    const q = new URLSearchParams(window.top.location.search);
+    fetch("/api/quiz-event", {
+      method: "POST", headers: { "content-type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ session, step: "v2:" + step, source: q.get("utm_source"), campaign: q.get("utm_campaign"), adset: q.get("utm_term"), ad: q.get("utm_content") })
+    }).catch(() => {});
+  } catch (e) {}
+}
+/* Meta pixel lives on the parent page (same origin) and only exists once the visitor accepted ad cookies. */
+function pixel(event) { try { window.parent.fbq && window.parent.fbq("track", event); } catch (e) {} }
+const backBtn = () => `<button class="back" onclick="go(-1)" aria-label="${T.back}">←</button>`;
+
+function header() {
+  return `<div class="top">${backBtn()}${T.about}</div>`;
+}
+function progress() {
+  const pct = Math.round((cur / (STEPS.length - 1)) * 100);
+  return `<div class="progress"><b style="width:${pct}%"></b></div>`;
+}
+function qHead(s) {
+  const [title, sub] = T.q[s.id];
+  return `<h1 class="q serif">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : `<div style="height:18px"></div>`}`;
+}
+function langSelect() {
+  return `<select class="lang" aria-label="Language" onchange="setLang(this.value)">${Object.entries(CONFIG.langs)
+    .map(([k, v]) => `<option value="${k}" ${k === lang ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.title = T.title;
+  const s = STEPS[cur];
+  track(s.id);
+  let html = "", cta = null; // cta: {label, enabled, style}
+  switch (s.type) {
+    case "intro":
+      html = `<div class="intro">
+        <div class="top" style="justify-content:flex-start">${logo}</div>
+        <span class="badge">${T.intro.badge}</span>
+        <h1>${T.intro.h}</h1>
+        <p>${T.intro.p}</p>
+        <button class="cta red" onclick="go(1)">${T.intro.btn}</button>
+        <small>${T.intro.small}</small></div>`;
+      break;
+
+    case "age":
+      html = `<div class="top">${logo}</div>
+        <h1 class="q serif" style="margin-top:4px">${T.age.h}</h1>
+        <p class="sub" style="margin-bottom:12px">${T.age.s1} <span style="color:var(--ink)">${T.age.s2}</span></p>
+        <div style="text-align:center;margin-bottom:18px"><span class="pill">${T.age.pill}</span></div>
+        <p style="text-align:center;font-weight:600;font-size:14px;margin-bottom:12px">${T.age.q}</p>
+        <div class="ages">${["18-29", "30-39", "40-49", "50+"].map((a, i) =>
+          `<div class="age" onclick="pick('${s.id}','${a}')"><div ${img(CONFIG.images.ages[i], i, phEmoji[i])}></div><span>${T.age.label}${a}</span></div>`).join("")}</div>
+        <p class="legal">${T.age.legal}</p>`;
+      break;
+
+    case "social": {
+      const av = CONFIG.images.avatars;
+      const f = (u, e, pos, bg, d, round) => `<div class="fl ${round ? "round" : ""}" style="${pos};animation-delay:${d}s;${u ? `background-image:url('${esc(u)}')` : `background:${bg}`}">${u ? "" : e}</div>`;
+      html = `<div class="hero-strip" ><div ${img(CONFIG.images.socialStrip, 4, "🥂🍕🎉")} style="height:100%"></div></div>
+        <div class="laurel">📍<b style="font-size:13px">${T.social.badge}</b></div>
+        <h1 class="q serif" style="font-size:28px">${T.social.h}</h1>
+        <div class="orbit">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="core">🏙️</div>
+          ${f("", "🤗", "left:6%;top:30%", "#FCE7C8", 0)}
+          ${f(av[0], "🧑🏻", "left:22%;top:4%", "#F6D5C9", .4, 1)}
+          ${f("", "😎", "left:20%;top:62%", "#F2A7D8", .8)}
+          ${f("", "🥳", "right:8%;top:6%", "#F7C2D3", .2)}
+          ${f(av[1], "👩🏽", "right:24%;top:68%", "#D7E4F5", 1, 1)}
+          ${f(av[2], "🧔🏼", "right:4%;top:44%", "#E2D7F5", .6, 1)}
+        </div>
+        <p class="center-copy">${T.social.p}<br><b>${T.social.b}</b></p>`;
+      cta = { label: T.cont, enabled: true };
+      break;
+    }
+
+    case "single":
+      html = header() + progress() + qHead(s) +
+        `<div class="opts">${T.q[s.id][2].map((_, i) => `<button class="opt ${A[s.id] === i ? "sel" : ""}" onclick="pick('${s.id}',${i})">${esc(opt(s.id, i))}</button>`).join("")}</div>`;
+      break;
+
+    case "multi": {
+      const sel = A[s.id] || [];
+      html = header() + progress() + qHead(s) +
+        `<div class="opts">${T.q[s.id][2].map((_, i) => {
+          const on = sel.includes(i), dim = !on && sel.length >= s.max;
+          return `<button class="opt multi ${on ? "sel" : ""} ${dim ? "dim" : ""}" onclick="toggle('${s.id}',${i},${s.max})"><span>${esc(opt(s.id, i))}</span><span class="ck">${on ? "✓" : ""}</span></button>`;
+        }).join("")}</div>`;
+      cta = { label: T.cont, enabled: sel.length > 0 };
+      break;
+    }
+
+    case "chips": {
+      const sel = A[s.id] || [];
+      html = header() + progress() + qHead(s) +
+        `<div class="chips">${T.q[s.id][2].map((_, i) => {
+          const on = sel.includes(i), dim = !on && sel.length >= s.max;
+          return `<button class="chip ${on ? "sel" : ""} ${dim ? "dim" : ""}" onclick="toggle('${s.id}',${i},${s.max})">${esc(opt(s.id, i))}</button>`;
+        }).join("")}</div>`;
+      cta = { label: T.cont, enabled: sel.length > 0 };
+      break;
+    }
+
+    case "city":
+      A.city ??= T.city;
+      html = header() + progress() + qHead(s) +
+        `<div class="field ${A.city ? "ok" : ""}"><span>🔍</span><input id="cityIn" value="${esc(A.city || "")}" placeholder="${T.cityPh}" oninput="A.city=this.value.trim();A.cityEdited=true;this.parentNode.classList.toggle('ok',!!A.city);syncCta()"><span class="tick">${A.city ? "✓" : ""}</span></div>`;
+      cta = { label: T.cont, enabled: () => !!A.city };
+      break;
+
+    case "habit": {
+      const plan = { 2: "☕", 11: "🍝", 19: "🥾", 24: "🍸" };
+      html = `<div class="top">${backBtn()}${logo}</div>
+        <h1 class="q serif" style="font-size:28px;margin-top:4px">${T.habit.h1} <span class="fact">${T.habit.h2}</span></h1>
+        <div class="cal" id="cal">
+          <div class="cal-h">${T.habit.days.map(d => `<span>${d}</span>`).join("")}</div>
+          <div class="cal-g">${Array.from({ length: 28 }, (_, i) => `<span class="${plan[i] ? "ev" : ""}" style="--d:${Object.keys(plan).indexOf(String(i)) * .45 + .3}s">${plan[i] || ""}</span>`).join("")}</div>
+          <div class="batt"><span>${T.habit.batt}</span><div class="bt"><i></i></div></div>
+        </div>
+        <p class="center-copy" style="font-size:14px">${T.habit.p} <b>${T.habit.b}</b></p>`;
+      cta = { label: T.cont, enabled: true };
+      break;
+    }
+
+    case "understand":
+      html = `<div class="photo"><div ${img(CONFIG.images.understandBg, 4, "")} style="height:100%"></div></div>
+        <div class="top">${backBtn()}<span class="logo" style="color:#fff">imin</span></div>
+        <h1 class="big serif">${T.und.h1} <span class="grad">${T.und.h2}</span></h1>
+        <p class="lead">${T.und.lead}</p>
+        <div style="flex:1"></div>
+        <div class="how">${T.und.how.map(([t, d], i) => `<div><span>${["🎯", "📍", "🙌"][i]}</span><p><b>${t}</b><br>${d}</p></div>`).join("")}</div>`;
+      cta = { label: T.und.btn, enabled: true, style: "light", dark: true };
+      break;
+
+    case "country": {
+      const c = A.country && COUNTRIES.find(x => x.code === A.country);
+      html = header() + progress() + `<h1 class="q serif">${T.q.country[0]}</h1><div style="height:14px"></div>
+        <div class="field ${c ? "ok" : ""}"><span>🔍</span><input id="cIn" placeholder="${T.countryPh}" value="${c ? esc(c.name + " " + c.flag) : ""}" onfocus="this.select()" oninput="filterCountries(this.value)"></div>
+        <div class="list" id="cList"></div>`;
+      cta = { label: T.confirm, enabled: () => !!A.country };
+      break;
+    }
+
+    case "loader":
+      html = `<div class="top">${backBtn()}${logo}</div>
+        <h1 class="q serif" style="font-size:26px;margin:4px 0 18px">${T.loader.h}</h1>
+        <div class="bars">${T.loader.bars.map((l, i) =>
+          `<div class="bar" id="bar${i}"><div class="lbl"><span>${l}</span><b>0%</b></div><div class="tr"><i></i></div></div>`).join("")}</div>
+        <div class="scan"><span id="scanE">🔎</span><p id="scanT">${T.loader.scan[0]}</p></div>`;
+      break;
+
+    case "email":
+      html = `<div class="top">${backBtn()}${logo}</div>
+        <h1 class="q serif" style="font-size:26px;margin-top:4px">${T.email.h}</h1><div style="height:14px"></div>
+        <div class="gift"><span>🎁</span><div><b>${T.email.giftB}</b><br>${T.email.giftP}</div></div>
+        <div class="field" id="emF"><input id="em" type="email" placeholder="${T.email.ph}" autocomplete="email" oninput="syncCta()"></div>
+        <div style="height:14px"></div>
+        <div class="privacy"><span>🔒</span><span>${T.email.privacy}</span></div>`;
+      cta = { label: T.cont, enabled: () => /^\S+@\S+\.\S+$/.test(($("#em") || {}).value || ""), action: "finish()" };
+      break;
+
+    case "done":
+      html = `<div class="done-wrap"><div class="e">🎉</div><h1 class="q serif">${T.done.h}</h1>
+        <p class="sub" style="font-size:15px">${T.done.p}</p></div>`;
+      break;
+  }
+
+  // the language picker sits on the screens without a back-arrow row clash: intro, age, social, done
+  const showLang = ["intro", "age", "social", "done"].includes(s.type);
+  app.innerHTML = `${showLang ? langSelect() : ""}<section class="screen active ${s.type === "understand" ? "dark" : ""} ${s.type === "habit" ? "graph-bg" : ""}">${html}</section>
+    <div class="cta-wrap ${cta ? "show" : ""} ${cta?.dark ? "dark" : ""}"><button class="cta ${cta?.style || ""}" id="cta" onclick="${cta?.action || "go(1)"}">${cta?.label || ""}</button></div>`;
+  app._cta = cta;
+  syncCta();
+
+  app.querySelectorAll(".ph").forEach(el => { el.textContent = el.dataset.e; });
+
+  if (s.type === "habit") requestAnimationFrame(() => $("#cal")?.classList.add("on"));
+  if (s.type === "country") filterCountries("", true);
+  if (s.type === "loader") runLoader();
+  window.scrollTo(0, 0);
+}
+
+function syncCta() {
+  const c = app._cta, b = $("#cta");
+  if (!c || !b) return;
+  b.disabled = !(typeof c.enabled === "function" ? c.enabled() : c.enabled);
+}
+function go(d) { cur = Math.max(0, Math.min(STEPS.length - 1, cur + d)); render(); }
+function pick(id, v) { A[id] = v; render(); setTimeout(() => go(1), 180); }
+function toggle(id, i, max) {
+  const a = A[id] ||= [];
+  const k = a.indexOf(i);
+  if (k > -1) a.splice(k, 1); else if (a.length < max) a.push(i);
+  render();
+}
+
+/* countries via Intl, named in the visitor's language, nearby countries first */
+const CODES = "AF AL DZ AD AO AR AM AU AT AZ BS BH BD BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR HR CU CY CZ DK DJ DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT CI JM JP JO KZ KE KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG MK NO OM PK PA PG PY PE PH PL PT QA RO RU RW SA SN RS SG SK SI SO ZA KR ES LK SD SR SE CH SY TW TJ TZ TH TG TT TN TR TM UG UA AE GB US UY UZ VE VN YE ZM ZW".split(" ");
+const pinned = ["PL", "UA", "BY", "IN", "TR", "DE", "GB", "US"];
+let COUNTRIES = [];
+function buildCountries() {
+  const dn = new Intl.DisplayNames([lang], { type: "region" });
+  COUNTRIES = CODES.map(c => ({ code: c, name: dn.of(c), flag: flag(c) })).sort((a, b) => a.name.localeCompare(b.name, lang));
+}
+buildCountries();
+function filterCountries(q, initial) {
+  const l = $("#cList"); if (!l) return;
+  if (initial && A.country) { l.innerHTML = ""; return; }
+  q = (q || "").toLocaleLowerCase(lang).replace(/[^\p{L} ]/gu, "").trim();
+  const list = q ? COUNTRIES.filter(c => c.name.toLocaleLowerCase(lang).includes(q))
+                 : [...pinned.map(p => COUNTRIES.find(c => c.code === p)), ...COUNTRIES.filter(c => !pinned.includes(c.code))];
+  l.innerHTML = list.slice(0, 60).map(c => `<div onclick="setCountry('${c.code}')">${esc(c.name)} ${c.flag}</div>`).join("");
+  if (!q && !initial) { A.country = null; syncCta(); }
+}
+function setCountry(code) {
+  A.country = code;
+  const c = COUNTRIES.find(x => x.code === code);
+  $("#cIn").value = c.name + " " + c.flag;
+  $("#cIn").parentNode.classList.add("ok");
+  $("#cList").innerHTML = "";
+  syncCta();
+}
+
+let loaderT;
+function runLoader() {
+  clearInterval(loaderT);
+  let bar = 0, p = 0;
+  loaderT = setInterval(() => {
+    const el = $("#bar" + bar);
+    if (!el) return clearInterval(loaderT);
+    p += 2 + Math.random() * 4;
+    if (p >= 100) p = 100;
+    el.querySelector("i").style.width = p + "%";
+    el.querySelector("b").textContent = Math.round(p) + "%";
+    if (p === 100) {
+      el.classList.add("done"); el.querySelector("b").textContent = "100% ✓";
+      bar++; p = 0;
+      if (bar < 4 && $("#scanE")) { $("#scanE").textContent = ["🍽️", "🧩", "📅"][bar - 1]; $("#scanT").textContent = T.loader.scan[bar]; }
+      if (bar === 4) { clearInterval(loaderT); setTimeout(() => go(1), 600); }
+    }
+  }, 45);
+}
+
+/* answers go out in English, whatever language was on screen; the visitor continues in the real sign-up */
+function finish() {
+  const en = L.en.q, email = $("#em").value.trim(), out = { lang, age: A.age, city: A.city, country: A.country };
+  for (const s of STEPS) {
+    if (!en[s.id] || !en[s.id][2] || A[s.id] == null) continue;
+    out[s.id] = Array.isArray(A[s.id]) ? A[s.id].map(i => en[s.id][2][i]) : en[s.id][2][A[s.id]];
+  }
+  try { sessionStorage.setItem("imin-quiz", JSON.stringify(out)); } catch (e) {}
+  pixel("Lead");
+  track("cta");
+  const url = new URL("/signup", location.origin);
+  url.searchParams.set("next", "/onboarding");
+  if (email) url.searchParams.set("email", email);
+  window.top.location.href = url.toString();
+}
+
+render();
+</script>
+</body>
+</html>

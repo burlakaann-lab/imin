@@ -5,6 +5,7 @@ import {
   buildReport,
   dailyReport,
   filterPeriod,
+  compareVariants,
   funnel,
   LEVELS,
   summarize,
@@ -72,6 +73,8 @@ export async function AdsView({
   const today = warsawToday();
   const rows = buildReport({ events, people, spend, level });
   const steps = funnel(events, chosen, level);
+  const steps2 = funnel(events, chosen, level, "v2");
+  const variants = compareVariants(events, chosen, level);
   const days = dailyReport({ events, people, daily, level, key: chosen });
   const legacyForSummary = periodSet
     ? 0
@@ -330,6 +333,66 @@ export async function AdsView({
                     id: s.step.slice(2),
                   })}
                 </span>
+                <span className="font-semibold">
+                  {s.count} · {Math.round(s.share * 100)}%
+                </span>
+              </span>
+              <span className="bg-border h-2 overflow-hidden rounded-full">
+                <span
+                  className="bg-primary block h-full"
+                  style={{ width: `${Math.round(s.share * 100)}%` }}
+                />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={box}>
+        <h2 className="font-display text-lg font-bold">{t("compare.title")}</h2>
+        <p className="text-muted text-xs">{t("compare.hint")}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm" data-testid="compare">
+            <thead>
+              <tr className="text-muted text-xs">
+                <th className="py-1 pr-3 font-medium">{t("compare.quiz")}</th>
+                <th className="py-1 pr-3 font-medium">{t("compare.started")}</th>
+                <th className="py-1 pr-3 font-medium">{t("compare.reachedEnd")}</th>
+                <th className="py-1 font-medium">{t("compare.cta")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {variants.map((v) => (
+                <tr key={v.variant} className="border-border border-t">
+                  <td className="py-2 pr-3 font-semibold">
+                    {v.variant === "v1" ? "/start" : "/start2"}
+                  </td>
+                  <td className="py-2 pr-3">{v.started}</td>
+                  <td className="py-2 pr-3">
+                    {v.reachedEnd}
+                    {v.endShare !== null ? ` · ${Math.round(v.endShare * 100)}%` : ""}
+                  </td>
+                  <td className="py-2">
+                    {v.cta}
+                    {v.ctaShare !== null ? ` · ${Math.round(v.ctaShare * 100)}%` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={box}>
+        <h2 className="font-display text-lg font-bold">
+          {t("funnel2")}
+          {chosen ? `: ${chosen}` : ""}
+        </h2>
+        <ul className="flex flex-col gap-2" data-testid="funnel2">
+          {steps2.map((s) => (
+            <li key={s.step} className="flex flex-col gap-1 text-sm">
+              <span className="flex justify-between gap-3">
+                <span>{s.step.slice(3)}</span>
                 <span className="font-semibold">
                   {s.count} · {Math.round(s.share * 100)}%
                 </span>

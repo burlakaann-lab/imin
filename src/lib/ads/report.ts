@@ -1,5 +1,5 @@
 import { warsawDate } from "@/lib/events/calendar";
-import { NO_CAMPAIGN, QUIZ_STEPS } from "./steps";
+import { FUNNEL_STEPS, MILESTONES, NO_CAMPAIGN, type QuizVariant } from "./steps";
 
 export type QuizEvent = {
   session: string;
@@ -42,6 +42,16 @@ export type CampaignRow = {
   perRegistration: number | null;
   perProfileReady: number | null;
 };
+
+/** До якої з трьох віх квізу належить крок (обидва квізи разом). */
+function milestoneOf(step: string): "started" | "end" | "cta" | null {
+  for (const m of Object.values(MILESTONES)) {
+    if (step === m.started) return "started";
+    if (step === m.end) return "end";
+    if (step === m.cta) return "cta";
+  }
+  return null;
+}
 
 const per = (spend: number | null, count: number) =>
   spend !== null && count > 0 ? Math.round(spend / count) : null;
@@ -103,9 +113,10 @@ export function buildReport(input: {
     const key = `${e.session}|${e.step}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (e.step === "intro") row(campaign).quizStarted += 1;
-    if (e.step === "offer") row(campaign).quizOffer += 1;
-    if (e.step === "cta") row(campaign).quizCta += 1;
+    const m = milestoneOf(e.step);
+    if (m === "started") row(campaign).quizStarted += 1;
+    if (m === "end") row(campaign).quizOffer += 1;
+    if (m === "cta") row(campaign).quizCta += 1;
   }
   for (const p of input.people) {
     const r = row(keyOf(level, p));
@@ -127,7 +138,12 @@ export function buildReport(input: {
 }
 
 /** Скільки сесій дійшло до кожного кроку квізу. `campaign` null означає всі кампанії з міткою. */
-export function funnel(events: QuizEvent[], campaign: string | null, level: Level = "campaign") {
+export function funnel(
+  events: QuizEvent[],
+  campaign: string | null,
+  level: Level = "campaign",
+  variant: QuizVariant = "v1",
+) {
   const sessions = sessionKeys(events, level);
   const reached = new Map<string, Set<string>>();
   for (const e of events) {
@@ -136,10 +152,43 @@ export function funnel(events: QuizEvent[], campaign: string | null, level: Leve
     if (!reached.has(e.step)) reached.set(e.step, new Set());
     reached.get(e.step)!.add(e.session);
   }
-  const first = reached.get("intro")?.size ?? 0;
-  return QUIZ_STEPS.map((step) => {
+  const first = reached.get(MILESTONES[variant].started)?.size ?? 0;
+  return FUNNEL_STEPS[variant].map((step) => {
     const count = reached.get(step)?.size ?? 0;
     return { step, count, share: first > 0 ? count / first : 0 };
+  });
+}
+
+export type VariantRow = {
+  variant: QuizVariant;
+  started: number;
+  reachedEnd: number;
+  cta: number;
+  /** Частки від тих, хто почав квіз (0..1). */
+  endShare: number | null;
+  ctaShare: number | null;
+};
+
+/** Порівняння двох квізів (/start і /start2) за тими самими фільтрами, що й воронка. */
+export function compareVariants(
+  events: QuizEvent[],
+  campaign: string | null,
+  level: Level = "campaign",
+): VariantRow[] {
+  return (["v1", "v2"] as const).map((variant) => {
+    const byStep = new Map(funnel(events, campaign, level, variant).map((s) => [s.step, s.count]));
+    const m = MILESTONES[variant];
+    const started = byStep.get(m.started) ?? 0;
+    const reachedEnd = byStep.get(m.end) ?? 0;
+    const cta = byStep.get(m.cta) ?? 0;
+    return {
+      variant,
+      started,
+      reachedEnd,
+      cta,
+      endShare: started > 0 ? reachedEnd / started : null,
+      ctaShare: started > 0 ? cta / started : null,
+    };
   });
 }
 
@@ -209,9 +258,10 @@ export function dailyReport(input: {
     const id = `${e.session}|${e.step}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    if (e.step === "intro") row(day).quizStarted += 1;
-    if (e.step === "offer") row(day).quizOffer += 1;
-    if (e.step === "cta") row(day).quizCta += 1;
+    const m = milestoneOf(e.step);
+    if (m === "started") row(day).quizStarted += 1;
+    if (m === "end") row(day).quizOffer += 1;
+    if (m === "cta") row(day).quizCta += 1;
   }
   for (const p of input.people) {
     const day = dayOf(p.at);
