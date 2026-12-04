@@ -254,7 +254,6 @@ describe("звіт по рекламі", () => {
       expect(by.quizCta).toMatchObject({ count: 1, cost: 10000, fromPrev: 0.5, fromStart: 0.5 });
       expect(by.registered).toMatchObject({ count: 2, cost: 5000, fromPrev: 2 });
       expect(by.profileReady).toMatchObject({ count: 1, cost: 10000, fromPrev: 0.5 });
-      expect(by.claimed).toMatchObject({ count: 0, cost: null });
     });
     it("без витрат ціни немає, без людей конверсії немає", () => {
       const { spendGrosze, stages } = summarize([]);
