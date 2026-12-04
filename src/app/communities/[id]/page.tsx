@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, Users } from "lucide-react";
 import { EventCard } from "@/components/events/event-card";
-import { Avatar } from "@/components/requests/avatar";
 import { CommunityTabs } from "@/components/communities/community-tabs";
 import { GroupChat } from "@/components/communities/group-chat";
 import { JoinButton } from "@/components/communities/join-button";
@@ -77,22 +76,15 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
           >
             <Link
               href={m.userId === user.id ? "/me" : `/people/${m.userId}`}
-              className="flex min-w-0 items-center gap-3 font-medium underline-offset-2 hover:underline"
+              className="font-medium underline-offset-2 hover:underline"
             >
-              <Avatar
-                name={names[m.userId] ?? "?"}
-                photoId={photos[m.userId] ?? null}
-                size="size-10"
-              />
-              <span>
-                {names[m.userId]}
-                {m.userId === user.id && (
-                  <span className="text-muted ml-2 text-xs font-semibold">{t("you")}</span>
-                )}
-                {m.role === "admin" && (
-                  <span className="text-muted ml-2 text-xs font-semibold">{t("admin")}</span>
-                )}
-              </span>
+              {names[m.userId]}
+              {m.userId === user.id && (
+                <span className="text-muted ml-2 text-xs font-semibold">{t("you")}</span>
+              )}
+              {m.role === "admin" && (
+                <span className="text-muted ml-2 text-xs font-semibold">{t("admin")}</span>
+              )}
             </Link>
             {canRemoveMember(members, user.id, m.userId) && (
               <form action={removeMemberAction.bind(null, id, m.userId)}>

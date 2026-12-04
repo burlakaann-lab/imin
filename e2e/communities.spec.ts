@@ -185,15 +185,6 @@ test("створення, вступ, груповий чат, подія спі
   await member.goto(url);
   const send = await member.getByRole("button", { name: "Send", exact: true }).boundingBox();
   expect(send!.y + send!.height).toBeLessThan(780 - 75);
-  // Прокрутка вниз ховає нижню панель, вгору повертає її.
-  const bottomNav = member.locator("nav.fixed");
-  await expect(bottomNav).not.toHaveClass(/translate-y/);
-  await member.waitForTimeout(500);
-  await member.mouse.move(195, 120);
-  await member.mouse.wheel(0, 300);
-  await expect(bottomNav).toHaveClass(/translate-y/);
-  await member.mouse.wheel(0, -300);
-  await expect(bottomNav).not.toHaveClass(/translate-y/);
   await member.setViewportSize({ width: 1280, height: 720 });
 
   // Подією можна поділитися в чаті: текст і картка одним повідомленням, клік веде на подію.

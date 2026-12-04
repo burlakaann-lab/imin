@@ -573,7 +573,7 @@ export function Thread(props: ThreadProps) {
       )}
 
       {/* Поле вводу липне над нижнім меню, щоб воно ніколи не ховалось під ним. */}
-      <div className="bg-bg sticky bottom-[var(--nav-offset)] z-10 flex flex-col gap-3 pt-2 transition-[bottom] duration-300 md:bottom-0">
+      <div className="bg-bg sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-10 flex flex-col gap-3 pt-2 md:bottom-0">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
