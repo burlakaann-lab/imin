@@ -15,6 +15,7 @@ export function GroupChat({
   communityId,
   meId,
   names,
+  photos,
   memberIds,
   initial,
   shareEvents,
@@ -22,6 +23,7 @@ export function GroupChat({
   communityId: string;
   meId: string;
   names: Record<string, string>;
+  photos: Record<string, string>;
   memberIds: string[];
   initial: ThreadSnapshot;
   shareEvents: { id: string; title: string; whenLabel: string }[];
@@ -31,6 +33,7 @@ export function GroupChat({
     <Thread
       meId={meId}
       names={names}
+      photos={photos}
       participantIds={memberIds}
       initial={initial}
       shareEvents={shareEvents}

@@ -19,6 +19,8 @@ export interface CommunitiesStore {
   addMessage(message: CommunityMessage): Promise<void>;
   getMessage(id: string): Promise<CommunityMessage | null>;
   firstNames(ids: string[]): Promise<Record<string, string>>;
+  /** Перше фото кожної людини (id людини → id фото), якщо воно є. */
+  firstPhotos(ids: string[]): Promise<Record<string, string>>;
 }
 
 export async function getCommunitiesStore(): Promise<CommunitiesStore> {

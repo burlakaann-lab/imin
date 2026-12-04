@@ -86,6 +86,9 @@ export function memoryCommunitiesStore(
       data.messages.push(message);
       await onChange();
     },
+    async firstPhotos() {
+      return {};
+    },
     async firstNames(ids) {
       return Object.fromEntries(ids.map((id) => [id, data.names[id] ?? "?"]));
     },

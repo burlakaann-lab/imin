@@ -36,11 +36,14 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
   const member = isMember(members, user.id);
 
   const locale = await getLocale();
-  const [t, ot, names, thread] = await Promise.all([
+  const [t, ot, names, photos, thread] = await Promise.all([
     getTranslations("communities"),
     getTranslations("onboarding"),
     member
       ? store.firstNames(members.map((m) => m.userId))
+      : Promise.resolve<Record<string, string>>({}),
+    member
+      ? store.firstPhotos(members.map((m) => m.userId))
       : Promise.resolve<Record<string, string>>({}),
     member
       ? readThread({ store, extras }, { userId: user.id, communityId: id, members }).then((snap) =>
@@ -191,6 +194,7 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
             communityId={id}
             meId={user.id}
             names={names}
+            photos={photos}
             memberIds={members.map((m) => m.userId)}
             initial={thread ?? { messages: [], reads: {}, votes: {}, reactions: {} }}
             shareEvents={events.map((e) => ({

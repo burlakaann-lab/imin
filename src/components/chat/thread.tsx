@@ -75,6 +75,8 @@ export type ThreadLabels = { placeholder: string; send: string; empty: string; f
 export type ThreadProps = {
   meId: string;
   names: Record<string, string>;
+  /** id людини → id її першого фото, для мініатюри біля імені в груповому чаті. */
+  photos?: Record<string, string>;
   /** Усі учасники чату, щоб показати, хто прочитав. */
   participantIds: string[];
   initial: ThreadSnapshot;
@@ -261,7 +263,13 @@ export function Thread(props: ThreadProps) {
                 }`}
               >
                 {!mine && participantIds.length > 2 && (
-                  <span className="mb-0.5 block text-xs font-bold">{names[m.senderId] ?? "?"}</span>
+                  <span className="mb-0.5 flex items-center gap-1.5 text-xs font-bold">
+                    <SenderThumb
+                      name={names[m.senderId] ?? "?"}
+                      photoId={props.photos?.[m.senderId]}
+                    />
+                    {names[m.senderId] ?? "?"}
+                  </span>
                 )}
                 {m.replyTo && (
                   <p
@@ -285,7 +293,7 @@ export function Thread(props: ThreadProps) {
                     src={imageUrl(m.id)}
                     alt={t("photoAlt")}
                     loading="lazy"
-                    className="mb-1 max-h-72 w-full rounded-xl object-cover"
+                    className="mb-1 max-h-48 w-auto max-w-full rounded-xl object-cover"
                   />
                 )}
                 {m.poll ? (
@@ -709,5 +717,25 @@ function MessageBody({
         </Link>
       )}
     </>
+  );
+}
+
+/** Маленьке коло з фото відправника біля імені; без фото перша літера. */
+function SenderThumb({ name, photoId }: { name: string; photoId?: string }) {
+  return photoId ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/api/photos/${photoId}`}
+      alt=""
+      loading="lazy"
+      className="size-6 shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <span
+      aria-hidden
+      className="bg-mint text-mint-ink flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold"
+    >
+      {name.slice(0, 1)}
+    </span>
   );
 }

@@ -161,6 +161,15 @@ export function supabaseCommunitiesStore(): CommunitiesStore {
         });
       fail("add message", error);
     },
+    async firstPhotos(ids) {
+      if (!ids.length) return {};
+      const { data } = await db()
+        .from("photos")
+        .select("id, profile_id")
+        .in("profile_id", ids)
+        .eq("position", 0);
+      return Object.fromEntries((data ?? []).map((p) => [p.profile_id as string, p.id as string]));
+    },
     async firstNames(ids) {
       if (!ids.length) return {};
       const { data } = await db().from("profiles").select("id, first_name").in("id", ids);
