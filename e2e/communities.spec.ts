@@ -188,7 +188,7 @@ test("створення, вступ, груповий чат, подія спі
   await member.getByRole("button", { name: "Send", exact: true }).click();
   await expect(member.getByText("Join our first quiz!")).toBeVisible();
   await admin.reload();
-  const card = admin.getByRole("link", { name: /Quiz #1.*Open event/s });
+  const card = admin.getByRole("link", { name: /Quiz #1[\s\S]*Open event/ });
   await expect(card).toBeVisible();
   await expect(admin.getByText("/events/")).toHaveCount(0);
   await card.click();
