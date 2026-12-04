@@ -1293,7 +1293,10 @@
     "icebreakers": "Ways to start",
     "ice1": "What do you do in your free time?",
     "ice2": "How long have you been in Warsaw?",
-    "ice3": "What’s your favourite place in the city?"
+    "ice3": "What’s your favourite place in the city?",
+    "shareEvent": "Share an event",
+    "shareEventEmpty": "No upcoming events in this community yet",
+    "openEvent": "Open event"
   },
   "host": {
     "title": "Host dashboard",

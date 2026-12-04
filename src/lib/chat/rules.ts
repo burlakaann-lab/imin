@@ -1,3 +1,4 @@
+import { splitEventLink } from "./event-link";
 import { sniffImageType } from "@/lib/profile/image";
 import type { ChatImage, Poll, ThreadMessage, ThreadSnapshot } from "./types";
 
@@ -73,7 +74,8 @@ export function readers(
 export function previewOf(m: Pick<ThreadMessage, "body" | "imageType" | "poll">): string {
   if (m.poll) return `📊 ${m.poll.question}`;
   if (m.imageType) return m.body ? `📷 ${m.body}` : "📷";
-  return m.body;
+  const { text, eventId } = splitEventLink(m.body);
+  return eventId ? `📅 ${text}`.trim() : m.body;
 }
 
 /** Початок id вступного повідомлення з запиту: його не можна цитувати чи ставити реакції. */

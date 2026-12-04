@@ -7,6 +7,15 @@ export type MessageExtras = {
   poll?: Poll | null;
 };
 
+/** Картка події, яку показуємо в чаті замість посилання. */
+export type EventPreview = {
+  id: string;
+  title: string;
+  activity: string;
+  whenLabel: string;
+  venueName: string;
+};
+
 export type ThreadMessage = {
   id: string;
   senderId: string;
@@ -21,6 +30,8 @@ export type ThreadSnapshot = {
   votes: Record<string, Record<string, number>>;
   /** id повідомлення, емоджі, хто поставив. */
   reactions: Record<string, Record<string, string[]>>;
+  /** Події, на які є посилання в повідомленнях. Є лише в чатах спільнот. */
+  events?: Record<string, EventPreview>;
 };
 
 export type ThreadResult = ({ ok: true } & ThreadSnapshot) | { ok: false };

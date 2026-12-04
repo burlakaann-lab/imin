@@ -3,7 +3,16 @@
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { CalendarPlus, CornerUpLeft, ImagePlus, BarChart3, Smile, X } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  CornerUpLeft,
+  ImagePlus,
+  BarChart3,
+  MapPin,
+  Smile,
+  X,
+} from "lucide-react";
 import {
   INTRO_PREFIX,
   MESSAGE_MAX,
@@ -15,6 +24,8 @@ import {
   REACTIONS,
 } from "@/lib/chat/rules";
 import type { ThreadMessage, ThreadResult, ThreadSnapshot } from "@/lib/chat/types";
+import { splitEventLink, withEventLink } from "@/lib/chat/event-link";
+import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { compressImage } from "@/lib/chat/compress-image";
 import { useRealtimeInserts } from "@/lib/supabase/use-realtime-inserts";
 
@@ -74,6 +85,8 @@ export type ThreadProps = {
   react: (messageId: string, emoji: string) => Promise<ThreadResult>;
   markRead: () => Promise<void>;
   realtime: { messagesTable: string; messagesColumn: string; scopeId: string };
+  /** Події, якими можна поділитися в чаті. Без них кнопки нема. */
+  shareEvents?: { id: string; title: string; whenLabel: string }[];
   /** Додатковий вміст під чужим повідомленням, наприклад скарга. */
   extra?: (message: ThreadMessage) => ReactNode;
 };
@@ -90,6 +103,8 @@ export function Thread(props: ThreadProps) {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [reactingTo, setReactingTo] = useState<string | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
+  const [eventPickerOpen, setEventPickerOpen] = useState(false);
+  const [attachedEvent, setAttachedEvent] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
   const [error, setError] = useState<string | null>(null);
@@ -127,7 +142,7 @@ export function Thread(props: ThreadProps) {
   const byId = useMemo(() => new Map(snap.messages.map((m) => [m.id, m])), [snap.messages]);
   const pollOptions = options.map((o) => o.trim()).filter(Boolean);
   const pollReady = pollOpen && question.trim().length >= 3 && pollOptions.length >= 2;
-  const canSend = pollOpen ? pollReady : Boolean(text.trim() || file);
+  const canSend = pollOpen ? pollReady : Boolean(text.trim() || file || attachedEvent);
 
   // Поле росте разом з текстом, щоб довге повідомлення було видно цілим.
   useEffect(() => {
@@ -161,7 +176,7 @@ export function Thread(props: ThreadProps) {
     if (pollOpen)
       form.set("poll", JSON.stringify({ question: question.trim(), options: pollOptions }));
     else {
-      form.set("body", text.trim());
+      form.set("body", attachedEvent ? withEventLink(text, attachedEvent) : text.trim());
       if (file) form.set("image", file);
     }
     if (replyTo) form.set("replyTo", replyTo.id);
@@ -177,6 +192,8 @@ export function Thread(props: ThreadProps) {
         setFile(null);
         setReplyTo(null);
         setPollOpen(false);
+        setAttachedEvent(null);
+        setEventPickerOpen(false);
         setQuestion("");
         setOptions(["", ""]);
         setEmojiOpen(false);
@@ -306,7 +323,12 @@ export function Thread(props: ThreadProps) {
                     <span className="text-xs opacity-80">{t("votes", { count: total })}</span>
                   </div>
                 ) : (
-                  m.body && <span className="whitespace-pre-wrap">{m.body}</span>
+                  <MessageBody
+                    body={m.body}
+                    preview={snap.events}
+                    mine={mine}
+                    openLabel={t("openEvent")}
+                  />
                 )}
               </div>
               {Object.keys(snap.reactions[m.id] ?? {}).length > 0 && (
@@ -471,6 +493,44 @@ export function Thread(props: ThreadProps) {
         </div>
       )}
 
+      {eventPickerOpen && (
+        <div
+          className="bg-surface border-border flex flex-col gap-1 rounded-xl border p-2"
+          role="group"
+          aria-label={t("shareEvent")}
+        >
+          {(props.shareEvents ?? []).length === 0 && (
+            <p className="text-muted px-2 py-1 text-sm">{t("shareEventEmpty")}</p>
+          )}
+          {(props.shareEvents ?? []).map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              onClick={() => {
+                setAttachedEvent(e.id);
+                setEventPickerOpen(false);
+                textInput.current?.focus();
+              }}
+              className="hover:bg-bg rounded-lg px-2 py-1.5 text-left text-sm"
+            >
+              <span className="block font-semibold">{e.title}</span>
+              <span className="text-muted block text-xs">{e.whenLabel}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {attachedEvent && (
+        <p className="bg-surface border-border flex items-center justify-between rounded-xl border px-3 py-2 text-xs">
+          <span className="truncate">
+            📅 {(props.shareEvents ?? []).find((e) => e.id === attachedEvent)?.title}
+          </span>
+          <button type="button" onClick={() => setAttachedEvent(null)} aria-label={t("cancel")}>
+            <X className="size-4" aria-hidden />
+          </button>
+        </p>
+      )}
+
       {file && (
         <p className="bg-surface border-border flex items-center justify-between rounded-xl border px-3 py-2 text-xs">
           <span className="truncate">📷 {file.name}</span>
@@ -560,11 +620,22 @@ export function Thread(props: ThreadProps) {
         >
           <BarChart3 className="size-5" aria-hidden />
         </button>
+        {props.shareEvents && (
+          <button
+            type="button"
+            onClick={() => setEventPickerOpen((v) => !v)}
+            aria-label={t("shareEvent")}
+            aria-pressed={eventPickerOpen}
+            className="text-muted hover:text-primary rounded-full p-2"
+          >
+            <CalendarDays className="size-5" aria-hidden />
+          </button>
+        )}
         <textarea
           ref={textInput}
           value={text}
           rows={1}
-          maxLength={MESSAGE_MAX}
+          maxLength={MESSAGE_MAX - 60}
           disabled={pollOpen}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -587,5 +658,53 @@ export function Thread(props: ThreadProps) {
         </button>
       </form>
     </div>
+  );
+}
+
+/** Текст повідомлення; якщо в кінці посилання на подію, під текстом стоїть картка події. */
+function MessageBody({
+  body,
+  preview,
+  mine,
+  openLabel,
+}: {
+  body: string;
+  preview: ThreadSnapshot["events"];
+  mine: boolean;
+  openLabel: string;
+}) {
+  const { text, eventId } = splitEventLink(body);
+  const event = eventId ? preview?.[eventId] : undefined;
+  return (
+    <>
+      {text && <span className="block whitespace-pre-wrap">{text}</span>}
+      {eventId && (
+        <Link
+          href={`/events/${eventId}`}
+          className={`mt-2 flex flex-col gap-1 rounded-xl border px-3 py-2 ${
+            mine ? "border-white/50 bg-white/15" : "border-border bg-bg"
+          }`}
+        >
+          <span className="font-bold">
+            {event
+              ? `${ACTIVITY_EMOJI[event.activity as keyof typeof ACTIVITY_EMOJI] ?? "📅"} ${event.title}`
+              : `📅 ${openLabel}`}
+          </span>
+          {event && (
+            <>
+              <span className="flex items-center gap-1 text-xs">
+                <CalendarDays className="size-3.5" aria-hidden />
+                {event.whenLabel}
+              </span>
+              <span className="flex items-center gap-1 text-xs">
+                <MapPin className="size-3.5" aria-hidden />
+                {event.venueName}
+              </span>
+              <span className="text-xs font-semibold underline">{openLabel}</span>
+            </>
+          )}
+        </Link>
+      )}
+    </>
   );
 }

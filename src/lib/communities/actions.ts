@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getChatExtrasStore } from "@/lib/chat/extras-store";
@@ -20,6 +21,7 @@ import {
   removeMember,
   votePoll,
 } from "./service";
+import { withEventPreviews } from "./event-previews";
 import { getCommunitiesStore } from "./store";
 
 async function me() {
@@ -88,7 +90,9 @@ const threadDeps = async () => ({
 
 async function snapshot(userId: string, communityId: string): Promise<ThreadResult> {
   const result = await readThread(await threadDeps(), { userId, communityId });
-  return result ? { ok: true, ...result } : { ok: false };
+  return result
+    ? { ok: true, ...(await withEventPreviews(result, await getLocale())) }
+    : { ok: false };
 }
 
 export async function fetchGroupThreadAction(communityId: string): Promise<ThreadResult> {

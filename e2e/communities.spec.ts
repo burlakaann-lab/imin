@@ -180,6 +180,30 @@ test("створення, вступ, груповий чат, подія спі
   await admin.getByRole("button", { name: /Meetups/ }).click();
   await expect(admin.getByRole("link", { name: /Quiz #1/ })).toBeVisible();
 
+  // Подією можна поділитися в чаті: текст і картка одним повідомленням, клік веде на подію.
+  await member.goto(url);
+  await member.getByRole("button", { name: "Share an event" }).click();
+  await member.getByRole("button", { name: /Quiz #1/ }).click();
+  await member.getByLabel("Write to the group").fill("Join our first quiz!");
+  await member.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(member.getByText("Join our first quiz!")).toBeVisible();
+  await admin.reload();
+  const card = admin.getByRole("link", { name: /Quiz #1.*Open event/s });
+  await expect(card).toBeVisible();
+  await expect(admin.getByText("/events/")).toHaveCount(0);
+  await card.click();
+  await expect(admin).toHaveURL(/\/events\/[0-9a-f-]{36}$/);
+  await admin.goBack();
+
+  // Фото з підписом йде одним повідомленням.
+  await member
+    .getByLabel("Photo file")
+    .setInputFiles({ name: "c.png", mimeType: "image/png", buffer: png });
+  await member.getByLabel("Write to the group").fill("Our venue");
+  await member.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(member.getByText("Our venue")).toBeVisible();
+  await expect(member.getByAltText("Photo in chat")).toHaveCount(3);
+
   // Адмін видаляє учасника, і той більше не бачить чат.
   await admin.getByRole("button", { name: /members/ }).click();
   await admin.getByRole("button", { name: "Remove" }).click();

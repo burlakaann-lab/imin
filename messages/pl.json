@@ -1293,7 +1293,10 @@
     "icebreakers": "Na początek rozmowy",
     "ice1": "Co robisz w wolnym czasie?",
     "ice2": "Jak długo jesteś w Warszawie?",
-    "ice3": "Jakie jest twoje ulubione miejsce w mieście?"
+    "ice3": "Jakie jest twoje ulubione miejsce w mieście?",
+    "shareEvent": "Udostępnij wydarzenie",
+    "shareEventEmpty": "W tej społeczności nie ma jeszcze nadchodzących wydarzeń",
+    "openEvent": "Otwórz wydarzenie"
   },
   "host": {
     "title": "Panel organizatora",

@@ -9,6 +9,7 @@ import { GroupChat } from "@/components/communities/group-chat";
 import { JoinButton } from "@/components/communities/join-button";
 import { getChatExtrasStore } from "@/lib/chat/extras-store";
 import { leaveCommunityAction, removeMemberAction } from "@/lib/communities/actions";
+import { withEventPreviews } from "@/lib/communities/event-previews";
 import { readThread } from "@/lib/communities/service";
 import { canLeave, canRemoveMember, isAdmin, isMember } from "@/lib/communities/rules";
 import { getCommunitiesStore } from "@/lib/communities/store";
@@ -34,15 +35,17 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
   if (!community) notFound();
   const member = isMember(members, user.id);
 
-  const [t, ot, locale, names, thread] = await Promise.all([
+  const locale = await getLocale();
+  const [t, ot, names, thread] = await Promise.all([
     getTranslations("communities"),
     getTranslations("onboarding"),
-    getLocale(),
     member
       ? store.firstNames(members.map((m) => m.userId))
       : Promise.resolve<Record<string, string>>({}),
     member
-      ? readThread({ store, extras }, { userId: user.id, communityId: id, members })
+      ? readThread({ store, extras }, { userId: user.id, communityId: id, members }).then((snap) =>
+          snap ? withEventPreviews(snap, locale) : null,
+        )
       : Promise.resolve(null),
   ]);
 
@@ -190,6 +193,11 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
             names={names}
             memberIds={members.map((m) => m.userId)}
             initial={thread ?? { messages: [], reads: {}, votes: {}, reactions: {} }}
+            shareEvents={events.map((e) => ({
+              id: e.id,
+              title: e.title,
+              whenLabel: formatWarsaw(e.startsAt, locale),
+            }))}
           />
         </>
       )}

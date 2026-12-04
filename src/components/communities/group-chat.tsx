@@ -17,12 +17,14 @@ export function GroupChat({
   names,
   memberIds,
   initial,
+  shareEvents,
 }: {
   communityId: string;
   meId: string;
   names: Record<string, string>;
   memberIds: string[];
   initial: ThreadSnapshot;
+  shareEvents: { id: string; title: string; whenLabel: string }[];
 }) {
   const t = useTranslations("communities.chat");
   return (
@@ -31,6 +33,7 @@ export function GroupChat({
       names={names}
       participantIds={memberIds}
       initial={initial}
+      shareEvents={shareEvents}
       labels={{
         placeholder: t("placeholder"),
         send: t("send"),
