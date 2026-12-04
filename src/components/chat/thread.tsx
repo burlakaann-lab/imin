@@ -10,6 +10,7 @@ import {
   ImagePlus,
   BarChart3,
   MapPin,
+  SendHorizontal,
   Smile,
   X,
 } from "lucide-react";
@@ -652,9 +653,11 @@ export function Thread(props: ThreadProps) {
         <button
           type="submit"
           disabled={pending || !canSend}
-          className="bg-primary text-primary-ink self-end rounded-xl px-5 py-3 font-semibold disabled:opacity-50"
+          aria-label={labels.send}
+          title={labels.send}
+          className="bg-primary text-primary-ink flex size-11 shrink-0 items-center justify-center self-end rounded-full disabled:opacity-50"
         >
-          {labels.send}
+          <SendHorizontal className="size-5" aria-hidden />
         </button>
       </form>
     </div>
