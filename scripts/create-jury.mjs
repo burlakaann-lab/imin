@@ -43,8 +43,8 @@ const JURY = [
     photo: "/Users/ania/Downloads/IMG_3195.JPG",
   },
   {
-    email: "onufriy@jury.imin.test",
-    firstName: "Onufriy",
+    email: "onufrii@jury.imin.test",
+    firstName: "Onufrii",
     gender: "man",
     districts: ["srodmiescie", "mokotow"],
     languages: [
