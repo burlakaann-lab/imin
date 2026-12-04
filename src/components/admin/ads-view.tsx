@@ -31,12 +31,15 @@ export async function AdsView({
   level,
   period,
   backHref,
+  exportHref,
 }: {
   basePath: string;
   campaign: string | null;
   level: Level;
   period: Period;
   backHref?: string;
+  /** Адреса вивантаження CSV; без неї кнопки нема. */
+  exportHref?: string;
 }) {
   const t = await getTranslations("ads");
   const chosen = campaign;
@@ -113,6 +116,15 @@ export async function AdsView({
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
+        {exportHref && (
+          <a
+            href={`${exportHref}${period.from || period.to ? `?${new URLSearchParams({ ...(period.from ? { from: period.from } : {}), ...(period.to ? { to: period.to } : {}) })}` : ""}`}
+            className="bg-primary text-primary-ink rounded-full px-4 py-1.5 text-sm font-semibold"
+            data-testid="csv-export"
+          >
+            {t("export")}
+          </a>
+        )}
         {backHref && (
           <Link href={backHref} className="text-primary text-sm font-semibold underline">
             {t("back")}

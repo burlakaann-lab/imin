@@ -1598,7 +1598,8 @@
       "started": "Zaczęli",
       "reachedEnd": "Doszli do końca",
       "cta": "Kliknęli przycisk"
-    }
+    },
+    "export": "Pobierz CSV"
   },
   "cropper": {
     "title": "Wybierz, co będzie widać",

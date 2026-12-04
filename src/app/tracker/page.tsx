@@ -18,6 +18,7 @@ export default async function TrackerPage(props: PageProps<"/tracker">) {
       </form>
       <AdsView
         basePath="/tracker"
+        exportHref="/tracker/export"
         campaign={typeof params.campaign === "string" ? params.campaign : null}
         level={isLevel(params.level) ? params.level : "campaign"}
         period={{ from: parseDay(params.from), to: parseDay(params.to) }}
