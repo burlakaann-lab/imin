@@ -541,7 +541,7 @@ export function Thread(props: ThreadProps) {
         </p>
       )}
 
-      {snap.messages.length <= 2 && !text && !pollOpen && (
+      {!snap.messages.some((m) => !m.id.startsWith(INTRO_PREFIX)) && !text && !pollOpen && (
         <div className="flex flex-col gap-1.5">
           <span className="text-muted text-xs font-semibold">{t("icebreakers")}</span>
           <div className="flex flex-wrap gap-2">
