@@ -9,6 +9,8 @@ export type Community = {
   language: string;
   createdBy: string | null; // null для стартових спільнот
   isSeed: boolean;
+  /** Закріплена спільнота стоїть першою у списку. */
+  isPinned?: boolean;
   createdAt: string;
 };
 

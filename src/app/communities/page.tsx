@@ -11,11 +11,15 @@ export default async function CommunitiesPage() {
   const t = await getTranslations("communities");
   const ot = await getTranslations("onboarding");
   const store = await getCommunitiesStore();
-  const [communities, counts, mine] = await Promise.all([
+  const [all, counts, mine] = await Promise.all([
     store.list(),
     store.memberCounts(),
     store.userMemberships(user.id),
   ]);
+  // Закріплені першими, решта в тому порядку, як їх повернула база.
+  const communities = [...all].sort(
+    (a, b) => Number(b.isPinned ?? false) - Number(a.isPinned ?? false),
+  );
   const joined = new Set(mine.map((m) => m.communityId));
   const [recent, reads] = await Promise.all([
     store.recentMessages([...joined], RECENT_LIMIT),

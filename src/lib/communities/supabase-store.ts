@@ -19,6 +19,7 @@ const toCommunity = (r: Row): Community => ({
   language: r.language as string,
   createdBy: (r.created_by as string) ?? null,
   isSeed: r.is_seed as boolean,
+  isPinned: r.is_pinned === true,
   createdAt: new Date(r.created_at as string).toISOString(),
 });
 const toMember = (r: Row): Member => ({
