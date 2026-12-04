@@ -240,10 +240,10 @@ export function Thread(props: ThreadProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex h-[calc(100dvh-15.5rem)] min-h-96 flex-col gap-3 md:h-[calc(100dvh-12rem)]">
       <ul
         ref={listRef}
-        className="flex max-h-[calc(100dvh-25rem)] min-h-40 flex-col gap-2 overflow-y-auto pr-1"
+        className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto pr-1"
         aria-live="polite"
       >
         {snap.messages.length === 0 && (
@@ -573,7 +573,7 @@ export function Thread(props: ThreadProps) {
       )}
 
       {/* Поле вводу липне над нижнім меню, щоб воно ніколи не ховалось під ним. */}
-      <div className="bg-bg sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-10 flex flex-col gap-3 pt-2 md:bottom-0">
+      <div className="bg-bg sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-10 flex shrink-0 flex-col gap-3 pt-2 md:bottom-0">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
