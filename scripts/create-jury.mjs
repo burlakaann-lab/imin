@@ -1,5 +1,6 @@
 // Профілі журі: справжні акаунти з підтвердженою поштою, готовою анкетою й Premium.
-//   node scripts/create-jury.mjs            створює тих, кого ще немає, і друкує паролі
+//   node scripts/create-jury.mjs [Імʼя ...] [--reset]
+//   Без імен обробляє всіх. Паролі наявних не чіпає, поки не вказано --reset.
 // Паролі показуємо лише в терміналі, у репозиторій вони не потрапляють.
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -41,7 +42,31 @@ const JURY = [
       "Працюю в маркетингу. Люблю хайкінг, шахбокс, теніс і падел. Цікавлять бізнес, інвестиції та стартапи.",
     photo: "/Users/ania/Downloads/IMG_3195.JPG",
   },
+  {
+    email: "onufriy@jury.imin.test",
+    firstName: "Onufriy",
+    gender: "man",
+    districts: ["srodmiescie", "mokotow"],
+    languages: [
+      { code: "uk", level: "native" },
+      { code: "en", level: "fluent" },
+    ],
+    activities: [
+      { key: "walks", level: null },
+      { key: "coffee", level: null },
+      { key: "dinners", level: null },
+      { key: "networking", level: null },
+    ],
+    topics: ["startups", "finance", "travel", "careers"],
+    about:
+      "Працював ментором, консультантом і бізнес-аналітиком. Цікавлять бізнес, інвестиції та стартапи. Люблю подорожі.",
+    photo: "/Users/ania/Downloads/IMG_3197.JPG",
+  },
 ];
+
+const args = process.argv.slice(2);
+const reset = args.includes("--reset");
+const only = args.filter((a) => !a.startsWith("--"));
 
 const password = () => randomBytes(9).toString("base64url");
 const premiumUntil = new Date(Date.now() + 365 * 86_400_000).toISOString();
@@ -56,13 +81,14 @@ async function findUser(email) {
   }
 }
 
-for (const p of JURY) {
+for (const p of JURY.filter((x) => !only.length || only.includes(x.firstName))) {
   const existing = await findUser(p.email);
   const pass = password();
   let id;
   if (existing) {
     id = existing.id;
-    ok("password", (await admin.auth.admin.updateUserById(id, { password: pass })).error);
+    if (reset)
+      ok("password", (await admin.auth.admin.updateUserById(id, { password: pass })).error);
   } else {
     const created = await admin.auth.admin.createUser({
       email: p.email,
@@ -166,5 +192,5 @@ for (const p of JURY) {
       ).error,
     );
   }
-  console.log(`${p.firstName}\t${p.email}\t${pass}`);
+  console.log(`${p.firstName}\t${p.email}\t${existing && !reset ? "(пароль без змін)" : pass}`);
 }
