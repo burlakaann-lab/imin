@@ -313,7 +313,7 @@ export function filterPeriod<E extends QuizEvent, P extends AdPerson>(
 }
 
 export type StageRow = {
-  key: "quizStarted" | "quizOffer" | "quizCta" | "registered" | "profileReady" | "claimed";
+  key: "quizStarted" | "quizOffer" | "quizCta" | "registered" | "profileReady";
   count: number;
   /** Скільки коштував один такий результат, у groszach. */
   cost: number | null;
@@ -336,7 +336,6 @@ export function summarize(
     ["quizCta", sum((d) => d.quizCta)],
     ["registered", sum((d) => d.registered)],
     ["profileReady", sum((d) => d.profileReady)],
-    ["claimed", sum((d) => d.claimed)],
   ];
   const first = counts[0][1];
   return {

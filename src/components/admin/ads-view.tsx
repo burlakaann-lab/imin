@@ -234,7 +234,6 @@ export async function AdsView({
                       "quizCta",
                       "registered",
                       "profileReady",
-                      "claimed",
                       "spend",
                       "perRegistration",
                       "perProfileReady",
@@ -257,7 +256,6 @@ export async function AdsView({
                     <td className={cell}>{r.quizCta}</td>
                     <td className={cell}>{r.registered}</td>
                     <td className={cell}>{r.profileReady}</td>
-                    <td className={cell}>{r.claimed}</td>
                     <td className={cell}>{money(r.spendGrosze)}</td>
                     <td className={cell}>{money(r.perRegistration)}</td>
                     <td className={cell}>{money(r.perProfileReady)}</td>
@@ -428,7 +426,6 @@ export async function AdsView({
                       "quizCta",
                       "registered",
                       "profileReady",
-                      "claimed",
                       "spend",
                       "perRegistration",
                       "perProfileReady",
@@ -450,7 +447,6 @@ export async function AdsView({
                     <td className={cell}>{d.quizCta}</td>
                     <td className={cell}>{d.registered}</td>
                     <td className={cell}>{d.profileReady}</td>
-                    <td className={cell}>{d.claimed}</td>
                     <td className={cell}>{money(d.spendGrosze)}</td>
                     <td className={cell}>{money(d.perRegistration)}</td>
                     <td className={cell}>{money(d.perProfileReady)}</td>
