@@ -81,6 +81,24 @@ const JURY = [
     about: "Product & Growth Leader. Цікавлять AI, стартапи, бізнес, інвестиції та інновації.",
     photo: "/Users/ania/Downloads/IMG_3198.JPG",
   },
+  {
+    email: "yehor@jury.imin.test",
+    firstName: "Yehor",
+    gender: "man",
+    districts: ["srodmiescie", "mokotow"],
+    languages: [
+      { code: "uk", level: "native" },
+      { code: "en", level: "fluent" },
+    ],
+    activities: [
+      { key: "videogames", level: null },
+      { key: "coffee", level: null },
+      { key: "walks", level: null },
+    ],
+    topics: ["ai", "pets", "gaming", "tech"],
+    about: "Обожнюю ШІ, розвиваю освітні проєкти. Люблю тварин і відеоігри.",
+    photo: "/Users/ania/Downloads/IMG_3200.JPG",
+  },
 ];
 
 const args = process.argv.slice(2);
