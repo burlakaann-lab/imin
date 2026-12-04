@@ -180,6 +180,13 @@ test("створення, вступ, груповий чат, подія спі
   await admin.getByRole("button", { name: /Meetups/ }).click();
   await expect(admin.getByRole("link", { name: /Quiz #1/ })).toBeVisible();
 
+  // На телефоні поле вводу видно одразу, а не ховається під нижнім меню.
+  await member.setViewportSize({ width: 390, height: 780 });
+  await member.goto(url);
+  const send = await member.getByRole("button", { name: "Send", exact: true }).boundingBox();
+  expect(send!.y + send!.height).toBeLessThan(780 - 75);
+  await member.setViewportSize({ width: 1280, height: 720 });
+
   // Подією можна поділитися в чаті: текст і картка одним повідомленням, клік веде на подію.
   await member.goto(url);
   await member.getByRole("button", { name: "Share an event" }).click();

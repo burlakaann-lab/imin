@@ -112,7 +112,7 @@ export function Thread(props: ThreadProps) {
   const [options, setOptions] = useState(["", ""]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const end = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textInput = useRef<HTMLTextAreaElement>(null);
 
@@ -127,8 +127,10 @@ export function Thread(props: ThreadProps) {
   useRealtimeInserts("chat_reads", "scope_id", scopeId, refresh, { event: "*", poll: false });
 
   const last = snap.messages.at(-1)?.id;
+  // Гортаємо лише сам список: scrollIntoView тягне за собою всю сторінку, і поле вводу пірнає під нижнє меню.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [last]);
 
   // Позначаємо чат прочитаним, коли його справді видно.
@@ -240,7 +242,8 @@ export function Thread(props: ThreadProps) {
   return (
     <div className="flex flex-col gap-3">
       <ul
-        className="flex max-h-[62dvh] min-h-48 flex-col gap-2 overflow-y-auto pr-1"
+        ref={listRef}
+        className="flex max-h-[calc(100dvh-25rem)] min-h-40 flex-col gap-2 overflow-y-auto pr-1"
         aria-live="polite"
       >
         {snap.messages.length === 0 && (
@@ -412,7 +415,6 @@ export function Thread(props: ThreadProps) {
             </li>
           );
         })}
-        <div ref={end} />
       </ul>
 
       {error && (
@@ -570,104 +572,107 @@ export function Thread(props: ThreadProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={planMeetup}
-          className="bg-accent-soft text-accent-ink inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold"
-        >
-          <CalendarPlus className="size-4" aria-hidden />
-          {t("planMeetup")}
-        </button>
-        <Link
-          href="/events/new"
-          className="border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold"
-        >
-          {t("createEvent")}
-        </Link>
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send();
-        }}
-        className="flex items-end gap-1.5"
-      >
-        <button
-          type="button"
-          onClick={() => setEmojiOpen((v) => !v)}
-          aria-label={t("emoji")}
-          aria-pressed={emojiOpen}
-          className="text-muted hover:text-primary rounded-full p-2"
-        >
-          <Smile className="size-5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => fileInput.current?.click()}
-          aria-label={t("photo")}
-          className="text-muted hover:text-primary rounded-full p-2"
-        >
-          <ImagePlus className="size-5" aria-hidden />
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label={t("photoFile")}
-          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-        />
-        <button
-          type="button"
-          onClick={() => setPollOpen((v) => !v)}
-          aria-label={t("poll")}
-          aria-pressed={pollOpen}
-          className="text-muted hover:text-primary rounded-full p-2"
-        >
-          <BarChart3 className="size-5" aria-hidden />
-        </button>
-        {props.shareEvents && (
+      {/* Поле вводу липне над нижнім меню, щоб воно ніколи не ховалось під ним. */}
+      <div className="bg-bg sticky bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] z-10 flex flex-col gap-3 pt-2 md:bottom-0">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setEventPickerOpen((v) => !v)}
-            aria-label={t("shareEvent")}
-            aria-pressed={eventPickerOpen}
+            onClick={planMeetup}
+            className="bg-accent-soft text-accent-ink inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold"
+          >
+            <CalendarPlus className="size-4" aria-hidden />
+            {t("planMeetup")}
+          </button>
+          <Link
+            href="/events/new"
+            className="border-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold"
+          >
+            {t("createEvent")}
+          </Link>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+          className="flex items-end gap-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => setEmojiOpen((v) => !v)}
+            aria-label={t("emoji")}
+            aria-pressed={emojiOpen}
             className="text-muted hover:text-primary rounded-full p-2"
           >
-            <CalendarDays className="size-5" aria-hidden />
+            <Smile className="size-5" aria-hidden />
           </button>
-        )}
-        <textarea
-          ref={textInput}
-          value={text}
-          rows={1}
-          maxLength={MESSAGE_MAX - 60}
-          disabled={pollOpen}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            // Enter надсилає, Shift+Enter переносить рядок.
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              send();
-            }
-          }}
-          placeholder={labels.placeholder}
-          aria-label={labels.placeholder}
-          className="border-border bg-surface max-h-40 min-w-0 flex-1 resize-none rounded-xl border px-4 py-3 text-base disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={pending || !canSend}
-          aria-label={labels.send}
-          title={labels.send}
-          className="bg-primary text-primary-ink flex size-11 shrink-0 items-center justify-center self-end rounded-full disabled:opacity-50"
-        >
-          <SendHorizontal className="size-5" aria-hidden />
-        </button>
-      </form>
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            aria-label={t("photo")}
+            className="text-muted hover:text-primary rounded-full p-2"
+          >
+            <ImagePlus className="size-5" aria-hidden />
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label={t("photoFile")}
+            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+          />
+          <button
+            type="button"
+            onClick={() => setPollOpen((v) => !v)}
+            aria-label={t("poll")}
+            aria-pressed={pollOpen}
+            className="text-muted hover:text-primary rounded-full p-2"
+          >
+            <BarChart3 className="size-5" aria-hidden />
+          </button>
+          {props.shareEvents && (
+            <button
+              type="button"
+              onClick={() => setEventPickerOpen((v) => !v)}
+              aria-label={t("shareEvent")}
+              aria-pressed={eventPickerOpen}
+              className="text-muted hover:text-primary rounded-full p-2"
+            >
+              <CalendarDays className="size-5" aria-hidden />
+            </button>
+          )}
+          <textarea
+            ref={textInput}
+            value={text}
+            rows={1}
+            maxLength={MESSAGE_MAX - 60}
+            disabled={pollOpen}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter надсилає, Shift+Enter переносить рядок.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send();
+              }
+            }}
+            placeholder={labels.placeholder}
+            aria-label={labels.placeholder}
+            className="border-border bg-surface max-h-40 min-w-0 flex-1 resize-none rounded-xl border px-4 py-3 text-base disabled:opacity-50"
+          />
+          <button
+            type="submit"
+            disabled={pending || !canSend}
+            aria-label={labels.send}
+            title={labels.send}
+            className="bg-primary text-primary-ink flex size-11 shrink-0 items-center justify-center self-end rounded-full disabled:opacity-50"
+          >
+            <SendHorizontal className="size-5" aria-hidden />
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
