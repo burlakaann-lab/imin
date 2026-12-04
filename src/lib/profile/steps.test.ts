@@ -174,3 +174,13 @@ describe("кілька районів", () => {
     ).toBe(false);
   });
 });
+
+describe("профіль журі без дати народження", () => {
+  const base = { ...emptyProfile(), firstName: "Mykola" };
+  it("без прапорця вік обовʼязковий", () => {
+    expect(isStepComplete(1, base)).toBe(false);
+  });
+  it("з прапорцем журі перший крок заповнений без віку", () => {
+    expect(isStepComplete(1, { ...base, isJury: true })).toBe(true);
+  });
+});

@@ -23,7 +23,6 @@ const JURY = [
   {
     email: "mykola@jury.imin.test",
     firstName: "Mykola",
-    birthDate: "1992-05-15",
     gender: "man",
     districts: ["srodmiescie", "mokotow"],
     languages: [
@@ -82,7 +81,8 @@ for (const p of JURY) {
         .update({
           locale: "uk",
           first_name: p.firstName,
-          birth_date: p.birthDate,
+          birth_date: p.birthDate ?? null,
+          is_jury: true,
           gender: p.gender,
           district: p.districts[0],
           districts: p.districts,

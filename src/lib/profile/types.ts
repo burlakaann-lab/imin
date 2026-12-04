@@ -23,6 +23,8 @@ export type ProfileData = {
   locale: Locale;
   firstName: string | null;
   birthDate: string | null; // YYYY-MM-DD
+  /** Профіль журі: вік не вказано й не показується, 18+ не перевіряємо. Ставить лише адміністратор. */
+  isJury: boolean;
   gender: Gender | null;
   /** Основний район: перший з обраних. Лишається окремо, бо на ньому тримаються картки й вибірка. */
   district: District | null;
@@ -61,6 +63,7 @@ export const emptyProfile = (locale: Locale = "en"): ProfileData => ({
   locale,
   firstName: null,
   birthDate: null,
+  isJury: false,
   gender: null,
   district: null,
   districts: [],

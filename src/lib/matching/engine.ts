@@ -1,4 +1,4 @@
-import { ageOn, isAdult, isVisibleInMatching, requiredStepsDone } from "@/lib/profile/steps";
+import { adultOrJury, ageOn, isVisibleInMatching, requiredStepsDone } from "@/lib/profile/steps";
 import type { ProfileData } from "@/lib/profile/types";
 
 /** Найменший рівень мови, з яким двоє можуть порозумітися. */
@@ -45,7 +45,7 @@ export function isEligible(
     if (!isVisibleInMatching(viewer) || !isVisibleInMatching(candidate)) return false;
     if (commonLanguages(viewer, candidate).length === 0) return false;
   }
-  if (!isAdult(viewer.birthDate) || !isAdult(candidate.birthDate)) return false;
+  if (!adultOrJury(viewer) || !adultOrJury(candidate)) return false;
   if (viewer.womenOnlyGroups && viewer.gender === "woman" && candidate.gender !== "woman")
     return false;
   if (candidate.womenOnlyGroups && candidate.gender === "woman" && viewer.gender !== "woman")

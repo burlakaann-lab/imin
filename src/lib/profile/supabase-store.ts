@@ -64,6 +64,7 @@ export async function loadProfile(supabase: SupabaseClient, userId: string): Pro
     const value = row[column];
     if (value !== undefined && value !== null) out[key] = value;
   }
+  out.isJury = row.is_jury === true;
   // Профілі, заповнені до появи кількох районів, мають лише основний.
   const districts = (out.districts as ProfileData["districts"]).length
     ? (out.districts as ProfileData["districts"])

@@ -65,7 +65,7 @@ export function PersonCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-display truncate text-xl font-extrabold">
-              {card.firstName}, {card.age}
+              {card.age > 0 ? `${card.firstName}, ${card.age}` : card.firstName}
             </h2>
             {score !== null && (
               <span className="bg-mint text-mint-ink shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold">

@@ -17,11 +17,15 @@ export function isAdult(birthDate: string | null, today: Date = new Date()): boo
   return !!birthDate && /^\d{4}-\d{2}-\d{2}$/.test(birthDate) && ageOn(birthDate, today) >= MIN_AGE;
 }
 
+/** Повнолітність: журі без дати народження виняток, їх додає лише адміністратор. */
+export const adultOrJury = (p: Pick<ProfileData, "birthDate" | "isJury">) =>
+  p.isJury || isAdult(p.birthDate);
+
 /** Чи заповнений крок. Рахується з даних профілю, а не зберігається окремо. */
 export function isStepComplete(step: number, p: ProfileData): boolean {
   switch (step) {
     case 1:
-      return !!p.firstName?.trim() && isAdult(p.birthDate);
+      return !!p.firstName?.trim() && adultOrJury(p);
     case 2:
       return !!p.district;
     case 3:
