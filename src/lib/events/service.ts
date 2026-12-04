@@ -10,7 +10,14 @@ import {
   nextDepositState,
   type DepositAction,
 } from "./deposit";
-import { canJoin, checkinOpen, isFree, paidRefundDue, type JoinCheck } from "./rules";
+import {
+  canJoin,
+  checkinOpen,
+  isFree,
+  isLiveAttendee,
+  paidRefundDue,
+  type JoinCheck,
+} from "./rules";
 import type { EventsStore } from "./store";
 import type { Attendee, DepositState, EventItem } from "./types";
 
@@ -181,6 +188,22 @@ export async function cancelEvent(d: Deps, args: { hostId: string; eventId: stri
     else await refundTicket(d, event, a);
     await d.store.updateAttendee(a.id, patch);
   }
+  return { ok: true as const };
+}
+
+/** Організатор змінює кількість місць. Менше за вже записаних поставити не можна. */
+export async function updateCapacity(
+  d: Deps,
+  args: { hostId: string; eventId: string; capacity: number },
+) {
+  const event = await d.store.getEvent(args.eventId);
+  if (!event || event.hostId !== args.hostId || event.status !== "published")
+    return { ok: false as const, error: "notAllowed" as const };
+  if (!Number.isInteger(args.capacity) || args.capacity < 2 || args.capacity > 100)
+    return { ok: false as const, error: "invalid" as const };
+  const taken = (await d.store.listAttendees(event.id)).filter(isLiveAttendee).length;
+  if (args.capacity < taken) return { ok: false as const, error: "belowTaken" as const, taken };
+  await d.store.updateEvent(event.id, { capacity: args.capacity });
   return { ok: true as const };
 }
 

@@ -704,7 +704,12 @@
       "gross": "Продажі",
       "commission": "Комісія платформи (15%)",
       "net": "Твій заробіток",
-      "payoutsSoon": "Виплати скоро."
+      "payoutsSoon": "Виплати скоро.",
+      "capacity": "Кількість місць",
+      "capacitySave": "Зберегти",
+      "capacitySaved": "Збережено",
+      "capacityBelowTaken": "Не можна поставити менше, ніж уже записалось людей.",
+      "capacityInvalid": "Вкажи число від 2 до 100."
     },
     "status": {
       "joined": "Записаний(а)",

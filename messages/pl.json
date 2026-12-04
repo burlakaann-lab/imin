@@ -704,7 +704,12 @@
       "gross": "Sprzedaż",
       "commission": "Prowizja platformy (15%)",
       "net": "Twój przychód",
-      "payoutsSoon": "Wypłaty wkrótce."
+      "payoutsSoon": "Wypłaty wkrótce.",
+      "capacity": "Liczba miejsc",
+      "capacitySave": "Zapisz",
+      "capacitySaved": "Zapisano",
+      "capacityBelowTaken": "Nie można ustawić mniej niż liczba osób, które już się zapisały.",
+      "capacityInvalid": "Podaj liczbę od 2 do 100."
     },
     "status": {
       "joined": "Zapisany(a)",

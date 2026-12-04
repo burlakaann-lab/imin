@@ -704,7 +704,12 @@
       "gross": "Sales",
       "commission": "Platform commission (15%)",
       "net": "Your earnings",
-      "payoutsSoon": "Payouts are coming soon."
+      "payoutsSoon": "Payouts are coming soon.",
+      "capacity": "Number of spots",
+      "capacitySave": "Save",
+      "capacitySaved": "Saved",
+      "capacityBelowTaken": "Can't be lower than the number of people already signed up.",
+      "capacityInvalid": "Enter a number from 2 to 100."
     },
     "status": {
       "joined": "Joined",

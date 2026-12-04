@@ -24,6 +24,7 @@ import {
   checkInWithCode,
   joinEvent,
   markAttendance,
+  updateCapacity,
   type JoinResult,
 } from "./service";
 import { getEventsStore } from "./store";
@@ -279,6 +280,20 @@ export async function cancelEventAction(eventId: string) {
   await cancelEvent(await deps(), { hostId: user.id, eventId });
   revalidatePath(`/events/${eventId}`);
   revalidatePath("/events");
+}
+
+export async function updateCapacityAction(eventId: string, formData: FormData) {
+  const user = await me();
+  const result = await updateCapacity(await deps(), {
+    hostId: user.id,
+    eventId,
+    capacity: Number(formData.get("capacity")),
+  });
+  revalidatePath(`/events/${eventId}`);
+  revalidatePath("/events");
+  revalidatePath("/host");
+  if (!result.ok) redirect(`/events/${eventId}?capacityError=${result.error}`);
+  redirect(`/events/${eventId}?capacitySaved=1`);
 }
 
 export async function markAttendanceAction(attendeeId: string, eventId: string, present: boolean) {

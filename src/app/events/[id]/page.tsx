@@ -16,7 +16,11 @@ import {
 } from "lucide-react";
 import { ACTIVITY_EMOJI } from "@/config/emoji";
 import { AttendeePanel, JoinPanel } from "@/components/events/join-panel";
-import { cancelEventAction, markAttendanceAction } from "@/lib/events/actions";
+import {
+  cancelEventAction,
+  markAttendanceAction,
+  updateCapacityAction,
+} from "@/lib/events/actions";
 import { endsAtMs } from "@/lib/events/deposit";
 import { formatPln } from "@/lib/events/format";
 import { canSeeVenue, checkinOpen, isFree, isLiveAttendee, spotsLeft } from "@/lib/events/rules";
@@ -32,6 +36,7 @@ import { requireOnboarded } from "@/lib/profile/guard";
 
 export default async function EventPage(props: PageProps<"/events/[id]">) {
   const { id } = await props.params;
+  const sp = await props.searchParams;
   const signedIn = Boolean(await getCurrentUser());
   const user = signedIn ? (await requireOnboarded()).user : null;
   const uid = user?.id ?? "";
@@ -263,6 +268,44 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             </p>
             <p className="text-muted text-sm">{t("host.codeHint")}</p>
           </div>
+
+          {event.status === "published" && (
+            <form
+              action={updateCapacityAction.bind(null, id)}
+              className="bg-surface border-border flex flex-col gap-2 rounded-2xl border p-4"
+            >
+              <label htmlFor="capacity" className="font-display text-lg font-bold">
+                {t("host.capacity")}
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="capacity"
+                  name="capacity"
+                  type="number"
+                  inputMode="numeric"
+                  min={Math.max(2, attendees.filter(isLiveAttendee).length)}
+                  max={100}
+                  defaultValue={event.capacity}
+                  className="border-border bg-bg w-24 rounded-xl border px-3 py-2"
+                />
+                <button className="bg-primary text-primary-ink rounded-xl px-4 py-2 text-sm font-semibold">
+                  {t("host.capacitySave")}
+                </button>
+              </div>
+              {sp.capacitySaved && (
+                <p className="text-sm" role="status">
+                  {t("host.capacitySaved")}
+                </p>
+              )}
+              {sp.capacityError && (
+                <p className="text-sm text-red-600" role="alert">
+                  {sp.capacityError === "belowTaken"
+                    ? t("host.capacityBelowTaken")
+                    : t("host.capacityInvalid")}
+                </p>
+              )}
+            </form>
+          )}
 
           <div className="flex flex-col gap-2">
             <h2 className="font-display text-lg font-bold">{t("host.attendees")}</h2>

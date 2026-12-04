@@ -71,6 +71,7 @@ const EVENT_COLUMNS: Record<string, string> = {
   title: "title",
   description: "description",
   status: "status",
+  capacity: "capacity",
 };
 
 export function supabaseEventsStore(): EventsStore {

@@ -9,6 +9,7 @@ import {
   joinEvent,
   markAttendance,
   runScheduled,
+  updateCapacity,
 } from "./service";
 import type { EventItem } from "./types";
 
@@ -205,6 +206,34 @@ describe("скасування учасником", () => {
     expect(data.attendees.map((a) => a.depositState)).toEqual(["released", "released"]);
     expect(data.attendees.every((a) => a.status === "cancelled")).toBe(true);
     expect(data.ledger).toHaveLength(0);
+  });
+});
+
+describe("кількість місць", () => {
+  it("організатор змінює місця, але не нижче за вже записаних", async () => {
+    const { d, data } = setup();
+    await join(d, "u1");
+    await join(d, "u2");
+    await join(d, "u3");
+    expect(await updateCapacity(d, { hostId: "host", eventId: "e1", capacity: 2 })).toEqual({
+      ok: false,
+      error: "belowTaken",
+      taken: 3,
+    });
+    expect(await updateCapacity(d, { hostId: "host", eventId: "e1", capacity: 10 })).toEqual({
+      ok: true,
+    });
+    expect(data.events[0].capacity).toBe(10);
+  });
+  it("чужа людина чи неправильне число: нічого не змінюється", async () => {
+    const { d, data } = setup();
+    expect(await updateCapacity(d, { hostId: "u1", eventId: "e1", capacity: 8 })).toMatchObject({
+      ok: false,
+    });
+    expect(await updateCapacity(d, { hostId: "host", eventId: "e1", capacity: 101 })).toMatchObject(
+      { ok: false },
+    );
+    expect(data.events[0].capacity).toBe(5);
   });
 });
 
