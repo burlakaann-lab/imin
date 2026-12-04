@@ -33,7 +33,7 @@ function BellLink({ unread, block = false }: { unread: number | null; block?: bo
     <Link
       href="/notifications"
       aria-label={unread > 0 ? `${t("bell")}, ${t("unread", { count: unread })}` : t("bell")}
-      className="relative p-2"
+      className="relative w-fit p-2"
     >
       <Bell className="size-5" aria-hidden />
       {unread > 0 && (
