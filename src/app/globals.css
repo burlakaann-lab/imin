@@ -2,6 +2,8 @@
 
 /* Токени теми. За замовчуванням світла, темну вмикає перемикач (data-theme="dark"). Контраст тексту перевірено на WCAG AA. */
 :root {
+  /* Відступ поля вводу в чаті від низу: над нижньою панеллю, а коли її сховано, майже впритул. */
+  --nav-offset: calc(env(safe-area-inset-bottom) + 5.75rem);
   --bg: #faf9f6;
   --bg-2: #faf9f6;
   --surface: #ffffff;
@@ -229,4 +231,8 @@ button[aria-busy="true"] {
   to {
     opacity: 1;
   }
+}
+
+:root[data-nav="hidden"] {
+  --nav-offset: calc(env(safe-area-inset-bottom) + 0.5rem);
 }

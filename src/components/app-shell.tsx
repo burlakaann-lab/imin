@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Bell, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_ITEMS } from "@/components/nav-items";
 import { Wordmark } from "@/components/wordmark";
+import { isChatPath } from "@/lib/nav-visibility";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -87,6 +88,44 @@ export function AppShell({
     }, 45_000);
     return () => clearInterval(id);
   }, [signedIn, router]);
+  // У чатах жест «вниз» ховає нижню панель, жест «вгору» повертає її. Слухаємо жести, а не позицію,
+  // тому працює і для сторінки, і для внутрішнього списку повідомлень, і не реагує на автопрокрутку чату.
+  const [hiddenOn, setHiddenOn] = useState<string | null>(null);
+  const chatPage = isChatPath(pathname);
+  const navHidden = chatPage && hiddenOn === pathname;
+  const setNavHidden = (hide: boolean) => setHiddenOn(hide ? pathname : null);
+  useEffect(() => {
+    if (!chatPage) return;
+    let touchY = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > 2) setNavHidden(e.deltaY > 0);
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      if (Math.abs(dy) > 10) {
+        setNavHidden(dy > 0);
+        touchY = e.touches[0].clientY;
+      }
+    };
+    const opts = { passive: true } as const;
+    window.addEventListener("wheel", onWheel, opts);
+    window.addEventListener("touchstart", onTouchStart, opts);
+    window.addEventListener("touchmove", onTouchMove, opts);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatPage, pathname]);
+  // Поле вводу в чаті стежить за панеллю через змінну --nav-offset.
+  useEffect(() => {
+    document.documentElement.dataset.nav = navHidden ? "hidden" : "shown";
+    return () => void delete document.documentElement.dataset.nav;
+  }, [navHidden]);
   const badgeOf = (key: string) =>
     key === "requests" ? badges.requests : key === "communities" ? badges.communities : 0;
 
@@ -178,7 +217,9 @@ export function AppShell({
 
       <nav
         aria-label={t("nav.main")}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] transition-transform duration-300 md:hidden ${
+          navHidden ? "translate-y-[150%]" : ""
+        }`}
       >
         <div className="mx-auto flex w-full max-w-md items-center gap-2">
           {/* Широка панель: кожен пункт займає рівну частку, з іконкою й підписом. */}
