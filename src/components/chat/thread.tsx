@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
@@ -113,6 +121,30 @@ export function Thread(props: ThreadProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const listRef = useRef<HTMLUListElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Чат тягнеться від свого місця на сторінці до самого низу екрана (на телефоні до нижньої панелі).
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = rootRef.current;
+      if (!el) return;
+      const nav = document.querySelector<HTMLElement>("nav.fixed");
+      const navTop =
+        nav && getComputedStyle(nav).display !== "none" ? nav.getBoundingClientRect().top : 0;
+      const bottom = navTop > 0 ? navTop - 8 : window.innerHeight - 8;
+      // Місце чату на сторінці без урахування прокрутки: так висота не стрибає, поки гортаєш.
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.height = `${Math.max(bottom - top, 384)}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(document.body);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
   const fileInput = useRef<HTMLInputElement>(null);
   const textInput = useRef<HTMLTextAreaElement>(null);
 
@@ -240,7 +272,10 @@ export function Thread(props: ThreadProps) {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-15.5rem)] min-h-96 flex-col gap-3 md:h-[calc(100dvh-12rem)]">
+    <div
+      ref={rootRef}
+      className="flex h-[calc(100dvh-15.5rem)] min-h-96 flex-col gap-3 md:h-[calc(100dvh-12rem)]"
+    >
       <ul
         ref={listRef}
         className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto pr-1"

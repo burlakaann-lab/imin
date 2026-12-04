@@ -185,14 +185,14 @@ test("створення, вступ, груповий чат, подія спі
   await member.goto(url);
   const send = await member.getByRole("button", { name: "Send", exact: true }).boundingBox();
   expect(send!.y + send!.height).toBeLessThan(780 - 75);
-  expect(send!.y + send!.height).toBeGreaterThan(780 - 175);
+  expect(send!.y + send!.height).toBeGreaterThan(780 - 135);
   await member.screenshot({
     path: "/private/tmp/claude-501/-Users-ania-Downloads-wit5-workshop-my-finance/b49227dd-756c-49df-aa05-41503afad11b/scratchpad/m.png",
   });
   await member.setViewportSize({ width: 1280, height: 720 });
   await member.reload();
   const sendWide = await member.getByRole("button", { name: "Send", exact: true }).boundingBox();
-  expect(sendWide!.y + sendWide!.height).toBeGreaterThan(720 - 110);
+  expect(sendWide!.y + sendWide!.height).toBeGreaterThan(720 - 40);
   expect(sendWide!.y + sendWide!.height).toBeLessThanOrEqual(720);
   await member.screenshot({
     path: "/private/tmp/claude-501/-Users-ania-Downloads-wit5-workshop-my-finance/b49227dd-756c-49df-aa05-41503afad11b/scratchpad/d.png",
