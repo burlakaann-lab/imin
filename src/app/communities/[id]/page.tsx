@@ -145,17 +145,21 @@ export default async function CommunityPage(props: PageProps<"/communities/[id]"
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href="/communities"
-        className="text-muted flex items-center gap-1.5 text-sm font-medium"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        {t("back")}
-      </Link>
-
+    <div className="flex flex-col gap-3">
       <header className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl leading-tight font-extrabold">{community.name}</h1>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/communities"
+            aria-label={t("back")}
+            title={t("back")}
+            className="text-muted -ml-1 shrink-0 rounded-full p-1"
+          >
+            <ArrowLeft className="size-5" aria-hidden />
+          </Link>
+          <h1 className="font-display line-clamp-2 min-w-0 text-xl leading-tight font-extrabold">
+            {community.name}
+          </h1>
+        </div>
         {!member && (
           <p className="text-muted flex items-center gap-1.5 text-sm">
             <Users className="size-4" aria-hidden />

@@ -240,7 +240,7 @@ export function Thread(props: ThreadProps) {
   return (
     <div className="flex flex-col gap-3">
       <ul
-        className="flex max-h-[55dvh] min-h-48 flex-col gap-2 overflow-y-auto pr-1"
+        className="flex max-h-[62dvh] min-h-48 flex-col gap-2 overflow-y-auto pr-1"
         aria-live="polite"
       >
         {snap.messages.length === 0 && (
