@@ -125,6 +125,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         >
           {free ? t("card.free") : t("card.price", { price: formatPln(event.priceGrosze) })}
         </span>
+        {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
         {event.status === "published" && <InviteButton title={event.title} />}
       </header>
 
@@ -199,8 +200,6 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           {t("review.thanks")}
         </p>
       )}
-
-      {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
 
       <p className="bg-surface border-border text-muted rounded-xl border px-4 py-3 text-sm">
         {free ? (deposit ? t("notes.deposit") : t("notes.free")) : t("notes.paid")}
