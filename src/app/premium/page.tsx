@@ -46,7 +46,6 @@ export default async function PremiumPage(props: PageProps<"/premium">) {
       title: t("perks.matches"),
       values: { count: PLANS.premium.matchesPerDay },
     },
-    { key: "filters", title: t("perks.filters"), values: {} },
   ];
 
   return (

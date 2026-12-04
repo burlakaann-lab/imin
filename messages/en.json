@@ -858,8 +858,7 @@
     "perks": {
       "events": "Go to meetups without limits",
       "requests": "Get to know several people at once",
-      "matches": "More people who share your interests",
-      "filters": "Coming soon: advanced filters"
+      "matches": "More people who share your interests"
     },
     "compare": "Free plan: {events} free meetup per profile, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
     "foundersLeft": "Special offer: {left} of {limit} spots left. Complete your profile and press “Claim” to get Premium free for 3 months.",
@@ -893,8 +892,7 @@
     "perkSub": {
       "events": "Free events with no sign-up limit",
       "requests": "Up to {count} active requests instead of one",
-      "matches": "Up to {count} matches a day",
-      "filters": "Fine-tune matches by time, area and style"
+      "matches": "Up to {count} matches a day"
     },
     "claim": {
       "title": "Claim {months} months of Premium free",

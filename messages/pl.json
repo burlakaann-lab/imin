@@ -858,8 +858,7 @@
     "perks": {
       "events": "Chodź na spotkania bez ograniczeń",
       "requests": "Poznawaj kilka osób naraz",
-      "matches": "Więcej ludzi dopasowanych do twoich zainteresowań",
-      "filters": "Wkrótce: zaawansowane filtry"
+      "matches": "Więcej ludzi dopasowanych do twoich zainteresowań"
     },
     "compare": "Plan darmowy: {events} darmowe spotkanie na profil, {requests} aktywna prośba, {matches} dopasowań dziennie. Wydarzenia płatne nie wliczają się do limitu.",
     "foundersLeft": "Oferta specjalna: zostało {left} z {limit} miejsc. Uzupełnij profil i naciśnij „Odbierz”, aby dostać Premium za darmo na 3 miesiące.",
@@ -893,8 +892,7 @@
     "perkSub": {
       "events": "Darmowe wydarzenia bez limitu zapisów",
       "requests": "Do {count} aktywnych próśb zamiast jednej",
-      "matches": "Do {count} dopasowań dziennie",
-      "filters": "Doprecyzuj dopasowanie wg czasu, dzielnicy i stylu"
+      "matches": "Do {count} dopasowań dziennie"
     },
     "claim": {
       "title": "Odbierz {months} miesiące Premium za darmo",
