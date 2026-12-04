@@ -10,7 +10,7 @@ export function CommunityTabs({ tabs }: { tabs: CommunityTab[] }) {
   const current = tabs.find((t) => t.key === open);
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-1.5 overflow-x-auto">
         {tabs.map((tab) => {
           const active = tab.key === open;
           return (
@@ -20,7 +20,7 @@ export function CommunityTabs({ tabs }: { tabs: CommunityTab[] }) {
               aria-expanded={active}
               aria-controls={`panel-${tab.key}`}
               onClick={() => setOpen(active ? null : tab.key)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
                 active
                   ? "border-primary bg-primary text-primary-ink"
                   : "border-border bg-surface text-ink"
