@@ -11,7 +11,7 @@ export const PLANS = {
     pricePerMonthPln: 29,
     freeEventJoins: Infinity,
     activeOutgoingRequests: 5,
-    matchesPerDay: 100,
+    matchesPerDay: 50,
     advancedFilters: true,
   },
 } as const;
