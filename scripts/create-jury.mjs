@@ -62,6 +62,25 @@ const JURY = [
       "Працював ментором, консультантом і бізнес-аналітиком. Цікавлять бізнес, інвестиції та стартапи. Люблю подорожі.",
     photo: "/Users/ania/Downloads/IMG_3197.JPG",
   },
+  {
+    email: "vitalii@jury.imin.test",
+    firstName: "Vitalii",
+    gender: "man",
+    districts: ["srodmiescie", "mokotow"],
+    languages: [
+      { code: "uk", level: "native" },
+      { code: "en", level: "fluent" },
+    ],
+    activities: [
+      { key: "coffee", level: null },
+      { key: "walks", level: null },
+      { key: "networking", level: null },
+      { key: "dinners", level: null },
+    ],
+    topics: ["ai", "startups", "finance", "tech", "careers"],
+    about: "Product & Growth Leader. Цікавлять AI, стартапи, бізнес, інвестиції та інновації.",
+    photo: "/Users/ania/Downloads/IMG_3198.JPG",
+  },
 ];
 
 const args = process.argv.slice(2);
