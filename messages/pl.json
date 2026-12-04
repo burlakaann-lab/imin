@@ -856,10 +856,10 @@
     "title": "Imin Premium",
     "subtitle": "Bez limitów w poznawaniu ludzi.",
     "perks": {
-      "events": "Nielimitowane darmowe wydarzenia co miesiąc",
-      "requests": "Do {count} aktywnych próśb jednocześnie",
-      "matches": "Do {count} dopasowań dziennie",
-      "filters": "Zaawansowane filtry i priorytetowe wyświetlanie"
+      "events": "Chodź na spotkania bez ograniczeń",
+      "requests": "Poznawaj kilka osób naraz",
+      "matches": "Więcej ludzi dopasowanych do twoich zainteresowań",
+      "filters": "Wkrótce: zaawansowane filtry"
     },
     "compare": "Plan darmowy: {events} darmowe spotkanie na profil, {requests} aktywna prośba, {matches} dopasowań dziennie. Wydarzenia płatne nie wliczają się do limitu.",
     "foundersLeft": "Oferta specjalna: zostało {left} z {limit} miejsc. Uzupełnij profil i naciśnij „Odbierz”, aby dostać Premium za darmo na 3 miesiące.",
@@ -885,16 +885,16 @@
       "unavailable": "Płatna subskrypcja jest na razie niedostępna.",
       "alreadyPremium": "Masz już Premium, płatność nie jest potrzebna."
     },
-    "tagline": "Znajduj odpowiednich ludzi do każdego planu, szybciej.",
+    "tagline": "Więcej ludzi, więcej spotkań: dla znajomych i towarzystwa.",
     "monthly": "Miesięcznie",
     "cancelAnytime": "Anuluj w każdej chwili",
     "perPeriod": "{price} zł / mies.",
     "footer": "Płatne wydarzenia możesz rezerwować bez Premium. Premium znosi limity poznawania ludzi.",
     "perkSub": {
-      "events": "Bez miesięcznego limitu",
-      "requests": "Pisz do większej liczby osób naraz",
-      "matches": "Więcej propozycji codziennie",
-      "filters": "I wyżej w wyszukiwaniu"
+      "events": "Darmowe wydarzenia bez limitu zapisów",
+      "requests": "Do {count} aktywnych próśb zamiast jednej",
+      "matches": "Do {count} dopasowań dziennie",
+      "filters": "Doprecyzuj dopasowanie wg czasu, dzielnicy i stylu"
     },
     "claim": {
       "title": "Odbierz {months} miesiące Premium za darmo",

@@ -34,14 +34,19 @@ export default async function PremiumPage(props: PageProps<"/premium">) {
   const offer = await offerState(plans, user.id, await (await getStore()).get(user.id));
   const hasCard = Boolean(await (await getEventsStore()).getCard(user.id));
 
-  const perks = [
-    { key: "events", title: t("perks.events") },
+  const perks: { key: string; title: string; values: Record<string, number> }[] = [
+    { key: "events", title: t("perks.events"), values: {} },
     {
       key: "requests",
-      title: t("perks.requests", { count: PLANS.premium.activeOutgoingRequests }),
+      title: t("perks.requests"),
+      values: { count: PLANS.premium.activeOutgoingRequests },
     },
-    { key: "matches", title: t("perks.matches", { count: PLANS.premium.matchesPerDay }) },
-    { key: "filters", title: t("perks.filters") },
+    {
+      key: "matches",
+      title: t("perks.matches"),
+      values: { count: PLANS.premium.matchesPerDay },
+    },
+    { key: "filters", title: t("perks.filters"), values: {} },
   ];
 
   return (
@@ -76,21 +81,23 @@ export default async function PremiumPage(props: PageProps<"/premium">) {
         )
       )}
 
-      <section className="flex flex-col gap-5 rounded-3xl bg-[#17171b] p-6 text-white">
+      <section className="bg-accent-soft border-border flex flex-col gap-5 rounded-3xl border p-6">
         <Wordmark />
         <header>
           <h1 className="font-display text-3xl font-extrabold">{t("title")}</h1>
-          <p className="mt-1 text-white/70">{t("tagline")}</p>
+          <p className="text-body mt-1">{t("tagline")}</p>
         </header>
         <ul className="flex flex-col gap-4">
           {perks.map((perk) => (
             <li key={perk.key} className="flex items-start gap-3">
-              <span className="bg-primary/25 text-primary mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full">
+              <span className="bg-primary text-primary-ink mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full">
                 <Check className="size-4" aria-hidden />
               </span>
               <span>
                 <span className="block font-semibold">{perk.title}</span>
-                <span className="block text-sm text-white/60">{t(`perkSub.${perk.key}`)}</span>
+                <span className="text-muted block text-sm">
+                  {t(`perkSub.${perk.key}`, perk.values)}
+                </span>
               </span>
             </li>
           ))}
@@ -103,7 +110,7 @@ export default async function PremiumPage(props: PageProps<"/premium">) {
             hasPremium={active}
           />
         )}
-        <p className="text-xs text-white/50">{t("footer")}</p>
+        <p className="text-muted text-xs">{t("footer")}</p>
       </section>
 
       {premiumPurchaseEnabled() && (

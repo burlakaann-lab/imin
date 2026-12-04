@@ -856,10 +856,10 @@
     "title": "Imin Premium",
     "subtitle": "No limits on meeting people.",
     "perks": {
-      "events": "Unlimited free events every month",
-      "requests": "Up to {count} active requests at once",
-      "matches": "Up to {count} matches a day",
-      "filters": "Advanced filters and priority placement"
+      "events": "Go to meetups without limits",
+      "requests": "Get to know several people at once",
+      "matches": "More people who share your interests",
+      "filters": "Coming soon: advanced filters"
     },
     "compare": "Free plan: {events} free meetup per profile, {requests} active request, {matches} matches a day. Paid events don’t count toward the limit.",
     "foundersLeft": "Special offer: {left} of {limit} spots left. Complete your profile and press “Claim” to get Premium free for 3 months.",
@@ -885,16 +885,16 @@
       "unavailable": "Paid subscription isn’t available yet.",
       "alreadyPremium": "You already have Premium, no payment needed."
     },
-    "tagline": "Find the right people for any plan, faster.",
+    "tagline": "More people, more meetups: for friends and company.",
     "monthly": "Monthly",
     "cancelAnytime": "Cancel anytime",
     "perPeriod": "{price} PLN / mo",
     "footer": "Paid events can be booked without Premium. Premium removes the limits on meeting people.",
     "perkSub": {
-      "events": "No monthly limit",
-      "requests": "Write to more people at once",
-      "matches": "More options every day",
-      "filters": "And higher in search"
+      "events": "Free events with no sign-up limit",
+      "requests": "Up to {count} active requests instead of one",
+      "matches": "Up to {count} matches a day",
+      "filters": "Fine-tune matches by time, area and style"
     },
     "claim": {
       "title": "Claim {months} months of Premium free",

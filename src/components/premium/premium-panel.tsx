@@ -88,9 +88,7 @@ export function PremiumPanel({
             <label
               key={key}
               className={`relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-4 transition ${
-                selected
-                  ? "border-primary bg-white/10"
-                  : "border-white/15 bg-white/5 hover:bg-white/10"
+                selected ? "border-primary bg-bg" : "border-border bg-bg/60 hover:bg-bg"
               }`}
             >
               {badge && (
@@ -109,14 +107,14 @@ export function PremiumPanel({
               <span
                 aria-hidden
                 className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                  selected ? "border-primary bg-primary text-primary-ink" : "border-white/40"
+                  selected ? "border-primary bg-primary text-primary-ink" : "border-border"
                 }`}
               >
                 {selected && <Check className="size-4" strokeWidth={3} />}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-base font-bold">{t(`plans.${key}.name`)}</span>
-                <span className="text-sm text-white/60">
+                <span className="text-muted text-sm">
                   {t("plans.perMonth", { price: Math.round(pricePln / months) })}
                 </span>
               </span>
@@ -144,7 +142,7 @@ export function PremiumPanel({
           >
             {t("soonButton")}
           </button>
-          <p className="text-center text-sm text-white/70">{t("soon")}</p>
+          <p className="text-muted text-center text-sm">{t("soon")}</p>
         </>
       ) : checkout ? (
         <button
@@ -156,9 +154,9 @@ export function PremiumPanel({
           {t("checkout", { price })}
         </button>
       ) : needCard ? (
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-4">
+        <div className="border-border bg-bg flex flex-col gap-2 rounded-2xl border p-4">
           <h3 className="font-semibold">{t("cardTitle")}</h3>
-          <p className="text-sm text-white/60">{t("cardHint")}</p>
+          <p className="text-muted text-sm">{t("cardHint")}</p>
           <input
             inputMode="numeric"
             autoComplete="cc-number"
@@ -166,7 +164,7 @@ export function PremiumPanel({
             onChange={(e) => setCard(e.target.value)}
             placeholder="4242 4242 4242 4242"
             aria-label={t("cardTitle")}
-            className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/40"
+            className="border-border bg-bg text-ink placeholder:text-muted rounded-xl border px-4 py-3 text-base"
           />
           <button
             type="button"
@@ -187,7 +185,7 @@ export function PremiumPanel({
           {t("subscribe", { price })}
         </button>
       )}
-      <p className={`text-center text-xs text-white/50 ${purchasable ? "" : "hidden"}`}>
+      <p className={`text-muted text-center text-xs ${purchasable ? "" : "hidden"}`}>
         {t("renewNote", { period: t(`plans.${period}.renew`) })}
         {checkout && ` ${t("checkoutNote")}`}
       </p>
