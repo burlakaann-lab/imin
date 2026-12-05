@@ -104,7 +104,11 @@ export function AppShell({
     ].includes(pathname)
   ) {
     return (
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-4 py-6">
+      <div
+        className={`mx-auto flex min-h-dvh flex-col gap-6 px-4 py-6 ${
+          pathname === "/start" ? "max-w-md md:max-w-3xl md:py-10" : "max-w-md"
+        }`}
+      >
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="Home">
             <Wordmark />

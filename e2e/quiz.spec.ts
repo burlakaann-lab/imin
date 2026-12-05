@@ -86,8 +86,8 @@ test("трекер реклами: кампанія, воронка квізу �
   await page.getByLabel(/^Name \(utm_campaign/).fill(CAMPAIGN);
   await page.getByLabel("Amount, zł", { exact: true }).fill("50,5");
   await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(row.getByRole("cell").nth(6)).toHaveText("50.50 zł");
   await expect(row.getByRole("cell").nth(7)).toHaveText("50.50 zł");
-  await expect(row.getByRole("cell").nth(8)).toHaveText("50.50 zł");
 
   // Воронка: усі 4 питання пройдені одним сеансом, а прибраних питань у ній більше немає.
   await page.getByRole("link", { name: CAMPAIGN }).click();

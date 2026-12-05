@@ -166,12 +166,14 @@ export function QuizFunnel({
       )}
 
       {step.kind === "intro" && (
-        <section className="flex flex-col gap-4 py-4">
+        <section className="flex flex-col gap-4 py-4 md:gap-6 md:py-10 [&>button]:md:w-72">
           <p className="bg-accent-soft text-accent-ink w-fit rounded-full px-3 py-1 text-xs font-bold">
             {t("intro.badge")}
           </p>
-          <h1 className="font-display text-4xl leading-tight font-extrabold">{t("intro.title")}</h1>
-          <p className="text-muted text-lg">{t("intro.text")}</p>
+          <h1 className="font-display text-4xl leading-tight font-extrabold md:text-6xl">
+            {t("intro.title")}
+          </h1>
+          <p className="text-muted text-lg md:max-w-xl md:text-xl">{t("intro.text")}</p>
           <button type="button" onClick={() => go(1)} className={primary}>
             {t("intro.start")}
           </button>
@@ -180,14 +182,14 @@ export function QuizFunnel({
       )}
 
       {step.kind === "question" && (
-        <section className="flex flex-col gap-4">
-          <h1 className="font-display text-2xl leading-snug font-extrabold">
+        <section className="flex flex-col gap-4 md:gap-6">
+          <h1 className="font-display text-2xl leading-snug font-extrabold md:text-4xl">
             {t(`q.${step.question.id}.title`)}
           </h1>
           {step.question.type === "multi" && (
             <p className="text-muted -mt-2 text-sm">{t("multiHint")}</p>
           )}
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3">
             {step.question.options.map((option) => {
               const chosen = (answers[step.question.id] ?? []).includes(option);
               return (
@@ -243,7 +245,7 @@ export function QuizFunnel({
               {t("offer.spots", { left: spotsLeft, limit })}
             </p>
           )}
-          <h1 className="font-display text-3xl leading-tight font-extrabold">
+          <h1 className="font-display text-3xl leading-tight font-extrabold md:text-5xl">
             {spotsLeft > 0 ? t("offer.title", { months }) : t("offer.titleSoldOut")}
           </h1>
           {spotsLeft > 0 ? (
@@ -262,7 +264,7 @@ export function QuizFunnel({
           ) : (
             <p className="text-muted">{t("offer.soldOutText", { price: monthPrice })}</p>
           )}
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-x-6">
             {(["events", "requests", "matches", "filters"] as const).map((perk) => (
               <li key={perk} className="flex items-start gap-2.5">
                 <Check className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
@@ -323,7 +325,7 @@ function Mirror({
   const interests = answers.interests ?? [];
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-extrabold">{t("mirror.title")}</h1>
+      <h1 className="font-display text-2xl font-extrabold md:text-4xl">{t("mirror.title")}</h1>
       <div className={card}>
         <p className="font-display text-4xl font-extrabold" data-testid="mirror-evenings">
           {evenings > 0 ? t("mirror.evenings", { count: evenings }) : t("mirror.none")}
