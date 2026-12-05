@@ -164,20 +164,20 @@ h1.q{font-size:30px;line-height:1.15;text-align:center;margin:18px 8px 6px}
 /* ---------- desktop: a wider card on a light page instead of a phone column on black ---------- */
 @media (min-width:900px){
   body{background:#EFEBE3}
-  .app{max-width:600px;min-height:calc(100dvh - 64px);margin:32px auto;border-radius:28px;box-shadow:0 30px 80px -30px rgba(23,23,27,.35)}
-  .screen{padding:0 36px 120px}
-  .cta-wrap{max-width:600px;bottom:32px;padding:14px 36px 22px;border-radius:0 0 28px 28px}
+  .app{max-width:920px;min-height:calc(100dvh - 64px);margin:32px auto;border-radius:28px;box-shadow:0 30px 80px -30px rgba(23,23,27,.35)}
+  .screen{padding:0 64px 120px}
+  .cta-wrap{max-width:920px;bottom:32px;padding:14px 64px 22px;border-radius:0 0 28px 28px}
   .cta-wrap:not(.dark){background:linear-gradient(to top,var(--bg) 75%,transparent)}
   .cta{height:56px;font-size:16px}
   .top{height:64px}
   .lang{top:16px;right:20px}
-  .intro{padding-top:36px;max-width:480px;margin:auto 0}
+  .intro{padding-top:36px;max-width:640px;margin:auto 0}
   .intro h1{font-size:46px}
   .intro p{font-size:18px}
   .screen:has(.intro){justify-content:center}
   h1.q{font-size:36px;margin-top:28px}
   .sub{font-size:15px;margin-bottom:28px}
-  .opts.cols{display:grid;grid-template-columns:1fr 1fr}
+  .opts,.opts.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .opt{min-height:56px;font-size:15px}
   .opt:hover,.chip:hover,.age:hover{border-color:#cfcac0}
   .opt.sel:hover,.chip.sel:hover{border-color:var(--ink)}
@@ -186,7 +186,7 @@ h1.q{font-size:30px;line-height:1.15;text-align:center;margin:18px 8px 6px}
   .age span{font-size:14px;padding:12px 0}
   .big{font-size:46px;margin-top:56px}
   .dark .lead{font-size:15px}
-  .how{max-width:480px;width:100%;margin:0 auto 12px}
+  .how{max-width:640px;width:100%;margin:0 auto 12px}
   .cal{padding:22px}
   .list{max-height:46vh}
   .done-wrap{padding-top:120px}
