@@ -61,8 +61,7 @@ export function supabasePlansStore(): PlansStore {
     async registeredCount() {
       const { count, error } = await db()
         .from("profiles")
-        .select("id", { count: "exact", head: true })
-        .eq("is_demo", false);
+        .select("id", { count: "exact", head: true });
       fail("registered count", error);
       return count ?? 0;
     },

@@ -9,6 +9,7 @@ import { getStore } from "@/lib/profile/store";
 import { nowMs } from "@/lib/events/clock";
 import { formatWarsaw } from "@/lib/events/time";
 import { getEventsStore } from "@/lib/events/store";
+import { FOUNDERS } from "@/config/plans";
 import { effectivePlan, founderSpotsLeft } from "@/lib/plans/rules";
 import { getPlansStore } from "@/lib/plans/store";
 
@@ -20,14 +21,17 @@ export default async function Home() {
   const locale = await getLocale();
   const user = await getCurrentUser();
   let premium = false;
-  let left = 200;
+  // Лічильник місць бачать і гості: рахуються всі профілі, тож він рухається з кожним новим.
+  const plans = await getPlansStore();
+  const left = await plans
+    .registeredCount()
+    .then(founderSpotsLeft)
+    .catch(() => FOUNDERS.limit);
   let upcoming: Awaited<ReturnType<Awaited<ReturnType<typeof getEventsStore>>["listEvents"]>> = [];
   if (user) {
     // Без заповненої анкети жоден розділ не відкриється, тож одразу показуємо анкету.
     if (!requiredStepsDone(await (await getStore()).get(user.id))) redirect("/onboarding");
-    const plans = await getPlansStore();
     premium = effectivePlan(await plans.getAccount(user.id)) === "premium";
-    left = founderSpotsLeft(await plans.registeredCount());
     const now = nowMs();
     upcoming = (await (await getEventsStore()).listEvents())
       .filter(
